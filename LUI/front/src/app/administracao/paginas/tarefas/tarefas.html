@@ -1,0 +1,199 @@
+<div class="admin-tasks-page">
+  <lui-cabecalho-secao
+    eyebrow="Integração com Tráfego"
+    titulo="Lançar tarefa"
+    texto="Envie demandas priorizadas e acompanhe a evolução das solicitações entre os setores."
+  >
+    <button luiButton type="button" class="admin-primary-button" (click)="alternarForm()">
+      @if (mostrarForm()) {
+        <svg lucideX></svg>
+      } @else {
+        <svg lucidePlus></svg>
+      }
+      {{ mostrarForm() ? 'Fechar' : 'Nova tarefa' }}
+    </button>
+  </lui-cabecalho-secao>
+
+  @if (mostrarForm()) {
+    <div class="admin-card mb-4">
+      <p class="admin-card-title">Detalhes da tarefa</p>
+      <div class="admin-form-grid">
+        <div class="admin-field">
+          <label luiLabel class="admin-field-label" for="task-name">Nome da tarefa</label>
+          <input
+            luiInput
+            class="admin-input"
+            id="task-name"
+            placeholder="Descreva em poucas palavras o que o Tráfego deve fazer"
+            [value]="form().name"
+            (input)="definirCampo('name', $event)"
+          />
+        </div>
+        <div class="admin-field">
+          <label luiLabel class="admin-field-label" for="task-deadline">Prazo</label>
+          <input
+            luiInput
+            class="admin-input"
+            id="task-deadline"
+            type="date"
+            [value]="form().deadline"
+            (input)="definirCampo('deadline', $event)"
+          />
+        </div>
+        <div class="admin-field md:col-span-2">
+          <label luiLabel class="admin-field-label">Prioridade</label>
+          <div class="admin-priority-list">
+            @for (prioridade of colunasEnviadas; track prioridade) {
+              <button
+                luiButton
+                type="button"
+                class="admin-priority"
+                [class.is-active]="form().priority === prioridade"
+                variant="outline"
+                [style.--priority-color]="cor[prioridade]"
+                (click)="definirPrioridade(prioridade)"
+              >
+                {{ prioridade }}
+              </button>
+            }
+          </div>
+        </div>
+        <div class="admin-field md:col-span-2">
+          <label luiLabel class="admin-field-label" for="task-note">Observação</label>
+          <textarea
+            luiTextarea
+            class="admin-input min-h-24"
+            id="task-note"
+            placeholder="Inclua orientações importantes para o setor de Tráfego."
+            [value]="form().notes"
+            (input)="definirCampo('notes', $event)"
+          ></textarea>
+        </div>
+      </div>
+      <button
+        luiButton
+        type="button"
+        class="admin-primary-button mt-4 w-full md:w-auto"
+        [disabled]="enviando()"
+        (click)="enviar()"
+      >
+        <svg lucideSend></svg>
+        {{ enviando() ? 'Enviando…' : 'Enviar ao Tráfego' }}
+      </button>
+    </div>
+  }
+
+  <div class="admin-kanban-section-head">
+    <div class="admin-kanban-section-icon is-outgoing">
+      <svg lucideArrowUpRight></svg>
+    </div>
+    <div>
+      <p class="admin-kanban-section-kicker">Fluxo de saída</p>
+      <p class="admin-kanban-section-title">Tarefas enviadas ao Tráfego</p>
+    </div>
+  </div>
+  <div class="admin-prio-board">
+    @for (coluna of colunasEnviadas; track coluna) {
+      <section
+        class="admin-prio-column"
+        [attr.aria-label]="coluna"
+        (dragover)="$event.preventDefault()"
+        (drop)="soltarEnviada(coluna)"
+      >
+        <p class="admin-prio-head" [style.color]="cor[coluna]">
+          <span class="admin-prio-dot" [style.background]="cor[coluna]"></span>
+          {{ coluna }}
+          <span class="admin-prio-count">{{ contarEnviadas(coluna) }}</span>
+        </p>
+        <ul class="admin-prio-list">
+          @for (tarefa of ordenadas(); track tarefa.id) {
+            @if (tarefa.prioridade === coluna) {
+              <li
+                class="admin-prio-card"
+                draggable="true"
+                [style.border-color]="cor[tarefa.prioridade]"
+                (dragstart)="arrastandoId.set(tarefa.id)"
+              >
+                <p class="admin-prio-title">{{ tarefa.nome }}</p>
+                @if (tarefa.observacao) {
+                  <p class="admin-prio-note">{{ tarefa.observacao }}</p>
+                }
+                <p class="admin-prio-meta">
+                  <svg lucideCalendarDays [size]="13"></svg>
+                  até {{ tarefa.prazo }}
+                </p>
+              </li>
+            }
+          }
+          @if (contarEnviadas(coluna) === 0) {
+            <li class="admin-prio-empty">
+              {{ recebidas.itens().length ? 'Arraste uma tarefa para cá' : 'Use "Nova tarefa" para enviar a primeira' }}
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+
+  <div class="admin-kanban-divider"></div>
+
+  <div class="admin-kanban-section-head">
+    <div class="admin-kanban-section-icon is-incoming">
+      <svg lucideArrowDownToLine></svg>
+    </div>
+    <div>
+      <p class="admin-kanban-section-kicker">Fluxo de entrada</p>
+      <p class="admin-kanban-section-title">Tarefas recebidas do Tráfego</p>
+      <p class="admin-kanban-section-copy">
+        Somente leitura: o andamento é atualizado pelo setor de Tráfego.
+      </p>
+    </div>
+  </div>
+
+  <div class="admin-prio-board">
+    @for (coluna of colunasRecebidas; track coluna) {
+      <section class="admin-prio-column" [attr.aria-label]="coluna">
+        <p class="admin-prio-head" [style.color]="corStatus[coluna]">
+          <span class="admin-prio-dot" [style.background]="corStatus[coluna]"></span>
+          {{ coluna }}
+          <span class="admin-prio-count">{{ contarRecebidas(coluna) }}</span>
+        </p>
+        <ul class="admin-prio-list">
+          @for (tarefa of recebidas.itens(); track tarefa.id) {
+            @if (tarefa.status === coluna) {
+              <li class="admin-prio-card is-readonly" [style.border-color]="cor[tarefa.prioridade]">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="admin-prio-title">{{ tarefa.nome }}</p>
+                  <span class="admin-prio-tag" [style.color]="cor[tarefa.prioridade]">
+                    {{ tarefa.prioridade }}
+                  </span>
+                </div>
+                @if (tarefa.observacao) {
+                  <p class="admin-prio-note">{{ tarefa.observacao }}</p>
+                }
+                <p class="admin-prio-meta">
+                  <svg lucideCalendarDays [size]="13"></svg>
+                  até {{ tarefa.prazo }}
+                </p>
+                <div class="admin-prio-info">
+                  <span class="admin-prio-pill" [style.color]="corStatus[coluna]">
+                    Status: {{ coluna }}
+                  </span>
+                  <span class="admin-prio-pill" [class.is-empty]="!tarefa.enviadoVia">
+                    Enviado via: {{ canal(tarefa.enviadoVia) }}
+                  </span>
+                </div>
+                @if (tarefa.feitoPor) {
+                  <p class="admin-prio-meta">Feito por <strong>{{ tarefa.feitoPor }}</strong></p>
+                }
+              </li>
+            }
+          }
+          @if (contarRecebidas(coluna) === 0) {
+            <li class="admin-prio-empty">Nenhuma tarefa</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</div>

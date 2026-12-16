@@ -1,0 +1,103 @@
+<div class="login-screen relative min-h-dvh flex flex-col items-center justify-center overflow-hidden px-4 py-8">
+  <div class="bg-grid absolute inset-0 opacity-10"></div>
+  <div class="bg-glow absolute inset-0 pointer-events-none"></div>
+
+  <div class="relative z-10 flex flex-col items-center mb-4 fade-in">
+    <h1 class="neon-title text-5xl font-bold tracking-widest">LUI</h1>
+    <p class="text-xs tracking-[0.2em] text-muted uppercase mt-1">Limpeza Urbana Inteligente</p>
+  </div>
+
+  <div class="login-card relative z-10 w-full max-w-sm rounded-2xl p-6 fade-in">
+    <div class="card-top-accent absolute top-0 left-8 right-8 h-px"></div>
+
+    <h2 class="text-center text-xl font-bold mb-1">
+      Olá, <span class="neon-title">{{ nome() }}!</span>
+    </h2>
+    <p class="text-center text-xs text-muted mb-5 font-mono">
+      Escolha a sua senha para continuar
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-semibold tracking-widest uppercase text-muted" for="senhaAtual">
+          Senha atual (seu CPF)
+        </label>
+        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+             [class.active]="form.controls.senhaAtual.value">
+          <input
+            id="senhaAtual"
+            [type]="mostrar() ? 'text' : 'password'"
+            formControlName="senhaAtual"
+            autocomplete="current-password"
+            placeholder="Apenas números"
+            class="flex-1 bg-transparent outline-none text-sm font-mono"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-semibold tracking-widest uppercase text-muted" for="novaSenha">
+          Nova senha
+        </label>
+        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+             [class.active]="form.controls.novaSenha.value">
+          <input
+            id="novaSenha"
+            [type]="mostrar() ? 'text' : 'password'"
+            formControlName="novaSenha"
+            autocomplete="new-password"
+            placeholder="8 a 128 caracteres"
+            class="flex-1 bg-transparent outline-none text-sm font-mono"
+          />
+          <button type="button" class="toggle-visibility" (click)="alternarVisibilidade()"
+                  [attr.aria-label]="mostrar() ? 'Ocultar senhas' : 'Mostrar senhas'">
+            @if (mostrar()) {
+              <svg lucideEyeOff [size]="16"></svg>
+            } @else {
+              <svg lucideEye [size]="16"></svg>
+            }
+          </button>
+        </div>
+        <p class="text-xs text-muted">Pode usar letras, números, símbolos e espaços.</p>
+        @if (form.controls.novaSenha.touched && form.controls.novaSenha.invalid) {
+          <p class="error-message text-xs font-mono" role="alert">A senha precisa ter de 8 a 128 caracteres.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-semibold tracking-widest uppercase text-muted" for="confirmar">
+          Repita a nova senha
+        </label>
+        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+             [class.active]="form.controls.confirmar.value">
+          <input
+            id="confirmar"
+            [type]="mostrar() ? 'text' : 'password'"
+            formControlName="confirmar"
+            autocomplete="new-password"
+            class="flex-1 bg-transparent outline-none text-sm font-mono"
+          />
+        </div>
+        @if (form.controls.confirmar.touched && form.hasError('diferentes')) {
+          <p class="error-message text-xs font-mono" role="alert">As senhas não são iguais.</p>
+        }
+      </div>
+
+      @if (erro()) {
+        <p class="error-message text-xs font-mono text-center" role="alert">{{ erro() }}</p>
+      }
+
+      <button type="submit" class="submit-btn relative mt-2 rounded-xl py-3.5 font-bold text-base tracking-widest uppercase"
+              [disabled]="salvando()">
+        @if (salvando()) {
+          <span class="flex items-center justify-center gap-2"><span class="spinner"></span>Salvando...</span>
+        } @else {
+          Salvar e entrar
+        }
+      </button>
+      <button type="button" class="text-xs text-muted underline self-center" (click)="sair()">
+        Sair
+      </button>
+    </form>
+  </div>
+</div>

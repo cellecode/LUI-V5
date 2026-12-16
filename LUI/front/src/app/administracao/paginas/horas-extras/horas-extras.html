@@ -1,0 +1,51 @@
+<lui-cabecalho-secao
+  eyebrow="Gestão de jornada"
+  titulo="Horas extras por setor"
+  texto="Resumo do mês escolhido e comparação direta com o mês anterior."
+>
+  @if (selecionado()) {
+    <lui-navegador-mes
+      [rotulo]="rotuloMes()"
+      [podeVoltar]="indiceMes() > 0"
+      [podeAvancar]="indiceMes() < ultimo()"
+      (anterior)="mudarMes(-1)"
+      (proximo)="mudarMes(1)"
+    />
+  }
+</lui-cabecalho-secao>
+
+@if (ind.estado() === 'erro') {
+  <div class="admin-card mb-4" role="alert">
+    <p class="admin-card-title">Não foi possível carregar os registros</p>
+    <p class="admin-card-copy">{{ ind.erro() }}</p>
+    <button type="button" class="admin-registro-acao mt-3" (click)="ind.carregar()">Tentar novamente</button>
+  </div>
+}
+
+@if (ind.estado() === 'pronto' && !selecionado()) {
+  <div class="admin-card">
+    <p class="admin-card-title">Nenhum mês registrado</p>
+    <p class="admin-card-copy">
+      O gráfico usa apenas os dados registrados pela administração. Registre as horas extras de cada setor por mês na tabela abaixo para ver o comparativo aqui.
+    </p>
+  </div>
+} @else {
+  <div class="admin-summary-strip">
+    @for (item of resumo(); track item.rotulo) {
+      <div class="admin-summary-item" [style.--summary-color]="item.cor">
+        <p class="admin-summary-value">{{ item.valor }}</p>
+        <p class="admin-summary-label">{{ item.rotulo }}</p>
+      </div>
+    }
+  </div>
+  <div class="admin-card">
+    <p class="admin-card-title">Comparativo por setor</p>
+    <p class="admin-card-copy">Horas extras em {{ rotuloAnterior() }} e {{ rotuloMes() }}</p>
+    <div class="admin-chart">
+      <lui-grafico [config]="config()" descricao="Horas extras por setor, mês anterior e atual" />
+    </div>
+  </div>
+}
+
+<!-- Tabela de registro: os dados digitados aqui alimentam o gráfico acima -->
+<lui-tabela-horas />

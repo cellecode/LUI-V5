@@ -1,0 +1,103 @@
+<lui-cabecalho-pagina
+  sobrelinha="Planejamento operacional"
+  titulo="Rotas de coleta"
+  descricao="Cadastre as rotas e a localização dos pontos de coleta. Na jornada, o motorista recebe os pontos da rota do setor em que está escalado."
+>
+  <a routerLink="/rotas/nova" class="btn btn-primario"
+    ><lui-icone nome="Plus" [tamanho]="18" /> Nova rota</a
+  >
+</lui-cabecalho-pagina>
+
+<div class="mb-5 md:w-96">
+  <div class="relative">
+    <lui-icone
+      nome="Search"
+      [tamanho]="16"
+      class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-3"
+    />
+    <input
+      #campo
+      type="search"
+      class="campo pl-10"
+      placeholder="Nome da rota, setor ou ponto"
+      aria-label="Pesquisar rotas"
+      [value]="busca()"
+      (input)="busca.set(campo.value)"
+    />
+  </div>
+</div>
+
+@switch (rotas.estado()) {
+  @case ('erro') {
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="rotas.erro() ?? ''" (tentarNovamente)="rotas.carregar()" />
+    </div>
+  }
+  @case ('pronto') {
+    @if (rotas.itens().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="Route"
+          titulo="Nenhuma rota cadastrada"
+          descricao="Crie a primeira rota com os pontos de coleta do Google Maps."
+        >
+          <a routerLink="/rotas/nova" class="btn btn-primario"
+            ><lui-icone nome="Plus" [tamanho]="18" /> Nova rota</a
+          >
+        </lui-estado-vazio>
+      </div>
+    } @else if (filtradas().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="SearchX"
+          titulo="Nenhuma rota encontrada"
+          descricao="Tente outro termo de busca."
+        >
+          <button type="button" class="btn btn-secundario" (click)="busca.set('')">
+            Limpar busca
+          </button>
+        </lui-estado-vazio>
+      </div>
+    } @else {
+      <ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        @for (r of filtradas(); track r.id) {
+          <li class="min-w-0">
+            <a
+              [routerLink]="['/rotas', r.id, 'editar']"
+              class="cartao group flex h-full items-start gap-3 p-4 transition-colors hover:border-lui-line-strong"
+            >
+              <span
+                class="grid size-12 shrink-0 place-items-center rounded-xl border border-neon/30 bg-neon/10 text-neon"
+              >
+                <lui-icone nome="Route" [tamanho]="22" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-black">{{ r.nome }}</span>
+                <span class="block truncate text-xs font-bold text-texto-3">Setor: {{ r.setor }}</span>
+                <span class="mt-1 flex items-center gap-1 text-sm font-semibold text-texto-2">
+                  <lui-icone nome="MapPin" [tamanho]="14" />
+                  {{ r.pontos.length }} ponto(s) de coleta
+                </span>
+                <span class="mt-1 block text-[11px] font-bold text-texto-3"
+                  >Atualizada em {{ r.atualizadaEm | date: 'dd/MM/yyyy HH:mm' }}</span
+                >
+              </span>
+              <lui-icone
+                nome="ChevronRight"
+                [tamanho]="18"
+                class="mt-1 text-texto-3 transition-transform group-hover:translate-x-0.5"
+              />
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @default {
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando rotas">
+      @for (i of [1, 2, 3]; track i) {
+        <lui-esqueleto altura="7rem" />
+      }
+    </div>
+  }
+}

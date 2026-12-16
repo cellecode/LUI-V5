@@ -1,0 +1,66 @@
+<lui-cabecalho-secao
+  eyebrow="Central de alertas"
+  titulo="Notificações de acidentes"
+  texto="Canal exclusivo para ocorrências de acidente. Avarias e atrasos não aparecem nesta área."
+/>
+<div class="admin-card">
+  <div class="flex items-center justify-between gap-3 border-b border-emerald-100 pb-4 mb-4">
+    <div>
+      <p class="admin-card-title">Ocorrências recentes</p>
+      <p class="admin-card-copy">Acidentes informados pelos motoristas no app</p>
+    </div>
+    <span luiBadge [variant]="admin.acidentesPendentes() ? 'destructive' : 'outline'">
+      {{ admin.acidentesPendentes() }} não lido(s)
+    </span>
+  </div>
+  <div class="admin-alert-list">
+    @switch (admin.estadoAcidentes()) {
+      @case ('carregando') {
+        <p class="admin-card-copy">Carregando ocorrências…</p>
+      }
+      @case ('erro') {
+        <p class="admin-card-copy">{{ admin.erro() }}</p>
+        <button luiButton type="button" variant="outline" (click)="admin.carregarAcidentes()">
+          Tentar novamente
+        </button>
+      }
+      @default {
+        @for (acidente of admin.acidentes(); track acidente.id) {
+          <div class="admin-alert">
+            <div class="admin-alert-icon">
+              <svg lucideTriangleAlert></svg>
+            </div>
+            <div>
+              <p class="admin-alert-title">{{ acidente.placa }} · {{ acidente.motorista }}</p>
+              <p class="admin-alert-copy">
+                {{ acidente.local }} · {{ acidente.criadoEm | date: 'dd/MM/yyyy, HH:mm' }}
+                @if (acidente.gravidade) {
+                  · Gravidade {{ acidente.gravidade.toLowerCase() }}
+                }
+              </p>
+            </div>
+            <button
+              luiButton
+              type="button"
+              class="admin-alert-action min-h-11 border-emerald-200 text-emerald-700"
+              variant="outline"
+              (click)="admin.alternarCiencia(acidente.id)"
+            >
+              @if (acidente.ciente) {
+                <svg lucideCircleCheck></svg>
+              } @else {
+                <svg lucideBellRing></svg>
+              }
+              {{ acidente.ciente ? 'Confirmado' : 'Confirmar ciência' }}
+            </button>
+          </div>
+        } @empty {
+          <p class="admin-card-copy">
+            Nenhum acidente registrado. Quando um motorista usar o botão "Acidente" no app,
+            a ocorrência aparece aqui.
+          </p>
+        }
+      }
+    }
+  </div>
+</div>

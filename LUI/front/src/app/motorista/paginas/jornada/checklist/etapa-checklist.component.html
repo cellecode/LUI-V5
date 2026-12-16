@@ -1,0 +1,50 @@
+<div class="checklist-wrap">
+  <div class="checklist-header">
+    <p class="info-label">Inspeção do Veículo</p>
+    <span class="counter">{{ done }}/{{ total }}</span>
+  </div>
+
+  @for (secao of secoes; track secao.titulo; let s = $index) {
+    <p class="secao-titulo">{{ s + 1 }}. {{ secao.titulo }}</p>
+    @for (item of secao.itens; track item.id) {
+      <div
+        class="checklist-item"
+        [class.ok]="statusOf(item.id) === 'ok'"
+        [class.defeito]="statusOf(item.id) === 'defeito'"
+        [class.na]="statusOf(item.id) === 'na'"
+      >
+        <div class="item-info">
+          <span class="item-icon">{{ item.icone }}</span>
+          <span class="item-label">{{ item.pergunta }}</span>
+        </div>
+        <div class="item-actions" role="radiogroup" [attr.aria-label]="item.pergunta">
+          @for (op of opcoes; track op.valor) {
+            <button
+              type="button"
+              role="radio"
+              [class]="op.classe"
+              [class.active]="statusOf(item.id) === op.valor"
+              [attr.aria-checked]="statusOf(item.id) === op.valor"
+              [attr.aria-label]="op.descricao"
+              [title]="op.descricao"
+              (click)="setStatus(item.id, op.valor)"
+            >
+              {{ op.rotulo }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  <label class="obs-campo">
+    <span class="secao-titulo">Observação <span class="opcional">(opcional)</span></span>
+    <textarea
+      rows="3"
+      maxlength="500"
+      placeholder="Algo que o tráfego deva saber sobre o veículo na saída?"
+      [value]="observacao"
+      (input)="observacaoChange.emit($any($event.target).value)"
+    ></textarea>
+  </label>
+</div>

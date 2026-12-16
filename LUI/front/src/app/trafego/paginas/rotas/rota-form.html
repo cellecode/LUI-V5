@@ -1,0 +1,195 @@
+@switch (estado()) {
+  @case ('carregando') {
+    <div aria-busy="true" aria-label="Carregando rota" class="flex flex-col gap-4">
+      <lui-esqueleto altura="3.5rem" class="max-w-md" />
+      <lui-esqueleto altura="6rem" />
+      <lui-esqueleto altura="16rem" />
+    </div>
+  }
+  @case ('nao-encontrada') {
+    <lui-cabecalho-pagina titulo="Rota não encontrada" voltarPara="/rotas" />
+    <div class="cartao">
+      <lui-estado-vazio icone="SearchX" titulo="Esta rota não existe ou foi excluída">
+        <a routerLink="/rotas" class="btn btn-secundario">Ver rotas</a>
+      </lui-estado-vazio>
+    </div>
+  }
+  @case ('erro') {
+    <lui-cabecalho-pagina titulo="Editar rota" voltarPara="/rotas" />
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="erroCarga()" (tentarNovamente)="carregar(id() ?? '')" />
+    </div>
+  }
+  @default {
+    <lui-cabecalho-pagina
+      sobrelinha="Planejamento operacional"
+      [titulo]="original() ? 'Editar rota' : 'Nova rota'"
+      descricao="Informe o nome, o setor e os pontos de coleta na ordem de passagem: o bairro e a rua onde fica a caçamba."
+      voltarPara="/rotas"
+    />
+
+    <form [formGroup]="form" novalidate>
+      <section class="cartao grid gap-4 p-4 sm:grid-cols-2 lg:max-w-2xl" aria-label="Dados da rota">
+        <div>
+          <label for="nome-rota" class="campo-rotulo">Nome da rota</label>
+          <input id="nome-rota" class="campo" formControlName="nome" placeholder="Ex.: Rota Pituba 1" />
+          @if (form.controls.nome.invalid && form.controls.nome.touched) {
+            <p class="campo-erro">Informe o nome da rota.</p>
+          }
+        </div>
+        <div>
+          <label for="setor-rota" class="campo-rotulo">Setor</label>
+          <input id="setor-rota" class="campo" formControlName="setor" placeholder="Ex.: pituba" />
+          @if (form.controls.setor.invalid && form.controls.setor.touched) {
+            <p class="campo-erro">Informe o setor.</p>
+          } @else {
+            <p class="mt-1 text-[11px] font-bold text-texto-3">
+              Use o mesmo nome da coluna "Setor" da escala.
+            </p>
+          }
+        </div>
+      </section>
+
+      <div class="mb-3 mt-6 flex items-center justify-between gap-3">
+        <h2 class="rotulo-secao">Pontos de coleta · {{ pontos.length }}</h2>
+        <button type="button" class="btn btn-secundario btn-sm" (click)="adicionarPonto()">
+          <lui-icone nome="Plus" [tamanho]="16" /> Adicionar ponto
+        </button>
+      </div>
+
+      <!-- Tabela (desktop) -->
+      <div class="relative cartao hidden overflow-x-auto rolagem-fina lg:block">
+        <table class="w-full text-left text-sm">
+          <thead
+            class="border-b border-lui-line bg-white/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
+          >
+            <tr>
+              <th scope="col" class="w-10 px-3 py-3">#</th>
+              <th scope="col" class="w-72 px-2 py-3">Bairro</th>
+              <th scope="col" class="px-2 py-3">Rua da caçamba</th>
+              <th scope="col" class="w-36 px-2 py-3"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of pontos.controls; track p; let i = $index) {
+              <tr
+                class="border-b border-lui-line/60 last:border-0"
+                [style.background]="erroDoPonto(p) ? 'rgb(239 68 68 / 0.1)' : null"
+              >
+                <td class="px-3 py-2 text-xs font-black text-texto-3">{{ i + 1 }}</td>
+                <td class="px-1 py-1.5">
+                  <input
+                    class="campo min-h-10 text-sm"
+                    [formControl]="p.controls.nome"
+                    placeholder="Ex.: Pituba"
+                    [attr.aria-label]="'Bairro do ponto ' + (i + 1)"
+                  />
+                </td>
+                <td class="px-1 py-1.5">
+                  <input
+                    class="campo min-h-10 text-sm"
+                    [formControl]="p.controls.endereco"
+                    placeholder="Ex.: Rua Ceará, em frente à praça"
+                    [attr.aria-label]="'Rua da caçamba do ponto ' + (i + 1)"
+                  />
+                  @if (erroDoPonto(p); as erro) {
+                    <p class="campo-erro">{{ erro }}</p>
+                  }
+                </td>
+                <td class="px-1 py-1.5">
+                  <div class="flex items-center justify-end gap-1">
+                    <button
+                      type="button"
+                      class="btn btn-fantasma btn-icone min-h-10 min-w-10"
+                      [disabled]="i === 0"
+                      [attr.aria-label]="'Subir ponto ' + (i + 1)"
+                      (click)="mover(i, -1)"
+                    >
+                      <lui-icone nome="ChevronDown" [tamanho]="16" class="rotate-180" />
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-fantasma btn-icone min-h-10 min-w-10"
+                      [disabled]="i === pontos.length - 1"
+                      [attr.aria-label]="'Descer ponto ' + (i + 1)"
+                      (click)="mover(i, 1)"
+                    >
+                      <lui-icone nome="ChevronDown" [tamanho]="16" />
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-fantasma btn-icone min-h-10 min-w-10 hover:!text-perigo"
+                      [attr.aria-label]="'Remover ponto ' + (i + 1)"
+                      (click)="removerPonto(i)"
+                    >
+                      <lui-icone nome="Trash2" [tamanho]="16" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cartões (mobile/tablet) -->
+      <ol class="flex flex-col gap-3 lg:hidden">
+        @for (p of pontos.controls; track p; let i = $index) {
+          <li
+            class="cartao p-4"
+            [style.border-color]="erroDoPonto(p) ? 'rgb(239 68 68 / 0.6)' : null"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-sm font-black text-mint">Ponto {{ i + 1 }}</span>
+              <button type="button" class="btn btn-fantasma btn-sm hover:!text-perigo" (click)="removerPonto(i)">
+                <lui-icone nome="Trash2" [tamanho]="16" /> Remover
+              </button>
+            </div>
+            <label class="campo-rotulo" [for]="'m-bairro-' + i">Bairro</label>
+            <input
+              class="campo"
+              [id]="'m-bairro-' + i"
+              [formControl]="p.controls.nome"
+              placeholder="Ex.: Pituba"
+            />
+            <label class="campo-rotulo mt-3" [for]="'m-rua-' + i">Rua da caçamba</label>
+            <input
+              class="campo"
+              [id]="'m-rua-' + i"
+              [formControl]="p.controls.endereco"
+              placeholder="Ex.: Rua Ceará, em frente à praça"
+            />
+            @if (erroDoPonto(p); as erro) {
+              <p class="campo-erro">{{ erro }}</p>
+            }
+          </li>
+        }
+      </ol>
+      <button type="button" class="btn btn-secundario mt-3 w-full lg:hidden" (click)="adicionarPonto()">
+        <lui-icone nome="Plus" [tamanho]="16" /> Adicionar ponto
+      </button>
+
+      <!-- Ações -->
+      <div
+        class="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 -mx-4 mt-6 flex flex-col-reverse gap-2 border-t border-lui-line bg-lui-bg/95 px-4 py-3 backdrop-blur sm:flex-row sm:justify-end lg:bottom-0 lg:mx-0 lg:rounded-2xl lg:border lg:px-4"
+      >
+        @if (original()) {
+          <button
+            type="button"
+            class="btn btn-fantasma hover:!text-perigo sm:mr-auto"
+            [disabled]="excluindo() || salvando()"
+            (click)="excluir()"
+          >
+            <lui-icone nome="Trash2" [tamanho]="18" />
+            {{ excluindo() ? 'Excluindo…' : 'Excluir rota' }}
+          </button>
+        }
+        <a routerLink="/rotas" class="btn btn-fantasma">Cancelar</a>
+        <button type="button" class="btn btn-primario" [disabled]="salvando()" (click)="salvar()">
+          <lui-icone nome="Save" [tamanho]="18" />
+          {{ salvando() ? 'Salvando…' : original() ? 'Salvar alterações' : 'Salvar rota' }}
+        </button>
+      </div>
+    </form>
+  }
+}

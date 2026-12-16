@@ -1,0 +1,145 @@
+<section class="admin-card mt-4" aria-labelledby="t-horas">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <p class="admin-card-title" id="t-horas">Registro de horas extras · {{ ano() }}</p>
+      <p class="admin-card-copy">
+        {{ totaisHoras().meses }} de 12 meses registrados · os valores alimentam o gráfico acima
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <lui-navegador-mes
+        [rotulo]="'Ano ' + ano()"
+        [podeAvancar]="ano() < anoAtual + 1"
+        (anterior)="mudarAno(-1)"
+        (proximo)="mudarAno(1)"
+      />
+    <button
+      luiButton
+      type="button"
+      class="admin-primary-button"
+      (click)="formHorasAberto() ? formHorasAberto.set(false) : abrirHoras()"
+    >
+      @if (formHorasAberto()) {
+        <svg lucideX></svg> Fechar registro
+      } @else {
+        <svg lucidePlus></svg> Registrar mês
+      }
+    </button>
+    </div>
+  </div>
+
+  @if (formHorasAberto()) {
+    <form class="admin-registro-form" (submit)="$event.preventDefault(); salvarHoras()">
+      <div class="admin-form-grid md:grid-cols-3">
+        <div class="admin-field">
+          <label luiLabel class="admin-field-label" for="horas-mes">Mês</label>
+          <select
+            id="horas-mes"
+            class="admin-input admin-select"
+            [value]="formHoras().mes"
+            (change)="mesHoras($event)"
+          >
+            @for (m of meses; track m) {
+              <option [value]="m" [selected]="m === formHoras().mes">{{ nomeDoMes(ano() + '-' + m) }} de {{ ano() }}</option>
+            }
+          </select>
+        </div>
+        @for (s of setoresForm(); track s) {
+          <div class="admin-field">
+            <label luiLabel class="admin-field-label" [attr.for]="'horas-' + $index">Horas extras · {{ s }}</label>
+            <input
+              luiInput
+              class="admin-input"
+              [id]="'horas-' + $index"
+              inputmode="decimal"
+              placeholder="Total de horas no mês"
+              [value]="formHoras().valores[s] ?? ''"
+              (input)="horasSetor(s, $event)"
+            />
+          </div>
+        }
+        <div class="admin-field">
+          <label luiLabel class="admin-field-label" for="novo-setor">Incluir outro setor</label>
+          <div class="flex gap-2">
+            <input
+              luiInput
+              id="novo-setor"
+              class="admin-input"
+              placeholder="Digite o nome do setor e clique em Incluir"
+              maxlength="40"
+              [value]="novoSetor()"
+              (input)="digitarSetor($event)"
+              (keydown.enter)="$event.preventDefault(); incluirSetor()"
+            />
+            <button type="button" class="admin-registro-acao" [disabled]="!novoSetor().trim()" (click)="incluirSetor()">
+              <svg lucidePlus [size]="16"></svg> Incluir
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="admin-card-copy mt-2">Deixe em branco os setores sem horas extras no mês.</p>
+      <button
+        luiButton
+        type="submit"
+        class="admin-primary-button mt-4 w-full md:w-auto"
+        [disabled]="salvandoHoras()"
+      >
+        <svg lucideCircleCheck></svg>
+        {{ salvandoHoras() ? 'Salvando…' : 'Salvar mês' }}
+      </button>
+    </form>
+  }
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Mês</th>
+          @for (s of setoresAno(); track s) {
+            <th scope="col">{{ s }}</th>
+          }
+          <th scope="col">Total (h)</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of linhasHoras(); track l.chave) {
+          <tr>
+            <td class="font-bold">{{ nomeDoMes(l.chave) }}</td>
+            @if (l.registro; as r) {
+              @for (s of setoresAno(); track s) {
+                <td>{{ r.setores[s] !== undefined ? numeroBr(r.setores[s]) + 'h' : '—' }}</td>
+              }
+              <td class="font-bold">{{ numeroBr(l.total) }}h</td>
+              <td class="admin-registro-acoes">
+                <button type="button" class="admin-registro-acao" [attr.aria-label]="'Editar ' + nomeDoMes(l.chave)" (click)="abrirHoras(l.mes)">
+                  <svg lucidePencil [size]="16"></svg>
+                </button>
+                <button type="button" class="admin-registro-acao is-danger" [attr.aria-label]="'Excluir ' + nomeDoMes(l.chave)" (click)="excluirHoras(l.chave)">
+                  <svg lucideTrash2 [size]="16"></svg>
+                </button>
+              </td>
+            } @else {
+              <td [attr.colspan]="setoresAno().length + 1" class="admin-registro-vazio">Sem registro</td>
+              <td class="admin-registro-acoes">
+                <button type="button" class="admin-registro-acao" (click)="abrirHoras(l.mes)">
+                  <svg lucidePlus [size]="16"></svg> Registrar
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total {{ ano() }}</th>
+          @for (s of setoresAno(); track s) {
+            <td class="font-bold">{{ numeroBr(totaisHoras().porSetor[s] ?? 0) }}h</td>
+          }
+          <td class="font-bold">{{ numeroBr(totaisHoras().total) }}h</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>

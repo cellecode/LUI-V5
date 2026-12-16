@@ -1,0 +1,231 @@
+<div class="perfil">
+  <div class="perfil__grid-bg"></div>
+
+  <!-- Header -->
+  <div class="perfil__header">
+    <button (click)="onBack()" class="perfil__back-btn">
+      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+    </button>
+    <h2 class="perfil__title">Meu Perfil</h2>
+  </div>
+
+  <div class="perfil__content">
+    <!-- Foto + Nome -->
+    <div class="perfil__identity">
+      <div class="perfil__avatar-wrap">
+        <div class="perfil__avatar">
+          @if (foto(); as src) {
+            <img [src]="src" alt="Foto do motorista" width="96" height="96" />
+          } @else {
+            <span class="perfil__avatar-iniciais">{{ iniciais() }}</span>
+          }
+        </div>
+        <button (click)="toggleEditandoFoto()" class="perfil__camera-btn">
+          <lui-icon name="camera" [size]="16" color="#050f0a"></lui-icon>
+        </button>
+        <input
+          #fileInput
+          type="file"
+          accept="image/*"
+          (change)="onFotoChange($event)"
+          class="perfil__file-input"
+        />
+      </div>
+
+      @if (editandoFoto()) {
+        <button (click)="abrirSeletorDeArquivo()" class="perfil__change-photo-btn">
+          Alterar foto
+        </button>
+      }
+
+      <div class="perfil__name-block">
+        <h3 class="perfil__name">{{ dados.nome }}</h3>
+        <p class="perfil__matricula">Matrícula: {{ dados.matricula }}</p>
+      </div>
+
+      @if (foto(); as src) {
+        <lui-anexo [src]="src" nome="foto-perfil" titulo="Foto anexada" />
+      }
+    </div>
+
+    <!-- Nível e XP -->
+    <div class="perfil__level-card">
+      <div>
+        <p class="perfil__label">Nível</p>
+        <p class="perfil__level-value">{{ dados.nivelXP }}</p>
+      </div>
+      <div class="perfil__level-progress">
+        <div class="perfil__level-track">
+          <div class="perfil__level-fill" [style.width.%]="xpPercent"></div>
+        </div>
+        <p class="perfil__level-xp">{{ dados.xpAtual }} / {{ dados.xpProximo }} XP</p>
+      </div>
+      <lui-icon name="trending-up" [size]="20" color="#39ff14"></lui-icon>
+    </div>
+
+    <!-- Stats -->
+    <div class="perfil__stats-grid">
+      <div class="perfil__stat-card">
+        <p class="perfil__label">Viagens</p>
+        <p class="perfil__stat-value">{{ dados.viagensRealizadas }}</p>
+      </div>
+      <div class="perfil__stat-card">
+        <p class="perfil__label">Pontuação</p>
+        <p class="perfil__stat-value perfil__stat-value--gold">{{ dados.pontuacao }}</p>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="perfil__section">
+      <p class="perfil__section-title">Conquistas</p>
+      <div class="perfil__badges-row">
+        @for (badge of dados.badges; track badge.id) {
+          <div class="perfil__badge-card">
+            <p class="perfil__badge-icon">{{ badge.icon }}</p>
+            <p class="perfil__badge-label">{{ badge.label }}</p>
+            <p class="perfil__badge-desc">{{ badge.desc }}</p>
+          </div>
+        } @empty {
+          <div class="perfil__badge-card">
+            <p class="perfil__badge-label">Nenhuma conquista ainda</p>
+            <p class="perfil__badge-desc">Complete jornadas para desbloquear conquistas.</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Viagens anteriores: abre o mesmo documento do histórico do tráfego -->
+    <div class="perfil__section">
+      <p class="perfil__section-title">Viagens anteriores</p>
+      <div class="perfil__journeys-list">
+        @if (!dados.historicoJornadas.length) {
+          <div class="perfil__journey-row">
+            <p class="perfil__journey-distance">Suas jornadas finalizadas aparecem aqui.</p>
+          </div>
+        }
+        @for (jornada of dados.historicoJornadas; track jornada.id) {
+          <button
+            type="button"
+            class="perfil__journey-row perfil__journey-row--link"
+            [attr.aria-label]="'Abrir viagem de ' + jornada.data + ', ' + jornada.rota"
+            (click)="abrirViagem(jornada.id)"
+          >
+            <div>
+              <p class="perfil__journey-date">{{ jornada.data }}</p>
+              <p class="perfil__journey-distance">{{ jornada.rota }} · {{ jornada.placa }}</p>
+            </div>
+            <div class="perfil__journey-right">
+              <p class="perfil__journey-xp">+{{ jornada.xpGanho }} XP</p>
+              <p class="perfil__journey-status">Ver checklist</p>
+            </div>
+            <lui-icon name="chevron-right" [size]="16" color="#86b896"></lui-icon>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Alterar dados pessoais (recolhível, igual ao perfil do tráfego) -->
+    <div class="perfil__section perfil__dados">
+      <button
+        type="button"
+        id="t-dados"
+        class="perfil__dados-toggle"
+        [attr.aria-expanded]="dadosAbertos()"
+        aria-controls="painel-dados"
+        (click)="dadosAbertos.set(!dadosAbertos())"
+      >
+        <lui-icon name="user" [size]="18" color="#39ff14"></lui-icon>
+        <span class="perfil__dados-textos">
+          <span class="perfil__dados-titulo">Alterar dados pessoais</span>
+          <span class="perfil__dados-sub">Nome de exibição e senha</span>
+        </span>
+        <span class="perfil__dados-seta" [class.perfil__dados-seta--aberta]="dadosAbertos()">
+          <lui-icon name="chevron-right" [size]="18" color="#39ff14"></lui-icon>
+        </span>
+      </button>
+
+      @if (dadosAbertos()) {
+        <div id="painel-dados" role="region" aria-labelledby="t-dados" class="perfil__dados-painel">
+          <form [formGroup]="formNome" (ngSubmit)="salvarNome()" novalidate class="perfil__form">
+            <label for="nome" class="perfil__campo-rotulo">Nome de exibição</label>
+            <input
+              id="nome"
+              class="perfil__campo"
+              formControlName="nome"
+              autocomplete="name"
+              maxlength="80"
+            />
+            @if (formNome.controls.nome.invalid && formNome.controls.nome.touched) {
+              <p class="perfil__campo-erro">O nome deve ter pelo menos 3 caracteres.</p>
+            }
+            <button
+              type="submit"
+              class="perfil__form-btn"
+              [disabled]="salvandoNome() || formNome.pristine"
+            >
+              {{ salvandoNome() ? 'Salvando…' : 'Salvar nome' }}
+            </button>
+          </form>
+
+          <div class="perfil__senha-topo">
+            <p class="perfil__campo-rotulo">Senha</p>
+            <button
+              type="button"
+              class="perfil__mostrar"
+              [attr.aria-pressed]="mostrarSenhas()"
+              (click)="mostrarSenhas.set(!mostrarSenhas())"
+            >
+              {{ mostrarSenhas() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          <form [formGroup]="formSenha" (ngSubmit)="alterarSenha()" novalidate class="perfil__form">
+            <label for="senha-atual" class="perfil__campo-rotulo">Senha atual</label>
+            <input
+              id="senha-atual"
+              class="perfil__campo"
+              [type]="mostrarSenhas() ? 'text' : 'password'"
+              formControlName="senhaAtual"
+              autocomplete="current-password"
+            />
+            @if (erroSenha('senhaAtual')) {
+              <p class="perfil__campo-erro">Informe a senha atual.</p>
+            }
+            <label for="nova-senha" class="perfil__campo-rotulo">Nova senha</label>
+            <input
+              id="nova-senha"
+              class="perfil__campo"
+              [type]="mostrarSenhas() ? 'text' : 'password'"
+              formControlName="novaSenha"
+              autocomplete="new-password"
+            />
+            @if (erroSenha('novaSenha')) {
+              <p class="perfil__campo-erro">Mínimo de 6 caracteres.</p>
+            }
+            <label for="confirmar-senha" class="perfil__campo-rotulo">Confirmar nova senha</label>
+            <input
+              id="confirmar-senha"
+              class="perfil__campo"
+              [type]="mostrarSenhas() ? 'text' : 'password'"
+              formControlName="confirmar"
+              autocomplete="new-password"
+            />
+            @if (formSenha.hasError('diferentes') && formSenha.controls.confirmar.touched) {
+              <p class="perfil__campo-erro">As senhas não conferem.</p>
+            } @else if (erroSenha('confirmar')) {
+              <p class="perfil__campo-erro">Confirme a nova senha.</p>
+            }
+            <button type="submit" class="perfil__form-btn" [disabled]="salvandoSenha()">
+              {{ salvandoSenha() ? 'Alterando…' : 'Alterar senha' }}
+            </button>
+          </form>
+        </div>
+      }
+    </div>
+
+    <!-- Sair da conta -->
+    <button (click)="onLogout()" class="perfil__logout-btn">
+      <lui-icon name="log-out" [size]="16" color="#ff4d4d"></lui-icon>
+      Sair da conta
+    </button>
+  </div>
+</div>

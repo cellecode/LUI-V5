@@ -1,0 +1,395 @@
+using System.Text.RegularExpressions;
+using LUI.API.DTOs;
+using LUI.API.Excecoes;
+using LUI.API.Mapeamentos;
+using LUI.API.Models;
+using LUI.API.Repositories;
+using LUI.API.Utilitarios;
+
+namespace LUI.API.Services
+{
+    // Jornada do motorista: check-in, progresso da coleta, fim (viagem no historico, pontos e manutencao)
+    // e alertas ao trafego.
+    public class JornadaService : IJornadaService
+    {
+        private static readonly Regex Hora = new(@"^([01]?\d|2[0-3]):[0-5]\d$", RegexOptions.Compiled);
+        private const int ToleranciaMinutos = 10;   // igual a TOLERANCIA_MINUTOS do front
+
+        private readonly IJornadaRepository _repository;
+        private readonly IUsuarioRepository _usuarios;
+        private readonly IVeiculoRepository _veiculos;
+        private readonly IPontuacaoService _pontuacao;
+        private readonly IRotaService _rotas;
+        private readonly Func<DateTime> _agoraUtc;
+
+        public JornadaService(IJornadaRepository repository, IUsuarioRepository usuarios, IVeiculoRepository veiculos,
+            IPontuacaoService pontuacao, IRotaService rotas, Func<DateTime>? agoraUtc = null)
+        {
+            _repository = repository;
+            _usuarios = usuarios;
+            _veiculos = veiculos;
+            _pontuacao = pontuacao;
+            _rotas = rotas;
+            _agoraUtc = agoraUtc ?? (() => DateTime.UtcNow);
+        }
+
+        // ─── Motorista ───
+
+        public async Task<OperacaoDTO?> MinhaJornada(int usuarioId) =>
+            (await _repository.OperacaoAberta(usuarioId))?.ParaDto();
+
+        public async Task<OperacaoDTO> Checkin(int usuarioId, NovaJornadaDTO dto)
+        {
+            // Reenvio do mesmo check-in (ex.: feito sem internet): devolve o que ja foi gravado.
+            if (!string.IsNullOrWhiteSpace(dto.Id))
+            {
+                var existente = await _repository.BuscarOperacao(dto.Id.Trim());
+                if (existente != null)
+                {
+                    if (existente.UsuarioId != usuarioId)
+                        throw new ConflitoException("Identificador de jornada já usado.");
+                    return existente.ParaDto();
+                }
+            }
+
+            if (await _repository.OperacaoAberta(usuarioId) != null)
+                throw new ConflitoException("Você já tem uma jornada em andamento. Finalize-a antes de fazer um novo check-in.");
+
+            var placa = dto.Placa.Trim().ToUpperInvariant();
+            if (!Placa.EhValida(placa))
+                throw new RegraNegocioException("Placa inválida. Confira a placa na escala.");
+            if (!TipoVeiculoOperacao.Todos.Contains(dto.TipoVeiculo))
+                throw new RegraNegocioException("Tipo de veículo inválido. Use Truck, Toco ou Agilix.");
+
+            var horario = (dto.Horario ?? string.Empty).Trim();
+            var retorno = (dto.HorarioRetorno ?? string.Empty).Trim();
+            if ((horario.Length > 0 && !Hora.IsMatch(horario)) || (retorno.Length > 0 && !Hora.IsMatch(retorno)))
+                throw new RegraNegocioException("Horário inválido. Use HH:mm.");
+
+            var usuario = await _usuarios.BuscarPorId(usuarioId) ?? throw new NaoEncontradoException("Usuário não encontrado.");
+
+            var operacao = new Operacao
+            {
+                Id = string.IsNullOrWhiteSpace(dto.Id) ? $"o-{Guid.NewGuid()}" : dto.Id.Trim(),
+                UsuarioId = usuarioId,
+                Motorista = usuario.Nome,
+                MatriculaMotorista = usuario.Matricula,
+                Placa = placa,
+                TipoVeiculo = dto.TipoVeiculo,
+                Rota = (dto.Rota ?? string.Empty).Trim(),
+                Horario = horario,
+                HorarioRetorno = retorno,
+                Status = StatusOperacao.Checkin,
+                IniciadaEm = MomentoInformado(dto.IniciadaEm, minimo: null)
+            };
+            // Pontos de coleta da rota cadastrada para o setor da escala.
+            operacao.PontosColetaJson = JornadaMapeamento.Escrever(await _rotas.PontosDaRota(operacao.Rota));
+
+            await _repository.AdicionarOperacao(operacao);
+            return operacao.ParaDto();
+        }
+
+        public async Task<OperacaoDTO> AtualizarProgresso(string id, int usuarioId, int progresso)
+        {
+            var operacao = await MinhaOperacaoOuFalhar(id, usuarioId);
+            if (operacao.Status == StatusOperacao.Concluido) return operacao.ParaDto();   // envio atrasado: ignora
+
+            operacao.Progresso = Math.Clamp(progresso, 0, 100);
+            if (operacao.Progresso > 0) operacao.Status = StatusOperacao.EmRota;
+
+            await _repository.Salvar();
+            return operacao.ParaDto();
+        }
+
+        public async Task<RespostaFinalizarDTO> Finalizar(string id, int usuarioId, FimJornadaDTO dto)
+        {
+            var operacao = await MinhaOperacaoOuFalhar(id, usuarioId);
+
+            // Reenvio (ex.: finalizada sem internet): devolve o resultado ja gravado, sem pontuar de novo.
+            if (operacao.Status == StatusOperacao.Concluido)
+            {
+                var anterior = await _repository.ViagemDaOperacao(operacao.Id);
+                return await Resposta(operacao, usuarioId,
+                    anterior == null ? new() : JornadaMapeamento.Ler<List<PontosGanhosDTO>>(anterior.GanhosJson) ?? new());
+            }
+
+            ValidarChecklist(dto.ChecklistEntrada, "saída");
+            ValidarChecklist(dto.ChecklistRetorno, "retorno");
+            var tiposInvalidos = dto.TiposDefeito.Where(t => !ChecklistViagem.TiposDefeito.ContainsKey(t)).ToList();
+            if (tiposInvalidos.Count > 0)
+                throw new RegraNegocioException("Tipo de defeito inválido.");
+
+            var fim = MomentoInformado(dto.FinalizadaEm, minimo: operacao.IniciadaEm);
+            var ganhos = PontosDaJornada(operacao, fim, dto.ChecklistEntrada, dto.ChecklistRetorno);
+
+            operacao.Status = StatusOperacao.Concluido;
+            operacao.Progresso = 100;
+            operacao.Alerta = null;
+            operacao.FinalizadaEm = fim;
+
+            var viagem = MontarViagem(operacao, dto, fim, ganhos);
+            await _repository.AdicionarViagem(viagem);   // grava a viagem e o fim da operacao juntos
+
+            foreach (var g in ganhos)
+                await _pontuacao.Conceder(usuarioId, g.Regra, $"jornada:{operacao.Id}:{g.Regra}");
+
+            await AbrirManutencaoSeHouverDefeito(operacao, dto);
+
+            return await Resposta(operacao, usuarioId, ganhos);
+        }
+
+        public async Task<RespostaAlertaDTO> EnviarAlerta(int usuarioId, string tipo)
+        {
+            if (!AlertaOperacao.Todos.Contains(tipo))
+                throw new RegraNegocioException("Tipo de alerta inválido. Use atraso ou acidente.");
+
+            var operacao = await _repository.OperacaoAberta(usuarioId)
+                ?? throw new RegraNegocioException("Faça o check-in antes de enviar um alerta.");
+
+            operacao.Alerta = tipo;
+            operacao.AlertaEm = _agoraUtc();
+            await _repository.Salvar();
+
+            return new RespostaAlertaDTO { Ok = true, Operacao = operacao.ParaDto() };
+        }
+
+        public async Task<List<ViagemDTO>> MinhasViagens(int usuarioId) =>
+            (await _repository.ListarViagens(usuarioId)).Select(v => v.ParaDto()).ToList();
+
+        public async Task<ViagemDTO> MinhaViagem(string id, int usuarioId)
+        {
+            var viagem = await _repository.BuscarViagem(id);
+            if (viagem == null || viagem.UsuarioId != usuarioId)
+                throw new NaoEncontradoException("Viagem não encontrada.");
+            return viagem.ParaDto();
+        }
+
+        // ─── Trafego ───
+
+        // Quadro de operacoes: jornadas abertas e as concluidas hoje.
+        public async Task<List<OperacaoDTO>> ListarOperacoes()
+        {
+            var hoje = HorarioBrasilia.Local(_agoraUtc()).Date;
+            return (await _repository.ListarOperacoes(HorarioBrasilia.ParaUtc(hoje))).Select(o => o.ParaDto()).ToList();
+        }
+
+        // O trafego so pode marcar o chamado como atendido ({ alerta: null }).
+        public async Task<OperacaoDTO> AtenderChamado(string id, int usuarioId, OperacaoParcialDTO dto)
+        {
+            if (dto.Alerta != null)
+                throw new RegraNegocioException("O tráfego só pode marcar o chamado como atendido.");
+
+            var operacao = await _repository.BuscarOperacao(id) ?? throw new NaoEncontradoException("Operação não encontrada.");
+            if (operacao.Alerta == null) return operacao.ParaDto();
+
+            var eraAcidente = operacao.Alerta == AlertaOperacao.Acidente;
+            var chave = $"acidente:{operacao.Id}:{operacao.AlertaEm?.Ticks}";
+            operacao.Alerta = null;
+            await _repository.Salvar();
+
+            // Atender um chamado de acidente rende pontos a quem atendeu.
+            if (eraAcidente)
+                await _pontuacao.Conceder(usuarioId, RegrasPontos.ChamadoAcidente, chave);
+
+            return operacao.ParaDto();
+        }
+
+        public async Task<List<ViagemDTO>> ListarViagens() =>
+            (await _repository.ListarViagens(null)).Select(v => v.ParaDto()).ToList();
+
+        public async Task<ViagemDTO> ObterViagem(string id) =>
+            (await _repository.BuscarViagem(id) ?? throw new NaoEncontradoException("Viagem não encontrada.")).ParaDto();
+
+        // ─── Regras ───
+
+        // Mesmas regras de pontosDaJornada (front/src/app/core/data/pontuacao.ts).
+        public static List<PontosGanhosDTO> PontosDaJornada(Operacao op, DateTime fimUtc,
+            Dictionary<string, string> entrada, Dictionary<string, string> retorno)
+        {
+            var lista = new List<PontosGanhosDTO> { Ganho(RegrasPontos.JornadaConcluida) };
+            var tolerancia = TimeSpan.FromMinutes(ToleranciaMinutos);
+            var inicio = HorarioBrasilia.Local(op.IniciadaEm);
+            var fim = HorarioBrasilia.Local(fimUtc);
+
+            var saidaPrevista = NoDia(inicio, op.Horario);
+            if (saidaPrevista != null && inicio <= saidaPrevista.Value + tolerancia)
+                lista.Add(Ganho(RegrasPontos.SaidaNoHorario));
+
+            var voltaPrevista = NoDia(inicio, op.HorarioRetorno);
+            // Turno que vira a noite (ex.: 22:00 as 06:00): a volta e no dia seguinte.
+            if (voltaPrevista != null && saidaPrevista != null && voltaPrevista <= saidaPrevista)
+                voltaPrevista = voltaPrevista.Value.AddDays(1);
+            if (voltaPrevista != null && fim <= voltaPrevista.Value + tolerancia)
+                lista.Add(Ganho(RegrasPontos.RetornoNoHorario));
+
+            var defeitoNovo = retorno.Any(r => r.Value == "defeito" && entrada.GetValueOrDefault(r.Key) != "defeito");
+            if (!defeitoNovo) lista.Add(Ganho(RegrasPontos.RetornoSemNovoDefeito));
+
+            return lista;
+        }
+
+        private static PontosGanhosDTO Ganho(string codigo)
+        {
+            var r = RegrasPontos.Buscar(codigo);
+            return new PontosGanhosDTO { Regra = r.Codigo, Pontos = r.Pontos, Descricao = r.Titulo };
+        }
+
+        private static DateTime? NoDia(DateTime baseLocal, string hhmm)
+        {
+            if (!Hora.IsMatch(hhmm ?? string.Empty)) return null;
+            var partes = hhmm!.Split(':');
+            return baseLocal.Date.AddHours(int.Parse(partes[0])).AddMinutes(int.Parse(partes[1]));
+        }
+
+        private static readonly Dictionary<string, string> Respostas = new()
+        {
+            ["ok"] = "conforme",
+            ["defeito"] = "nao-conforme",
+            ["na"] = "nao-se-aplica"
+        };
+
+        private static void ValidarChecklist(Dictionary<string, string> respostas, string nome)
+        {
+            foreach (var (id, valor) in respostas)
+            {
+                if (ChecklistViagem.Pergunta(id) == null || !Respostas.ContainsKey(valor))
+                    throw new RegraNegocioException($"Checklist de {nome} com item ou resposta inválida.");
+            }
+        }
+
+        private Viagem MontarViagem(Operacao op, FimJornadaDTO dto, DateTime fim, List<PontosGanhosDTO> ganhos)
+        {
+            var checklist = Secoes(ChecklistViagem.Entrada, "ida", dto.ChecklistEntrada)
+                .Concat(Secoes(ChecklistViagem.Retorno, "volta", dto.ChecklistRetorno))
+                .ToList();
+
+            var observacoesChecklist = new List<ObservacaoChecklistDTO>();
+            var obsEntrada = (dto.ObservacaoEntrada ?? string.Empty).Trim();
+            if (obsEntrada.Length > 0)
+                observacoesChecklist.Add(new ObservacaoChecklistDTO { Titulo = "Checklist de saída", Texto = obsEntrada });
+
+            var descricaoDefeito = (dto.DescricaoDefeito ?? string.Empty).Trim();
+            RequerimentoManutencaoDTO? requerimento = dto.TiposDefeito.Count > 0 || descricaoDefeito.Length > 0
+                ? new RequerimentoManutencaoDTO
+                {
+                    Tipos = dto.TiposDefeito.Select(t => ChecklistViagem.TiposDefeito[t]).ToList(),
+                    Descricao = descricaoDefeito
+                }
+                : null;
+
+            var fotos = dto.Pontos
+                .Select((p, i) => (p, i))
+                .Where(x => x.p.Foto.StartsWith("data:image/", StringComparison.Ordinal))
+                .Select(x => new FotoViagemDTO
+                {
+                    Id = $"f-{x.i + 1}",
+                    Url = x.p.Foto,
+                    Legenda = string.Join(" — ", new[] { x.p.Nome, x.p.Rua }.Where(s => !string.IsNullOrWhiteSpace(s))),
+                    EnviadaEm = fim
+                }).ToList();
+
+            var observacoesPontos = dto.Pontos
+                .Where(p => !string.IsNullOrWhiteSpace(p.Observacao))
+                .Select(p => $"{p.Nome}: {p.Observacao.Trim()}");
+
+            var agentes = dto.Agentes.Select(a => a.Trim()).Where(a => a.Length > 0).Distinct().Take(10).ToList();
+
+            return new Viagem
+            {
+                Id = $"v-{Guid.NewGuid()}",
+                OperacaoId = op.Id,
+                UsuarioId = op.UsuarioId,
+                Motorista = op.Motorista,
+                MatriculaMotorista = op.MatriculaMotorista,
+                Placa = op.Placa,
+                TipoVeiculo = op.TipoVeiculo,
+                Local = op.Rota,
+                Rota = op.Rota,
+                Inicio = op.IniciadaEm,
+                Fim = fim,
+                Observacoes = Limitar(string.Join("\n", observacoesPontos), 4000),
+                ChecklistEnviadoEm = fim,
+                PontosRanking = ganhos.Sum(g => g.Pontos),
+                ComprovanteBafometro = Limitar((dto.ComprovanteBafometro ?? string.Empty).Trim(), 200),
+                ChecklistJson = JornadaMapeamento.Escrever(checklist),
+                ObservacoesChecklistJson = JornadaMapeamento.Escrever(observacoesChecklist),
+                RequerimentoJson = requerimento == null ? null : JornadaMapeamento.Escrever(requerimento),
+                AgentesJson = JornadaMapeamento.Escrever(agentes),
+                FotosJson = JornadaMapeamento.Escrever(fotos),
+                GanhosJson = JornadaMapeamento.Escrever(ganhos)
+            };
+        }
+
+        private static IEnumerable<SecaoChecklistDTO> Secoes(string etapa, string rotulo, Dictionary<string, string> respostas) =>
+            ChecklistViagem.DaEtapa(etapa)
+                .Select(s => new SecaoChecklistDTO
+                {
+                    Titulo = s.Titulo,
+                    Etapa = rotulo,
+                    Itens = s.Itens.Where(i => respostas.ContainsKey(i.Id))
+                        .Select(i => new ItemChecklistDTO { Pergunta = i.Pergunta, Resposta = Respostas[respostas[i.Id]] })
+                        .ToList()
+                })
+                .Where(s => s.Itens.Count > 0);
+
+        // Defeito no checklist ou requerimento preenchido: o veiculo entra na fila de manutencao da frota.
+        private async Task AbrirManutencaoSeHouverDefeito(Operacao op, FimJornadaDTO dto)
+        {
+            var itens = dto.ChecklistEntrada.Concat(dto.ChecklistRetorno)
+                .Where(r => r.Value == "defeito").Select(r => r.Key).Distinct().ToList();
+            var tipos = dto.TiposDefeito.Select(t => ChecklistViagem.TiposDefeito[t]).ToList();
+            var descricao = (dto.DescricaoDefeito ?? string.Empty).Trim();
+            if (itens.Count == 0 && tipos.Count == 0 && descricao.Length == 0) return;
+
+            var placa = Placa.Normalizar(op.Placa);
+            if (await _veiculos.ExisteOcorrenciaAberta(placa)) return;   // ja esta na fila da frota
+
+            var partes = new List<string>();
+            if (itens.Count > 0) partes.Add("Checklist: " + string.Join(", ", itens.Select(i => ChecklistViagem.Pergunta(i))));
+            if (tipos.Count > 0) partes.Add("Tipos: " + string.Join(", ", tipos));
+            if (descricao.Length > 0) partes.Add(descricao);
+
+            await _veiculos.Adicionar(new VeiculoManutencao
+            {
+                Placa = placa,
+                Equipamento = op.TipoVeiculo,
+                Defeito = Limitar($"{string.Join(". ", partes)} (informado por {op.Motorista})", 500),
+                Gravidade = itens.Any(ChecklistViagem.ItensCriticos.Contains) ? GravidadeDefeito.Grave
+                    : itens.Count > 0 ? GravidadeDefeito.Medio
+                    : GravidadeDefeito.Simples,
+                Status = StatusManutencao.Pendente,
+                RegistradoEm = DateOnly.FromDateTime(HorarioBrasilia.Local(_agoraUtc()))
+            });
+        }
+
+        private async Task<RespostaFinalizarDTO> Resposta(Operacao op, int usuarioId, List<PontosGanhosDTO> ganhos)
+        {
+            var usuario = await _usuarios.BuscarPorId(usuarioId) ?? throw new NaoEncontradoException("Usuário não encontrado.");
+            return new RespostaFinalizarDTO { Operacao = op.ParaDto(), Usuario = usuario.ParaSessaoDto(), Pontos = ganhos };
+        }
+
+        private async Task<Operacao> MinhaOperacaoOuFalhar(string id, int usuarioId)
+        {
+            var operacao = await _repository.BuscarOperacao(id);
+            if (operacao == null || operacao.UsuarioId != usuarioId)
+                throw new NaoEncontradoException("Jornada não encontrada.");
+            return operacao;
+        }
+
+        // Horario enviado pelo aparelho (vale tambem quando a acao foi feita sem internet).
+        // Aceito ate 5 min no futuro e 2 dias no passado; fora disso vale o horario do servidor.
+        private DateTime MomentoInformado(DateTime? informado, DateTime? minimo)
+        {
+            var agora = _agoraUtc();
+            if (informado == null) return agora;
+            var utc = informado.Value.Kind == DateTimeKind.Local ? informado.Value.ToUniversalTime()
+                : DateTime.SpecifyKind(informado.Value, DateTimeKind.Utc);
+            if (utc > agora.AddMinutes(5) || utc < agora.AddDays(-2)) return agora;
+            if (minimo != null && utc < minimo.Value) return minimo.Value;
+            return utc;
+        }
+
+        private static string Limitar(string texto, int tamanho) =>
+            texto.Length <= tamanho ? texto : texto[..tamanho];
+    }
+}

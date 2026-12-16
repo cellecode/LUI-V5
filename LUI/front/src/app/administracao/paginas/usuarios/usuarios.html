@@ -1,0 +1,138 @@
+<lui-cabecalho-secao
+  eyebrow="Gestão de acesso"
+  titulo="Usuários registrados"
+  texto="Cadastre funcionários e acompanhe o status de acesso ao ecossistema LUI."
+>
+  <button luiButton type="button" class="admin-primary-button" (click)="alternarForm()">
+    @if (mostrarForm()) {
+      <svg lucideX></svg>
+    } @else {
+      <svg lucidePlus></svg>
+    }
+    {{ mostrarForm() ? 'Fechar cadastro' : 'Registrar usuário' }}
+  </button>
+</lui-cabecalho-secao>
+
+@if (mostrarForm()) {
+  <div class="admin-card mb-4">
+    <p class="admin-card-title">Novo funcionário</p>
+    <p class="admin-card-copy">
+      Preencha todos os dados para liberar um novo acesso. A senha é definida pelo funcionário no
+      primeiro login.
+    </p>
+    <div class="admin-form-grid">
+      @for (campo of campos; track campo.chave) {
+        <div class="admin-field">
+          <label luiLabel class="admin-field-label" [attr.for]="'employee-' + campo.chave">
+            {{ campo.rotulo }}
+          </label>
+          <input
+            luiInput
+            class="admin-input"
+            [id]="'employee-' + campo.chave"
+            [placeholder]="campo.dica"
+            [attr.inputmode]="campo.chave === 'cpf' ? 'numeric' : null"
+            [value]="form()[campo.chave]"
+            (input)="definirCampo(campo.chave, $event)"
+          />
+        </div>
+      }
+      <div class="admin-field">
+        <label luiLabel class="admin-field-label">Setor</label>
+        <div class="admin-sector-options">
+          @for (setor of setores; track setor.id) {
+            <button
+              luiButton
+              type="button"
+              class="admin-sector-button"
+              [class.is-active]="form().setor === setor.id"
+              variant="outline"
+              (click)="definirSetor(setor.id)"
+            >
+              {{ setor.rotulo }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+    <button
+      luiButton
+      type="button"
+      class="admin-primary-button mt-4 w-full md:w-auto"
+      [disabled]="salvando()"
+      (click)="salvar()"
+    >
+      <svg lucideCircleCheck></svg>
+      {{ salvando() ? 'Salvando…' : 'Salvar funcionário' }}
+    </button>
+  </div>
+}
+
+<div class="admin-card">
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <p class="admin-card-title">Planilha de funcionários</p>
+      <p class="admin-card-copy">
+        {{ admin.funcionarios().length }} pessoas cadastradas · {{ ativos() }} acessos ativos
+      </p>
+    </div>
+    <span luiBadge class="border-emerald-200 bg-emerald-50 text-emerald-700" variant="outline">
+      <svg lucideUsers></svg>
+      {{ admin.estadoFuncionarios() === 'carregando' ? 'Carregando…' : 'Base atualizada' }}
+    </span>
+  </div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Matrícula</th>
+          <th>CPF</th>
+          <th>Setor</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (admin.estadoFuncionarios() === 'erro') {
+          <tr>
+            <td colspan="5">
+              {{ admin.erro() }}
+              <button luiButton type="button" variant="outline" size="sm" (click)="admin.carregarFuncionarios()">
+                Tentar novamente
+              </button>
+            </td>
+          </tr>
+        }
+        @for (funcionario of admin.funcionarios(); track funcionario.id) {
+          <tr>
+            <td>{{ funcionario.nome }}</td>
+            <td>{{ funcionario.matricula }}</td>
+            <td>{{ funcionario.cpf }}</td>
+            <td>{{ rotuloSetor[funcionario.setor] }}</td>
+            <td>
+              <button
+                luiButton
+                type="button"
+                class="admin-status"
+                [class.is-active]="funcionario.ativo"
+                [class.is-inactive]="!funcionario.ativo"
+                size="sm"
+                (click)="admin.alternarAcesso(funcionario.id)"
+              >
+                {{ funcionario.ativo ? 'Ativo' : 'Inativo' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          @if (admin.estadoFuncionarios() === 'pronto') {
+            <tr>
+              <td colspan="5">
+                Nenhum funcionário cadastrado. Use "Registrar usuário" para liberar o primeiro acesso.
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

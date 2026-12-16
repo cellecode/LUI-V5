@@ -1,0 +1,117 @@
+<div class="ranking">
+  <div class="ranking__grid-bg"></div>
+
+  <div class="ranking__header">
+    <button type="button" class="ranking__back-btn" (click)="voltar()" aria-label="Voltar ao início">
+      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+    </button>
+    <div>
+      <p class="ranking__eyebrow">Melhores do mês</p>
+      <h2 class="ranking__title">Ranking dos motoristas</h2>
+    </div>
+  </div>
+
+  <div class="ranking__content">
+    @if (eu(); as e) {
+      @let f = faixa(e);
+      <section class="ranking__eu" [style.--cor-selo]="corDe(e)" aria-label="Sua posição">
+        <div class="ranking__eu-icone">
+          <lui-icon [name]="f?.medalha ? 'trophy' : 'star'" [size]="22" [fill]="true"></lui-icon>
+        </div>
+        <div class="ranking__eu-info">
+          <p class="ranking__eu-rotulo">Sua posição em {{ mes() }}</p>
+          <p class="ranking__eu-posicao">
+            @if (e.pontos > 0) {
+              {{ e.posicao }}º lugar{{ f ? ' · ' + f.rotulo : '' }}
+            } @else {
+              Ainda sem pontos este mês
+            }
+          </p>
+        </div>
+        <div class="ranking__eu-pontos">
+          <strong>{{ e.pontos }}</strong>
+          <span>pts</span>
+          @if (e.pontosHoje > 0) {
+            <small>+{{ e.pontosHoje }} hoje</small>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="ranking__card" aria-labelledby="titulo-regras">
+      <h3 id="titulo-regras" class="ranking__section-title">
+        <lui-icon name="zap" [size]="14" color="#f0c020" [fill]="true"></lui-icon>
+        Como ganhar pontos
+      </h3>
+      <ul class="ranking__regras">
+        @for (r of regras; track r.regra) {
+          <li>
+            <span class="ranking__regra-pontos">+{{ r.pontos }}</span>
+            <span>
+              <strong>{{ r.titulo }}</strong>
+              <small>{{ r.detalhe }}</small>
+            </span>
+          </li>
+        }
+      </ul>
+      <p class="ranking__nota">
+        Os pontos contam todo dia e o ranking volta a zero no dia 1º de cada mês.
+        Empate: fica na frente quem chegou primeiro à pontuação. Para passar, é preciso fazer mais
+        pontos.
+      </p>
+    </section>
+
+    <section class="ranking__card" aria-labelledby="titulo-lista">
+      <h3 id="titulo-lista" class="ranking__section-title">
+        <lui-icon name="trophy" [size]="14" color="#3b9cff"></lui-icon>
+        Classificação · {{ mes() }}
+      </h3>
+
+      @switch (estado()) {
+        @case ('pronto') {
+          <ol class="ranking__lista">
+            @for (p of dados()?.itens ?? []; track p.matricula) {
+              @let f = faixa(p);
+              <li class="ranking__item" [class.ranking__item--eu]="p.eu" [style.--cor-selo]="corDe(p)">
+                <span class="ranking__posicao" [class.ranking__posicao--medalha]="f?.medalha">
+                  @if (f?.medalha) {
+                    <lui-icon name="trophy" [size]="14" [fill]="true"></lui-icon>
+                  } @else {
+                    {{ p.posicao }}º
+                  }
+                </span>
+                <span class="ranking__avatar">
+                  @if (p.foto) {
+                    <img [src]="p.foto" alt="" />
+                  } @else {
+                    {{ iniciais(p.nome) }}
+                  }
+                </span>
+                <span class="ranking__nome">
+                  {{ p.nome }}{{ p.eu ? ' (você)' : '' }}
+                  @if (f) {
+                    <small>{{ f.rotulo }}</small>
+                  }
+                </span>
+                <span class="ranking__pontos">{{ p.pontos }} <small>pts</small></span>
+              </li>
+            } @empty {
+              <li class="ranking__vazio">Nenhum motorista cadastrado ainda.</li>
+            }
+          </ol>
+        }
+        @case ('erro') {
+          <p class="ranking__vazio">
+            {{ ranking.erro().motoristas }}
+            <button type="button" class="ranking__tentar" (click)="ranking.carregar('motoristas')">
+              Tentar novamente
+            </button>
+          </p>
+        }
+        @default {
+          <p class="ranking__vazio" aria-busy="true">Carregando ranking…</p>
+        }
+      }
+    </section>
+  </div>
+</div>

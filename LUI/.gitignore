@@ -1,0 +1,12 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+# Angular
+node_modules/
+.angular/
+dist/
+# Segredos locais: nunca vao para o GitHub
+appsettings.Local.json
+.env

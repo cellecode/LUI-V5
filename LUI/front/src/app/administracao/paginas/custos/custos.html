@@ -1,0 +1,51 @@
+<lui-cabecalho-secao
+  eyebrow="Controle financeiro"
+  titulo="Avarias × custo de manutenção"
+  texto="Impacto financeiro das ocorrências de frota nos seis meses registrados até o mês escolhido."
+>
+  @if (selecionado()) {
+    <lui-navegador-mes
+      [rotulo]="rotuloMes()"
+      [podeVoltar]="indiceMes() > 0"
+      [podeAvancar]="indiceMes() < ultimo()"
+      (anterior)="mudarMes(-1)"
+      (proximo)="mudarMes(1)"
+    />
+  }
+</lui-cabecalho-secao>
+
+@if (ind.estado() === 'erro') {
+  <div class="admin-card mb-4" role="alert">
+    <p class="admin-card-title">Não foi possível carregar os registros</p>
+    <p class="admin-card-copy">{{ ind.erro() }}</p>
+    <button type="button" class="admin-registro-acao mt-3" (click)="ind.carregar()">Tentar novamente</button>
+  </div>
+}
+
+@if (ind.estado() === 'pronto' && !selecionado()) {
+  <div class="admin-card">
+    <p class="admin-card-title">Nenhum mês registrado</p>
+    <p class="admin-card-copy">
+      O gráfico usa apenas os dados registrados pela administração. Registre as avarias e o custo de cada mês na tabela abaixo para ver a evolução aqui.
+    </p>
+  </div>
+} @else {
+  <div class="admin-summary-strip">
+    @for (item of resumo(); track item.rotulo) {
+      <div class="admin-summary-item" [style.--summary-color]="item.cor">
+        <p class="admin-summary-value">{{ item.valor }}</p>
+        <p class="admin-summary-label">{{ item.rotulo }}</p>
+      </div>
+    }
+  </div>
+  <div class="admin-card">
+    <p class="admin-card-title">Evolução financeira</p>
+    <p class="admin-card-copy">Quantidade de avarias e custo mensal em reais</p>
+    <div class="admin-chart">
+      <lui-grafico [config]="config()" descricao="Avarias e custo de manutenção por mês" />
+    </div>
+  </div>
+}
+
+<!-- Tabela de registro: os dados digitados aqui alimentam o gráfico acima -->
+<lui-tabela-custos />

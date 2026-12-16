@@ -1,0 +1,35 @@
+# Teste local com Docker: sobe o MySQL e a API juntos.
+#   docker compose up --build
+# A API fica em http://localhost:8080 (Swagger em /swagger, porque o ambiente e Staging).
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lui_local_123}
+      MYSQL_DATABASE: LUIDB
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-lui_local_123}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - lui_mysql:/var/lib/mysql
+
+  api:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Staging
+      PORT: "8080"
+      ConnectionStrings__ConexaoBanco: "Server=mysql;Port=3306;Database=LUIDB;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:-lui_local_123};"
+      Jwt__Key: ${JWT_KEY:-ChaveSoParaTesteLocalComDocker_LUI_2026_123456}
+      Admin__SenhaInicial: ${ADMIN_SENHA:-Admin@12345}
+    ports:
+      - "8080:8080"
+
+volumes:
+  lui_mysql:

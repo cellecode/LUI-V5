@@ -1,0 +1,136 @@
+<lui-cabecalho-pagina
+  sobrelinha="Melhores do mês"
+  titulo="Ranking do tráfego"
+  [descricao]="'Pontos de ' + mes() + '. Os pontos contam todo dia e o ranking volta a zero no dia 1º de cada mês.'"
+>
+  <button
+    type="button"
+    class="btn btn-secundario btn-sm"
+    [disabled]="estado() === 'carregando'"
+    (click)="ranking.carregar('trafego')"
+  >
+    <lui-icone nome="RefreshCw" [tamanho]="16" /> Atualizar
+  </button>
+</lui-cabecalho-pagina>
+
+<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+  <div class="flex flex-col gap-4">
+    @if (eu(); as e) {
+      @let f = faixa(e);
+      <section
+        class="cartao flex items-center gap-4 p-5"
+        [style.border-color]="cor(e)"
+        aria-label="Sua posição"
+      >
+        <span
+          class="flex size-12 shrink-0 items-center justify-center rounded-full"
+          [style.color]="cor(e)"
+          [style.background]="cor(e) + '22'"
+        >
+          <lui-icone [nome]="f?.medalha ? 'Trophy' : 'Star'" [tamanho]="22" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-extrabold text-texto-3">Sua posição</p>
+          <p class="text-lg font-black" [style.color]="cor(e)">
+            @if (e.pontos > 0) {
+              {{ e.posicao }}º lugar{{ f ? ' · ' + f.rotulo : '' }}
+            } @else {
+              Ainda sem pontos este mês
+            }
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-2xl font-black">{{ e.pontos }} <span class="text-xs text-texto-3">pts</span></p>
+          @if (e.pontosHoje > 0) {
+            <p class="text-xs font-bold text-neon">+{{ e.pontosHoje }} hoje</p>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="cartao p-5" aria-labelledby="titulo-regras">
+      <h2 id="titulo-regras" class="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-texto-2">
+        <lui-icone nome="Star" [tamanho]="16" class="text-ambar" /> Como ganhar pontos
+      </h2>
+      <ul class="mt-4 flex flex-col gap-3">
+        @for (r of regras; track r.regra) {
+          <li class="flex items-start gap-3">
+            <span
+              class="min-w-14 rounded-lg border border-neon/30 bg-neon/10 px-2 py-1 text-center text-sm font-black text-neon"
+              >+{{ r.pontos }}</span
+            >
+            <span>
+              <span class="block text-sm font-black">{{ r.titulo }}</span>
+              <span class="block text-xs font-semibold text-texto-3">{{ r.detalhe }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+      <p class="mt-4 text-xs font-semibold leading-relaxed text-texto-3">
+        Empate: fica na frente quem chegou primeiro à pontuação. Para passar, é preciso fazer mais
+        pontos. Cada tarefa ou chamado pontua uma vez só.
+      </p>
+    </section>
+  </div>
+
+  <section class="cartao p-5" aria-labelledby="titulo-classificacao">
+    <h2
+      id="titulo-classificacao"
+      class="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-texto-2"
+    >
+      <lui-icone nome="Trophy" [tamanho]="16" class="text-sky-400" /> Classificação · {{ mes() }}
+    </h2>
+    @switch (estado()) {
+      @case ('pronto') {
+        @if (dados()?.itens?.length) {
+          <ol class="mt-4 flex flex-col gap-2">
+            @for (p of dados()!.itens; track p.matricula) {
+              @let f = faixa(p);
+              <li
+                class="flex items-center gap-3 rounded-xl border px-3 py-2.5"
+                [class.border-neon/50]="p.eu"
+                [class.bg-neon/5]="p.eu"
+                [class.border-lui-line]="!p.eu"
+              >
+                <span class="flex w-8 shrink-0 justify-center text-sm font-black" [style.color]="f?.medalha ? cor(p) : null">
+                  @if (f?.medalha) {
+                    <lui-icone nome="Trophy" [tamanho]="18" [attr.aria-label]="p.posicao + 'º lugar'" />
+                  } @else {
+                    {{ p.posicao }}º
+                  }
+                </span>
+                <lui-avatar [nome]="p.nome" [foto]="p.foto" [tamanho]="34" />
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-black">{{ p.nome }}{{ p.eu ? ' (você)' : '' }}</span>
+                  @if (f) {
+                    <span class="block text-xs font-extrabold" [style.color]="cor(p)">{{ f.rotulo }}</span>
+                  }
+                </span>
+                <span class="shrink-0 text-right">
+                  <span class="block text-base font-black">{{ p.pontos }} <span class="text-xs text-texto-3">pts</span></span>
+                  @if (p.pontosHoje > 0) {
+                    <span class="block text-[11px] font-bold text-neon">+{{ p.pontosHoje }} hoje</span>
+                  }
+                </span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <lui-estado-vazio
+            icone="Users"
+            titulo="Ninguém no ranking ainda"
+            descricao="Os agentes aparecem aqui depois do primeiro acesso."
+          />
+        }
+      }
+      @case ('erro') {
+        <lui-estado-erro [mensagem]="ranking.erro().trafego ?? ''" (tentarNovamente)="ranking.carregar('trafego')" />
+      }
+      @default {
+        <div class="mt-4 flex flex-col gap-2" aria-busy="true" aria-label="Carregando ranking">
+          <lui-esqueleto altura="3.25rem" /><lui-esqueleto altura="3.25rem" /><lui-esqueleto altura="3.25rem" />
+        </div>
+      }
+    }
+  </section>
+</div>

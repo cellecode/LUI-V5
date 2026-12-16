@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.vs/
+**/node_modules/
+**/.angular/
+**/dist/
+LUI.Tests/
+docs/
+*.md
+.git

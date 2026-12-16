@@ -1,0 +1,59 @@
+<section class="equipe" [attr.aria-labelledby]="idCampo + '-titulo'">
+  <div class="equipe__head">
+    <div class="equipe__titulo" [id]="idCampo + '-titulo'">
+      <lui-icon name="user" [size]="14" color="#39ff14"></lui-icon>
+      <span>Equipe da coleta</span>
+    </div>
+    <span class="equipe__contador">{{ agentes().length }}/{{ max }}</span>
+  </div>
+
+  <p class="equipe__dica">
+    Digite o nome dos agentes que estão com você hoje. A equipe sai no documento do histórico da
+    viagem e é zerada ao finalizar a jornada.
+  </p>
+
+  @if (agentes().length) {
+    <ul class="equipe__lista" aria-label="Agentes da equipe">
+      @for (a of agentes(); track a; let i = $index) {
+        <li class="equipe__agente">
+          <span class="equipe__nome">{{ a }}</span>
+          <button
+            type="button"
+            class="equipe__remover"
+            [attr.aria-label]="'Remover ' + a"
+            (click)="remover(i)"
+          >
+            <lui-icon name="x" [size]="14" color="#ff4d4d"></lui-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="equipe__vazio">Nenhum agente registrado ainda.</p>
+  }
+
+  @if (agentes().length < max) {
+    <form class="equipe__form" (submit)="$event.preventDefault(); adicionar()">
+      <label [attr.for]="idCampo" class="sr-only">Nome do agente</label>
+      <input
+        [id]="idCampo"
+        class="equipe__input"
+        placeholder="Nome do agente"
+        autocomplete="off"
+        [maxLength]="maxNome"
+        [value]="novo()"
+        (input)="aoDigitar($event)"
+      />
+      <button type="submit" class="equipe__add" [disabled]="!novo().trim()">Adicionar</button>
+    </form>
+  }
+
+  <button
+    type="button"
+    class="equipe__salvar"
+    [disabled]="!alterado() && !novo().trim()"
+    (click)="salvar()"
+  >
+    {{ alterado() || novo().trim() ? 'Salvar equipe' : 'Equipe salva' }}
+  </button>
+</section>

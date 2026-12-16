@@ -1,0 +1,51 @@
+<div class="checklist-wrap">
+  <div class="checklist-header">
+    <p class="info-label">Checklist de Retorno</p>
+    <span class="counter">{{ done }}/{{ total }}</span>
+  </div>
+
+  <div class="warning-card">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#f0c020" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 9v4M12 17h.01" stroke="#f0c020" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p class="warning-text">
+      Registre o encerramento da viagem antes de finalizar a jornada.
+      Se o veículo apresentou alguma falha, marque como "Não conforme".
+    </p>
+  </div>
+
+  @for (secao of secoes; track secao.titulo; let s = $index) {
+    <p class="secao-titulo">{{ s + 1 }}. {{ secao.titulo }}</p>
+    @for (item of secao.itens; track item.id) {
+      <div
+        class="checklist-item"
+        [class.ok]="statusOf(item.id) === 'ok'"
+        [class.defeito]="statusOf(item.id) === 'defeito'"
+        [class.na]="statusOf(item.id) === 'na'"
+      >
+        <div class="item-info">
+          <span class="item-icon">{{ item.icone }}</span>
+          <span class="item-label">{{ item.pergunta }}</span>
+        </div>
+        <div class="item-actions" role="radiogroup" [attr.aria-label]="item.pergunta">
+          @for (op of opcoes; track op.valor) {
+            <button
+              type="button"
+              role="radio"
+              [class]="op.classe"
+              [class.active]="statusOf(item.id) === op.valor"
+              [attr.aria-checked]="statusOf(item.id) === op.valor"
+              [attr.aria-label]="op.descricao"
+              [title]="op.descricao"
+              (click)="setStatus(item.id, op.valor)"
+            >
+              {{ op.rotulo }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+
+</div>

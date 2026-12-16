@@ -1,0 +1,68 @@
+<div class="viagem">
+  <div class="viagem__grid-bg"></div>
+
+  <div class="viagem__header">
+    <button type="button" class="viagem__back-btn" (click)="voltar()" aria-label="Voltar ao perfil">
+      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+    </button>
+    <div>
+      <p class="viagem__eyebrow">Viagem anterior</p>
+      <h2 class="viagem__title">
+        @if (viagem(); as v) {
+          {{ v.placa }} · {{ v.inicio | date: 'dd/MM/yyyy' }}
+        } @else {
+          Detalhes da viagem
+        }
+      </h2>
+    </div>
+  </div>
+
+  <div class="viagem__content">
+    @switch (estado()) {
+      @case ('pronto') {
+        @if (viagem(); as v) {
+          <dl class="viagem__resumo">
+            <div>
+              <dt>Rota</dt>
+              <dd>{{ v.rota }}</dd>
+            </div>
+            <div>
+              <dt>Veículo</dt>
+              <dd>{{ v.placa }} · {{ v.tipoVeiculo }}</dd>
+            </div>
+            <div>
+              <dt>Início</dt>
+              <dd>{{ v.inicio | date: 'dd/MM HH:mm' }}</dd>
+            </div>
+            <div>
+              <dt>Duração</dt>
+              <dd>{{ duracao(v) }}</dd>
+            </div>
+          </dl>
+
+          <button type="button" class="viagem__baixar" (click)="baixar(v)">
+            Baixar relatório (PDF)
+          </button>
+
+          <lui-documento-checklist [viagem]="v" />
+        }
+      }
+      @case ('nao-encontrada') {
+        <div class="viagem__aviso">
+          <p class="viagem__aviso-titulo">Viagem não encontrada</p>
+          <p>Ela não existe ou não pertence à sua conta.</p>
+          <button type="button" class="viagem__baixar" (click)="voltar()">Voltar ao perfil</button>
+        </div>
+      }
+      @case ('erro') {
+        <div class="viagem__aviso">
+          <p class="viagem__aviso-titulo">{{ erro() }}</p>
+          <button type="button" class="viagem__baixar" (click)="carregar()">Tentar novamente</button>
+        </div>
+      }
+      @default {
+        <div class="viagem__carregando" aria-busy="true">Carregando viagem…</div>
+      }
+    }
+  </div>
+</div>
