@@ -39,12 +39,24 @@
         </div>
         <div>
           <label for="setor-rota" class="campo-rotulo">Setor</label>
-          <input id="setor-rota" class="campo" formControlName="setor" placeholder="Ex.: pituba" />
+          <input
+            id="setor-rota"
+            class="campo"
+            formControlName="setor"
+            placeholder="Ex.: pituba"
+            list="setores-escalas"
+            autocomplete="off"
+          />
+          <datalist id="setores-escalas">
+            @for (s of setoresDasEscalas(); track s) {
+              <option [value]="s"></option>
+            }
+          </datalist>
           @if (form.controls.setor.invalid && form.controls.setor.touched) {
             <p class="campo-erro">Informe o setor.</p>
           } @else {
             <p class="mt-1 text-[11px] font-bold text-texto-3">
-              Use o mesmo nome da coluna "Setor" da escala.
+              Use o mesmo setor da escala: o motorista dessa linha recebe estes pontos na jornada.
             </p>
           }
         </div>

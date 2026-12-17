@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -21,6 +22,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { ComAlteracoesPendentes } from '../../../core/auth/auth.guards';
 import { mensagemDeErro } from '../../../core/data/erros';
+import { EscalasService } from '../../../core/data/escalas.service';
 import { RotasService } from '../../../core/data/rotas.service';
 import { PontoRota, Rota } from '../../../core/models';
 import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
@@ -57,6 +59,18 @@ export class RotaForm implements ComAlteracoesPendentes {
   private readonly router = inject(Router);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly toast = inject(ToastService);
+  private readonly escalas = inject(EscalasService);
+
+  /** Setores usados nas escalas: a rota precisa ter o mesmo nome para chegar ao motorista. */
+  protected readonly setoresDasEscalas = computed(() => {
+    const setores = new Map<string, string>();
+    for (const e of this.escalas.itens())
+      for (const l of e.linhas) {
+        const s = l.setor.trim();
+        if (s) setores.set(s.toLocaleLowerCase('pt-BR'), s);
+      }
+    return [...setores.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  });
 
   /** Presente apenas na edição. */
   readonly id = input<string>();
@@ -75,6 +89,7 @@ export class RotaForm implements ComAlteracoesPendentes {
   private salvo = false;
 
   constructor() {
+    this.escalas.carregar();
     effect(() => {
       const id = this.id();
       untracked(() => (id ? this.carregar(id) : this.iniciarNova()));

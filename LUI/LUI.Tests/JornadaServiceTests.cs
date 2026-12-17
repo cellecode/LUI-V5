@@ -63,6 +63,30 @@ namespace LUI.Tests
         }
 
         [Fact]
+        public async Task Rota_cadastrada_depois_do_checkin_chega_na_jornada_ate_o_primeiro_ponto_coletado()
+        {
+            var op = await _service.Checkin(3, Checkin());
+            Assert.Empty(op.PontosColeta);
+
+            await _rotas.Criar(new RotaEntradaDTO { Nome = "Rota Boca da Mata", Setor = "boca da mata", Pontos = new()
+            {
+                new() { Nome = "Praça", Endereco = "Rua A" }
+            }});
+            var agora = await _service.MinhaJornada(3);
+            Assert.Equal("Praça", Assert.Single(agora!.PontosColeta).Nome);
+
+            // Depois do primeiro ponto coletado, a lista nao muda mais.
+            await _service.AtualizarProgresso(op.Id, 3, 50);
+            var rota = (await _rotas.Listar()).Single();
+            await _rotas.Atualizar(rota.Id, new RotaEntradaDTO { Nome = rota.Nome, Setor = rota.Setor, Pontos = new()
+            {
+                new() { Nome = "Feira", Endereco = "Rua B" },
+                new() { Nome = "Mercado", Endereco = "Rua C" }
+            }});
+            Assert.Equal("Praça", Assert.Single((await _service.MinhaJornada(3))!.PontosColeta).Nome);
+        }
+
+        [Fact]
         public async Task Checkin_traz_os_pontos_da_rota_do_setor()
         {
             await _rotas.Criar(new RotaEntradaDTO { Nome = "Rota Boca da Mata", Setor = "boca da mata", Pontos = new()

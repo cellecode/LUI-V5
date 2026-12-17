@@ -35,8 +35,25 @@ namespace LUI.API.Services
 
         // ─── Motorista ───
 
-        public async Task<OperacaoDTO?> MinhaJornada(int usuarioId) =>
-            (await _repository.OperacaoAberta(usuarioId))?.ParaDto();
+        public async Task<OperacaoDTO?> MinhaJornada(int usuarioId)
+        {
+            var operacao = await _repository.OperacaoAberta(usuarioId);
+            if (operacao == null) return null;
+
+            // Rota cadastrada ou alterada pelo trafego depois do check-in: enquanto nenhum ponto foi
+            // coletado, a jornada acompanha os pontos atuais da rota. Depois disso a lista fica congelada,
+            // para nao embaralhar os pontos ja marcados pelo motorista.
+            if (operacao.Progresso == 0)
+            {
+                var atuais = JornadaMapeamento.Escrever(await _rotas.PontosDaRota(operacao.Rota));
+                if (atuais != operacao.PontosColetaJson)
+                {
+                    operacao.PontosColetaJson = atuais;
+                    await _repository.Salvar();
+                }
+            }
+            return operacao.ParaDto();
+        }
 
         public async Task<OperacaoDTO> Checkin(int usuarioId, NovaJornadaDTO dto)
         {
