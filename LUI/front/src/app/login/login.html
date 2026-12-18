@@ -65,8 +65,9 @@
       <!-- Senha -->
       <div class="flex flex-col gap-1">
         <label class="text-xs font-semibold tracking-widest uppercase text-muted">
-          Senha (CPF)
+          Senha
         </label>
+        <p id="senha-ajuda" class="text-xs text-muted">Digite seu CPF (apenas 1º acesso)</p>
         <div
           class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
           [class.active]="form.controls.senha.value"
@@ -75,7 +76,8 @@
           <input
             [type]="showPassword() ? 'text' : 'password'"
             formControlName="senha"
-            placeholder="Apenas números"
+            placeholder="000.000.000-00"
+            aria-describedby="senha-ajuda"
             class="flex-1 bg-transparent outline-none text-sm font-mono"
           />
           <button
@@ -96,20 +98,6 @@
 
       <!-- Checkboxes -->
       <div class="flex flex-col gap-2 mt-1">
-        <label class="flex items-center gap-2.5 cursor-pointer group">
-          <input type="checkbox" formControlName="lembrar" class="sr-only" />
-          <span class="checkbox-box" [class.checked]="form.controls.lembrar.value">
-            @if (form.controls.lembrar.value) {
-              <lui-icone nome="Check" [tamanho]="10" cor="#050f0a" [espessura]="3" />
-            }
-          </span>
-          <span
-            class="text-sm text-muted group-hover:text-foreground transition-colors select-none"
-          >
-            Lembrar de mim
-          </span>
-        </label>
-
         <label class="flex items-center gap-2.5 cursor-pointer group">
           <input type="checkbox" formControlName="privacidade" class="sr-only" />
           <span class="checkbox-box" [class.checked]="form.controls.privacidade.value">
@@ -149,11 +137,6 @@
       </button>
     </form>
   </div>
-
-  <!-- Version badge -->
-  <p class="relative z-10 mt-4 text-xs font-mono text-muted opacity-50">
-    v2.4.1 // SISTEMA OPERACIONAL ATIVO
-  </p>
 
   <app-terms-modal [isOpen]="showTerms()" (closed)="closeTerms()" />
 </main>

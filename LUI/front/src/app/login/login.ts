@@ -33,7 +33,6 @@ export class Login {
   readonly form = this.fb.nonNullable.group({
     matricula: ['', Validators.required],
     senha: ['', Validators.required],
-    lembrar: [false],
     privacidade: [false, Validators.requiredTrue],
   });
 
@@ -58,10 +57,11 @@ export class Login {
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    const { matricula, senha, lembrar } = this.form.getRawValue();
+    const { matricula, senha } = this.form.getRawValue();
 
     try {
-      const usuario = await this.authService.login({ matricula: matricula.trim(), senha }, lembrar);
+      // Sessão vale só até fechar o navegador (sem "lembrar de mim").
+      const usuario = await this.authService.login({ matricula: matricula.trim(), senha }, false);
       const destino = this.retorno();
       await this.router.navigateByUrl(
         destino && destino.startsWith('/') && !destino.startsWith('//')
