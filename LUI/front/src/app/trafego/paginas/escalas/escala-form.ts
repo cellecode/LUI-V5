@@ -20,7 +20,13 @@ import { Router, RouterLink } from '@angular/router';
 import { ComAlteracoesPendentes } from '../../../core/auth/auth.guards';
 import { EscalasService } from '../../../core/data/escalas.service';
 import { mensagemDeErro } from '../../../core/data/erros';
-import { Escala, LinhaEscala, StatusEscala, TurnoEscala } from '../../../core/models';
+import {
+  Condutor,
+  Escala,
+  LinhaEscala,
+  StatusEscala,
+  TurnoEscala,
+} from '../../../core/models';
 import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
 import { ToastService } from '../../../core/ui/toast.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
@@ -31,6 +37,8 @@ import { TURNOS } from './escala-util';
 
 type LinhaForm = FormGroup<{
   fiscal: FormControl<string>;
+  condutorId: FormControl<number | null>;
+  /** Nome que veio da API; só serve para mostrar linhas antigas ainda não ligadas a um motorista. */
   condutor: FormControl<string>;
   placa: FormControl<string>;
   tipoVeiculo: FormControl<string>;
@@ -46,7 +54,7 @@ interface Coluna {
   campo: keyof LinhaEscala;
   rotulo: string;
   largura: string;
-  tipo: 'text' | 'time' | 'number' | 'select';
+  tipo: 'text' | 'time' | 'number' | 'select' | 'condutor';
   opcoes?: string[];
 }
 
@@ -80,7 +88,7 @@ export class EscalaForm implements ComAlteracoesPendentes {
   protected readonly turnos = TURNOS;
   protected readonly colunas: Coluna[] = [
     { campo: 'fiscal', rotulo: 'Fiscal', largura: 'w-32', tipo: 'text' },
-    { campo: 'condutor', rotulo: 'Condutor', largura: 'w-40', tipo: 'text' },
+    { campo: 'condutor', rotulo: 'Condutor', largura: 'w-48', tipo: 'condutor' },
     { campo: 'placa', rotulo: 'Placa', largura: 'w-28', tipo: 'text' },
     {
       campo: 'tipoVeiculo',
@@ -108,9 +116,17 @@ export class EscalaForm implements ComAlteracoesPendentes {
   protected readonly original = signal<Escala | null>(null);
   protected readonly salvando = signal<StatusEscala | null>(null);
   protected readonly erroPublicar = signal<string | null>(null);
+  /** Motoristas ativos que podem ser escolhidos como condutor. */
+  protected readonly condutores = signal<Condutor[]>([]);
   private salvo = false;
 
   constructor() {
+    this.servico.condutores().subscribe({
+      next: (lista) => this.condutores.set(lista),
+      error: (e: unknown) =>
+        this.toast.erro(mensagemDeErro(e, 'Não foi possível carregar a lista de motoristas.')),
+    });
+
     effect(() => {
       const id = this.id();
       untracked(() => (id ? this.carregar(id) : this.iniciarNova()));
@@ -127,6 +143,23 @@ export class EscalaForm implements ComAlteracoesPendentes {
 
   protected numeroControl(linha: LinhaForm, c: keyof LinhaEscala): FormControl<number | null> {
     return linha.controls[c] as FormControl<number | null>;
+  }
+
+  /**
+   * Opções do campo Condutor: os motoristas ativos e, se a linha já aponta para um motorista
+   * que saiu da lista (acesso inativado), ele também, para a escala salva não perder o condutor.
+   */
+  protected opcoesCondutor(linha: LinhaForm): Condutor[] {
+    const lista = this.condutores();
+    const { condutorId, condutor } = linha.getRawValue();
+    if (condutorId == null || lista.some((c) => c.id === condutorId)) return lista;
+    return [...lista, { id: condutorId, nome: `${condutor} (inativo)`, matricula: '' }];
+  }
+
+  /** Linha antiga, salva só com o nome em texto, que ainda não foi ligada a um motorista. */
+  protected condutorSemVinculo(linha: LinhaForm): string {
+    const { condutorId, condutor } = linha.getRawValue();
+    return condutorId == null ? condutor.trim() : '';
   }
 
   protected carregar(id: string): void {
@@ -163,6 +196,7 @@ export class EscalaForm implements ComAlteracoesPendentes {
     const turno = this.form?.controls.turno.value ?? 'Diurno';
     return this.fb.group({
       fiscal: [l?.fiscal ?? ''],
+      condutorId: this.fb.control<number | null>(l?.condutorId ?? null),
       condutor: [l?.condutor ?? ''],
       placa: [l?.placa ?? '', Validators.pattern(PLACA)],
       tipoVeiculo: [l?.tipoVeiculo ?? 'Truck 12t'],
@@ -199,11 +233,11 @@ export class EscalaForm implements ComAlteracoesPendentes {
   }
 
   protected linhaIncompleta(linha: LinhaForm): boolean {
-    const { condutor, placa } = linha.getRawValue();
+    const { condutorId, placa } = linha.getRawValue();
     const preenchida = Object.values(linha.getRawValue()).some(
       (v) => v !== null && v !== '' && v !== 'Truck 12t',
     );
-    return this.erroPublicar() !== null && preenchida && (!condutor.trim() || !placa.trim());
+    return this.erroPublicar() !== null && preenchida && (condutorId == null || !placa.trim());
   }
 
   protected async salvar(status: StatusEscala): Promise<void> {
@@ -214,17 +248,19 @@ export class EscalaForm implements ComAlteracoesPendentes {
       return;
     }
     const valor = this.form.getRawValue();
+    const nomes = new Map(this.condutores().map((c) => [c.id, c.nome]));
     const linhas: LinhaEscala[] = valor.linhas
       .map((l) => ({
         ...l,
         placa: l.placa.toUpperCase().trim(),
-        condutor: l.condutor.trim(),
+        // A chave é o condutorId; o nome vai só como referência (a API grava o do cadastro).
+        condutor: (l.condutorId != null ? nomes.get(l.condutorId) : null) ?? l.condutor.trim(),
         fiscal: l.fiscal.trim(),
       }))
-      .filter((l) => l.condutor || l.placa);
+      .filter((l) => l.condutorId != null || l.condutor || l.placa);
 
     if (status === 'publicada') {
-      const completas = linhas.filter((l) => l.condutor && l.placa);
+      const completas = linhas.filter((l) => l.condutorId != null && l.placa);
       if (completas.length === 0 || completas.length !== linhas.length) {
         this.erroPublicar.set(
           completas.length === 0

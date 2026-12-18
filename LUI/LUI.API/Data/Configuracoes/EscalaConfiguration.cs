@@ -30,6 +30,14 @@ namespace LUI.API.Data.Configuracoes
 
             e.Property(l => l.Fiscal).HasMaxLength(120).IsRequired();
             e.Property(l => l.Condutor).HasMaxLength(120).IsRequired();
+
+            // Linha -> motorista pela chave. Restrict: um motorista escalado nao pode sumir
+            // do banco (o caminho e desativar o acesso).
+            e.HasOne(l => l.CondutorUsuario)
+             .WithMany()
+             .HasForeignKey(l => l.CondutorId)
+             .OnDelete(DeleteBehavior.Restrict)
+             .HasConstraintName("fk_escala_linhas_condutor");
             e.Property(l => l.Placa).HasMaxLength(10).IsRequired();
             e.Property(l => l.TipoVeiculo).HasMaxLength(40).IsRequired();
             e.Property(l => l.Setor).HasMaxLength(120).IsRequired();

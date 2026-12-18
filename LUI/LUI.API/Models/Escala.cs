@@ -20,6 +20,13 @@ namespace LUI.API.Models
         public int EscalaId { get; set; }
         public int Ordem { get; set; }                       // posicao da linha na tabela
         public string Fiscal { get; set; } = string.Empty;
+
+        // O condutor e um motorista cadastrado, ligado pela chave (usuarios.Id).
+        // Condutor guarda o nome do momento em que a linha foi salva; a API sempre
+        // devolve o nome atual do cadastro (CondutorUsuario.Nome). O texto so e usado
+        // em linhas antigas que nao puderam ser ligadas a um motorista.
+        public int? CondutorId { get; set; }
+        public Usuario? CondutorUsuario { get; set; }
         public string Condutor { get; set; } = string.Empty;
         public string Placa { get; set; } = string.Empty;
         public string TipoVeiculo { get; set; } = string.Empty;

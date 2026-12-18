@@ -87,6 +87,24 @@
                 @for (c of colunas; track c.campo) {
                   <td class="px-1 py-1.5">
                     @switch (c.tipo) {
+                      @case ('condutor') {
+                        <select
+                          class="campo min-h-10 text-sm"
+                          [formControl]="linha.controls.condutorId"
+                          [attr.aria-label]="'Condutor da linha ' + (i + 1)"
+                        >
+                          <option [ngValue]="null">
+                            {{
+                              condutorSemVinculo(linha)
+                                ? condutorSemVinculo(linha) + ' — escolha na lista'
+                                : 'Selecione o motorista'
+                            }}
+                          </option>
+                          @for (m of opcoesCondutor(linha); track m.id) {
+                            <option [ngValue]="m.id">{{ m.nome }}</option>
+                          }
+                        </select>
+                      }
                       @case ('select') {
                         <select
                           class="campo min-h-10 text-sm"
@@ -169,6 +187,24 @@
                     c.rotulo
                   }}</label>
                   @switch (c.tipo) {
+                    @case ('condutor') {
+                      <select
+                        class="campo"
+                        [id]="'m-' + c.campo + '-' + i"
+                        [formControl]="linha.controls.condutorId"
+                      >
+                        <option [ngValue]="null">
+                          {{
+                            condutorSemVinculo(linha)
+                              ? condutorSemVinculo(linha) + ' — escolha na lista'
+                              : 'Selecione o motorista'
+                          }}
+                        </option>
+                        @for (m of opcoesCondutor(linha); track m.id) {
+                          <option [ngValue]="m.id">{{ m.nome }}</option>
+                        }
+                      </select>
+                    }
                     @case ('select') {
                       <select
                         class="campo"

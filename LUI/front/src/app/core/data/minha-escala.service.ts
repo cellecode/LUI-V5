@@ -17,17 +17,31 @@ const hoje = () => {
 };
 
 /**
+ * A linha é deste motorista? Pela chave (id do usuário). Só linhas antigas, que não
+ * foram ligadas a um motorista, ainda são comparadas pelo nome.
+ */
+export function ehMinhaLinha(linha: LinhaEscala, usuarioId: string, nome: string): boolean {
+  if (linha.condutorId != null) return String(linha.condutorId) === usuarioId;
+  return mesmoCondutor(linha.condutor, nome);
+}
+
+/**
  * Linha do motorista na escala publicada: a de hoje; se não houver, a próxima.
  * Escalas de dias anteriores não contam.
  */
-export function encontrarMinhaLinha(escalas: Escala[], nome: string): MinhaLinha | null {
+export function encontrarMinhaLinha(
+  escalas: Escala[],
+  usuarioId: string,
+  nome: string,
+): MinhaLinha | null {
+  if (!usuarioId) return null;
   const dia = hoje();
   const candidatas = escalas
     .filter((e) => e.status === 'publicada' && e.data >= dia)
     .flatMap((escala) =>
       escala.linhas
         .map((linha, indice) => ({ escala, indice, linha }))
-        .filter((m) => mesmoCondutor(m.linha.condutor, nome)),
+        .filter((m) => ehMinhaLinha(m.linha, usuarioId, nome)),
     )
     .sort(
       (x, y) =>
@@ -51,7 +65,11 @@ export class MinhaEscalaService {
   readonly escalas = inject(EscalasService);
 
   readonly atual = computed(() =>
-    encontrarMinhaLinha(this.escalas.itens(), this.auth.usuario()?.nome ?? ''),
+    encontrarMinhaLinha(
+      this.escalas.itens(),
+      this.auth.usuario()?.id ?? '',
+      this.auth.usuario()?.nome ?? '',
+    ),
   );
 
   /** Textos prontos para a tela (caminhão, rota, turno, horário). */

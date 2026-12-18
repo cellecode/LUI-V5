@@ -9,5 +9,6 @@ namespace LUI.API.Services
         Task<EscalaDTO> Criar(EscalaEntradaDTO dto);
         Task<EscalaDTO> Atualizar(int id, EscalaEntradaDTO dto);
         Task Remover(int id);
+        Task<List<CondutorDTO>> ListarCondutores();
     }
 }

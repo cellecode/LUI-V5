@@ -16,6 +16,11 @@ namespace LUI.API.Repositories
 
         Task Adicionar(Usuario usuario);
         Task Salvar();                      // grava as alteracoes feitas numa entidade ja carregada
-        Task Remover(Usuario usuario);
+
+        // Motoristas que podem ser escalados (ativos), em ordem de nome.
+        Task<List<Usuario>> ListarMotoristasAtivos();
+
+        // Busca varios usuarios de uma vez (para conferir os condutores de uma escala).
+        Task<List<Usuario>> BuscarPorIds(IEnumerable<int> ids);
     }
 }
