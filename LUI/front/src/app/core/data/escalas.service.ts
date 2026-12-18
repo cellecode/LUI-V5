@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
-import { DadosEscala, Escala } from '../models';
+import { Condutor, DadosEscala, Escala } from '../models';
 import { ColecaoStore } from './colecao.store';
 import { mensagemDeErro } from './erros';
 
@@ -10,6 +10,11 @@ export class EscalasService extends ColecaoStore<Escala> {
 
   obter(id: string): Observable<Escala> {
     return this.http.get<Escala>(`${this.url}/${id}`);
+  }
+
+  /** Motoristas ativos para o campo "Condutor" do formulário. */
+  condutores(): Observable<Condutor[]> {
+    return this.http.get<Condutor[]>(`${this.url}/condutores`);
   }
 
   async salvar(id: string | null, dados: DadosEscala): Promise<Escala> {

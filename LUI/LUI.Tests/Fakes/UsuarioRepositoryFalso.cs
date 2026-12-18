@@ -17,5 +17,9 @@ namespace LUI.Tests.Fakes
             Task.FromResult(Itens.Any(u => u.Cpf == cpf && u.Id != ignorarId));
         public Task Adicionar(Usuario usuario) { Itens.Add(usuario); return Task.CompletedTask; }
         public Task Salvar() => Task.CompletedTask;
+        public Task<List<Usuario>> ListarMotoristasAtivos() =>
+            Task.FromResult(Itens.Where(u => u.Perfil == Perfis.Motorista && u.Ativo).OrderBy(u => u.Nome).ToList());
+        public Task<List<Usuario>> BuscarPorIds(IEnumerable<int> ids) =>
+            Task.FromResult(Itens.Where(u => ids.Contains(u.Id)).ToList());
     }
 }

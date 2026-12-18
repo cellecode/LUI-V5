@@ -25,6 +25,11 @@ namespace LUI.API.Controllers
         [HttpGet]
         public async Task<IActionResult> Listar() => Ok(await _service.Listar(Perfil));
 
+        // Motoristas ativos para o campo "Condutor" do formulario da escala.
+        [HttpGet("condutores")]
+        [Authorize(Policy = Politicas.AgenteTrafego)]
+        public async Task<IActionResult> ListarCondutores() => Ok(await _service.ListarCondutores());
+
         [HttpGet("{id:int}")]
         public async Task<IActionResult> Obter(int id) => Ok(await _service.Obter(id, Perfil));
 

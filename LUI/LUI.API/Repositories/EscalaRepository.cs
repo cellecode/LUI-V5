@@ -15,7 +15,9 @@ namespace LUI.API.Repositories
 
         public async Task<List<Escala>> Listar(bool somentePublicadas)
         {
-            var consulta = _context.Escalas.AsNoTracking().Include(e => e.Linhas).AsQueryable();
+            var consulta = _context.Escalas.AsNoTracking()
+                .Include(e => e.Linhas).ThenInclude(l => l.CondutorUsuario)
+                .AsQueryable();
 
             if (somentePublicadas) consulta = consulta.Where(e => e.Status == StatusEscala.Publicada);
 
@@ -23,7 +25,9 @@ namespace LUI.API.Repositories
         }
 
         public async Task<Escala?> BuscarPorId(int id) =>
-            await _context.Escalas.Include(e => e.Linhas).FirstOrDefaultAsync(e => e.Id == id);
+            await _context.Escalas
+                .Include(e => e.Linhas).ThenInclude(l => l.CondutorUsuario)
+                .FirstOrDefaultAsync(e => e.Id == id);
 
         public async Task Adicionar(Escala escala)
         {

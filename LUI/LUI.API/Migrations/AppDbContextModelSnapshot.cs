@@ -277,6 +277,9 @@ namespace LUI.API.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int?>("CondutorId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Destinacao")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -322,6 +325,8 @@ namespace LUI.API.Migrations
                         .HasColumnType("varchar(40)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CondutorId");
 
                     b.HasIndex("EscalaId");
 
@@ -876,12 +881,20 @@ namespace LUI.API.Migrations
 
             modelBuilder.Entity("LUI.API.Models.LinhaEscala", b =>
                 {
+                    b.HasOne("LUI.API.Models.Usuario", "CondutorUsuario")
+                        .WithMany()
+                        .HasForeignKey("CondutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_escala_linhas_condutor");
+
                     b.HasOne("LUI.API.Models.Escala", null)
                         .WithMany("Linhas")
                         .HasForeignKey("EscalaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_escala_linhas_escala");
+
+                    b.Navigation("CondutorUsuario");
                 });
 
             modelBuilder.Entity("LUI.API.Models.MensagemChat", b =>

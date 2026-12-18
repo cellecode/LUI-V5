@@ -244,6 +244,9 @@ export type TurnoEscala = 'Diurno' | 'Vespertino' | 'Noturno';
 
 export interface LinhaEscala {
   fiscal: string;
+  /** Id do motorista (usuário). É a ligação da linha com o motorista. */
+  condutorId: number | null;
+  /** Nome atual do motorista no cadastro (a API sempre devolve o nome atualizado). */
   condutor: string;
   placa: string;
   tipoVeiculo: string;
@@ -269,6 +272,13 @@ export interface Escala {
 }
 
 export type DadosEscala = Pick<Escala, 'data' | 'turno' | 'status' | 'linhas'>;
+
+/** Motorista ativo que pode ser escolhido como condutor na escala. */
+export interface Condutor {
+  id: number;
+  nome: string;
+  matricula: string;
+}
 
 // ─── Rotas de coleta ────────────────────────────────────────────────────
 /** Ponto de coleta cadastrado pelo tráfego. */

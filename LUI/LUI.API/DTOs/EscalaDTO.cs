@@ -20,6 +20,9 @@ namespace LUI.API.DTOs
         [StringLength(120, ErrorMessage = "O fiscal deve ter no máximo 120 caracteres")]
         public string? Fiscal { get; set; }
 
+        // Id do motorista (usuarios.Id). Na saida, Condutor traz o nome atual do cadastro.
+        public int? CondutorId { get; set; }
+
         [StringLength(120, ErrorMessage = "O condutor deve ter no máximo 120 caracteres")]
         public string? Condutor { get; set; }
 
@@ -43,6 +46,14 @@ namespace LUI.API.DTOs
 
         [Range(0, 1000000, ErrorMessage = "O peso deve ser um número positivo")]
         public decimal? Peso2 { get; set; }
+    }
+
+    // Motorista que pode ser escolhido como condutor (GET /api/escalas/condutores)
+    public class CondutorDTO
+    {
+        public int Id { get; set; }
+        public string Nome { get; set; } = string.Empty;
+        public string Matricula { get; set; } = string.Empty;
     }
 
     // Entrada do POST e do PUT (DadosEscala do front)

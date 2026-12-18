@@ -10,11 +10,18 @@ namespace LUI.Tests
     public class EscalaServiceTests
     {
         private readonly EscalaRepositoryFalso _repositorio = new();
+        private readonly UsuarioRepositoryFalso _usuarios = new();
         private readonly EscalaService _service;
 
         public EscalaServiceTests()
         {
-            _service = new EscalaService(_repositorio);
+            // Motoristas cadastrados: o condutor da escala precisa ser um deles.
+            var nomes = new[] { "josenildo", "jocelino", "Josimar", "a", "b", "c" };
+            for (var i = 0; i < nomes.Length; i++)
+                _usuarios.Itens.Add(new Usuario { Id = i + 1, Nome = nomes[i], Perfil = Perfis.Motorista, Ativo = true });
+            _usuarios.Itens.Add(new Usuario { Id = 50, Nome = "Kelvin", Perfil = Perfis.AgenteTrafego, Ativo = true });
+
+            _service = new EscalaService(_repositorio, _usuarios);
         }
 
         private static LinhaEscalaDTO Linha(string condutor, string placa) => new()
@@ -81,6 +88,67 @@ namespace LUI.Tests
             var nova = await _service.Atualizar(e.Id, Entrada(StatusEscala.Publicada, Linha("c", "XYZ9876")));
 
             Assert.Equal("c", Assert.Single(nova.Linhas).Condutor);
+        }
+
+        [Fact]
+        public async Task Liga_o_condutor_pela_chave_e_grava_o_nome_do_cadastro()
+        {
+            var linha = Linha("", "ABC1234");
+            linha.CondutorId = 3;
+
+            var e = await _service.Criar(Entrada(StatusEscala.Publicada, linha));
+
+            var gravada = Assert.Single(e.Linhas);
+            Assert.Equal(3, gravada.CondutorId);
+            Assert.Equal("Josimar", gravada.Condutor);
+        }
+
+        [Fact]
+        public async Task Nome_sem_id_e_ligado_ao_motorista_unico_com_esse_nome()
+        {
+            var e = await _service.Criar(Entrada(StatusEscala.Rascunho, Linha("  JOSIMAR ", "ABC1234")));
+
+            Assert.Equal(3, Assert.Single(e.Linhas).CondutorId);
+        }
+
+        [Fact]
+        public async Task Recusa_condutor_que_nao_e_motorista_cadastrado()
+        {
+            var naoMotorista = Linha("", "ABC1234");
+            naoMotorista.CondutorId = 50;
+            await Assert.ThrowsAsync<RegraNegocioException>(() =>
+                _service.Criar(Entrada(StatusEscala.Rascunho, naoMotorista)));
+
+            var inexistente = Linha("", "ABC1234");
+            inexistente.CondutorId = 999;
+            await Assert.ThrowsAsync<RegraNegocioException>(() =>
+                _service.Criar(Entrada(StatusEscala.Rascunho, inexistente)));
+
+            var nomeDesconhecido = await Assert.ThrowsAsync<RegraNegocioException>(() =>
+                _service.Criar(Entrada(StatusEscala.Rascunho, Linha("Fulano", "ABC1234"))));
+            Assert.Contains("Linha 1", nomeDesconhecido.Message);
+        }
+
+        [Fact]
+        public void Escala_mostra_o_nome_atual_do_motorista()
+        {
+            // A linha foi salva quando o motorista se chamava "Nome Antigo"; depois o cadastro mudou.
+            var escala = new Escala
+            {
+                Linhas =
+                {
+                    new LinhaEscala
+                    {
+                        CondutorId = 3,
+                        Condutor = "Nome Antigo",
+                        CondutorUsuario = new Usuario { Id = 3, Nome = "Nome Novo" }
+                    }
+                }
+            };
+
+            var dto = LUI.API.Mapeamentos.EscalaMapeamento.ParaDto(escala);
+
+            Assert.Equal("Nome Novo", Assert.Single(dto.Linhas).Condutor);
         }
     }
 }

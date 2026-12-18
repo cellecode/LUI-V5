@@ -40,5 +40,17 @@ namespace LUI.API.Repositories
 
         // As entidades buscadas acima sao "rastreadas" pelo EF: basta alterar e salvar.
         public async Task Salvar() => await _context.SaveChangesAsync();
+
+        public async Task<List<Usuario>> ListarMotoristasAtivos() =>
+            await _context.Usuarios.AsNoTracking()
+                .Where(u => u.Perfil == Perfis.Motorista && u.Ativo)
+                .OrderBy(u => u.Nome)
+                .ToListAsync();
+
+        public async Task<List<Usuario>> BuscarPorIds(IEnumerable<int> ids)
+        {
+            var lista = ids.Distinct().ToList();
+            return await _context.Usuarios.AsNoTracking().Where(u => lista.Contains(u.Id)).ToListAsync();
+        }
     }
 }

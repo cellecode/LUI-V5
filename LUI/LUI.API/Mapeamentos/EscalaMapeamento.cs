@@ -17,7 +17,9 @@ namespace LUI.API.Mapeamentos
             Linhas = e.Linhas.OrderBy(l => l.Ordem).Select(l => new LinhaEscalaDTO
             {
                 Fiscal = l.Fiscal,
-                Condutor = l.Condutor,
+                CondutorId = l.CondutorId,
+                // Nome atual do cadastro: se o motorista mudar de nome, a escala acompanha.
+                Condutor = l.CondutorUsuario?.Nome ?? l.Condutor,
                 Placa = l.Placa,
                 TipoVeiculo = l.TipoVeiculo,
                 Setor = l.Setor,
