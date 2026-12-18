@@ -23,6 +23,9 @@ namespace LUI.API.Data
         public DbSet<RegistroCustoMensal> RegistrosCusto { get; set; }
         public DbSet<RegistroHorasExtrasMensal> RegistrosHorasExtras { get; set; }
         public DbSet<HoraExtraSetor> HorasExtrasSetor { get; set; }
+        public DbSet<AlertaMotorista> AlertasMotorista { get; set; }
+        public DbSet<ConversaChat> ConversasChat { get; set; }
+        public DbSet<MensagemChat> MensagensChat { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

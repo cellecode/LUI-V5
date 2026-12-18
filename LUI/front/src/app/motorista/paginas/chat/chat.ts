@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ChatMotoristaService } from '../../../core/data/chat-motorista.service';
-import { IconeMotorista } from '../../componentes/icone/icone.component';
+import { Icone } from '../../../icones';
 
 interface Message {
   id: string;
@@ -25,7 +25,7 @@ interface Message {
 @Component({
   selector: 'lui-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconeMotorista],
+  imports: [CommonModule, FormsModule, Icone],
   templateUrl: './chat.html',
   styleUrl: './chat.scss',
 })
@@ -36,7 +36,7 @@ export class ChatMotorista {
   private readonly router = inject(Router);
 
   readonly messages = computed<Message[]>(() =>
-    this.chat.mensagens().map(m => ({
+    this.chat.mensagens().map((m) => ({
       id: m.id,
       text: m.texto,
       sender: m.autor === 'motorista' ? 'motorista' : 'traffic',

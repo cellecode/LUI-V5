@@ -64,8 +64,11 @@
           <div class="cartao p-5">
             <p class="text-xs font-black uppercase tracking-wider text-texto-3">Peso coletado</p>
             <p class="mt-1 text-3xl font-black text-ambar">
-              {{ v.pesoColetadoKg / 1000 | number: '1.1-1'
+              {{ v.pesoColetadoKg / 1000 | number: '1.0-2'
               }}<span class="ml-1 text-base text-texto-2">t</span>
+            </p>
+            <p class="mt-1 text-xs font-bold text-texto-3">
+              {{ v.pesoColetadoKg | number: '1.0-0' }} kg informados pelo motorista
             </p>
           </div>
         </section>

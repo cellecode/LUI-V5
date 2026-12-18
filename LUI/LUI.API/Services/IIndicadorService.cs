@@ -2,10 +2,13 @@ using LUI.API.DTOs;
 
 namespace LUI.API.Services
 {
-    // Registros mensais da administracao: custos/avarias e horas extras.
-    // (O calculo de produtividade GET /indicadores/produtividade entra aqui quando as viagens existirem.)
+    // Registros mensais da administracao (custos/avarias e horas extras) e a
+    // produtividade calculada a partir das viagens (GET /indicadores/produtividade).
     public interface IIndicadorService
     {
+        // ---- produtividade (visao geral do gestor) ----
+        Task<List<IndicadorMensalDTO>> Produtividade();
+
         // ---- custos e avarias ----
         Task<List<RegistroCustoDTO>> ListarCustos();
         Task<RegistroCustoDTO> ObterCusto(string mes);

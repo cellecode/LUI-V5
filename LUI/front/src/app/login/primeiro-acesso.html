@@ -1,4 +1,6 @@
-<div class="login-screen relative min-h-dvh flex flex-col items-center justify-center overflow-hidden px-4 py-8">
+<div
+  class="login-screen relative min-h-dvh flex flex-col items-center justify-center overflow-hidden px-4 py-8"
+>
   <div class="bg-grid absolute inset-0 opacity-10"></div>
   <div class="bg-glow absolute inset-0 pointer-events-none"></div>
 
@@ -13,17 +15,17 @@
     <h2 class="text-center text-xl font-bold mb-1">
       Olá, <span class="neon-title">{{ nome() }}!</span>
     </h2>
-    <p class="text-center text-xs text-muted mb-5 font-mono">
-      Escolha a sua senha para continuar
-    </p>
+    <p class="text-center text-xs text-muted mb-5 font-mono">Escolha a sua senha para continuar</p>
 
     <form [formGroup]="form" (ngSubmit)="salvar()" class="flex flex-col gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-semibold tracking-widest uppercase text-muted" for="senhaAtual">
           Senha atual (seu CPF)
         </label>
-        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
-             [class.active]="form.controls.senhaAtual.value">
+        <div
+          class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+          [class.active]="form.controls.senhaAtual.value"
+        >
           <input
             id="senhaAtual"
             [type]="mostrar() ? 'text' : 'password'"
@@ -39,8 +41,10 @@
         <label class="text-xs font-semibold tracking-widest uppercase text-muted" for="novaSenha">
           Nova senha
         </label>
-        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
-             [class.active]="form.controls.novaSenha.value">
+        <div
+          class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+          [class.active]="form.controls.novaSenha.value"
+        >
           <input
             id="novaSenha"
             [type]="mostrar() ? 'text' : 'password'"
@@ -49,18 +53,24 @@
             placeholder="8 a 128 caracteres"
             class="flex-1 bg-transparent outline-none text-sm font-mono"
           />
-          <button type="button" class="toggle-visibility" (click)="alternarVisibilidade()"
-                  [attr.aria-label]="mostrar() ? 'Ocultar senhas' : 'Mostrar senhas'">
+          <button
+            type="button"
+            class="toggle-visibility"
+            (click)="alternarVisibilidade()"
+            [attr.aria-label]="mostrar() ? 'Ocultar senhas' : 'Mostrar senhas'"
+          >
             @if (mostrar()) {
-              <svg lucideEyeOff [size]="16"></svg>
+              <lui-icone nome="EyeOff" [tamanho]="16" />
             } @else {
-              <svg lucideEye [size]="16"></svg>
+              <lui-icone nome="Eye" [tamanho]="16" />
             }
           </button>
         </div>
         <p class="text-xs text-muted">Pode usar letras, números, símbolos e espaços.</p>
         @if (form.controls.novaSenha.touched && form.controls.novaSenha.invalid) {
-          <p class="error-message text-xs font-mono" role="alert">A senha precisa ter de 8 a 128 caracteres.</p>
+          <p class="error-message text-xs font-mono" role="alert">
+            A senha precisa ter de 8 a 128 caracteres.
+          </p>
         }
       </div>
 
@@ -68,8 +78,10 @@
         <label class="text-xs font-semibold tracking-widest uppercase text-muted" for="confirmar">
           Repita a nova senha
         </label>
-        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
-             [class.active]="form.controls.confirmar.value">
+        <div
+          class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+          [class.active]="form.controls.confirmar.value"
+        >
           <input
             id="confirmar"
             [type]="mostrar() ? 'text' : 'password'"
@@ -87,10 +99,15 @@
         <p class="error-message text-xs font-mono text-center" role="alert">{{ erro() }}</p>
       }
 
-      <button type="submit" class="submit-btn relative mt-2 rounded-xl py-3.5 font-bold text-base tracking-widest uppercase"
-              [disabled]="salvando()">
+      <button
+        type="submit"
+        class="submit-btn relative mt-2 rounded-xl py-3.5 font-bold text-base tracking-widest uppercase"
+        [disabled]="salvando()"
+      >
         @if (salvando()) {
-          <span class="flex items-center justify-center gap-2"><span class="spinner"></span>Salvando...</span>
+          <span class="flex items-center justify-center gap-2"
+            ><span class="spinner"></span>Salvando...</span
+          >
         } @else {
           Salvar e entrar
         }

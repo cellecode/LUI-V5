@@ -40,7 +40,10 @@ export class FilaOfflineService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
-  private readonly tratadores = new Map<string, (resposta: unknown, pedido: PedidoPendente) => void>();
+  private readonly tratadores = new Map<
+    string,
+    (resposta: unknown, pedido: PedidoPendente) => void
+  >();
 
   readonly online = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
   readonly pendentes = signal<PedidoPendente[]>([]);
@@ -57,7 +60,9 @@ export class FilaOfflineService {
     const aoCair = () => {
       this.online.set(false);
       if (this.auth.autenticado())
-        this.toast.info('Sem internet. O que você fizer fica salvo no aparelho e é enviado quando a conexão voltar.');
+        this.toast.info(
+          'Sem internet. O que você fizer fica salvo no aparelho e é enviado quando a conexão voltar.',
+        );
     };
     window.addEventListener('online', aoVoltar);
     window.addEventListener('offline', aoCair);
@@ -85,9 +90,7 @@ export class FilaOfflineService {
    * Envia agora se houver conexão; sem conexão, guarda na fila e devolve `enviado: false`.
    * Erros da API (validação, permissão…) continuam sendo lançados.
    */
-  async enviar<T>(
-    pedido: Omit<PedidoPendente, 'id' | 'criadoEm'>,
-  ): Promise<ResultadoEnvio<T>> {
+  async enviar<T>(pedido: Omit<PedidoPendente, 'id' | 'criadoEm'>): Promise<ResultadoEnvio<T>> {
     if (!this.online() || this.pendentes().length) {
       this.enfileirar(pedido);
       return { enviado: false };
@@ -185,7 +188,9 @@ export class FilaOfflineService {
       if (lista.length) localStorage.setItem(this.chave, JSON.stringify(lista));
       else localStorage.removeItem(this.chave);
     } catch {
-      this.toast.erro('Armazenamento do aparelho cheio: não foi possível guardar a ação para enviar depois.');
+      this.toast.erro(
+        'Armazenamento do aparelho cheio: não foi possível guardar a ação para enviar depois.',
+      );
     }
   }
 }

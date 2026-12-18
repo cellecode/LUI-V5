@@ -15,9 +15,9 @@ namespace LUI.API.Models
     {
         public const string Imediata = "Imediata";
         public const string Urgente = "Urgente";
-        public const string PoucoUrgente = "Pouco urgente";
+        public const string Secundaria = "Secundária";
 
-        public static readonly string[] Todos = { Imediata, Urgente, PoucoUrgente };
+        public static readonly string[] Todos = { Imediata, Urgente, Secundaria };
     }
 
     public static class CanalEnvio

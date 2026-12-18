@@ -73,7 +73,9 @@
               </span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-black">{{ r.nome }}</span>
-                <span class="block truncate text-xs font-bold text-texto-3">Setor: {{ r.setor }}</span>
+                <span class="block truncate text-xs font-bold text-texto-3"
+                  >Setor: {{ r.setor }}</span
+                >
                 <span class="mt-1 flex items-center gap-1 text-sm font-semibold text-texto-2">
                   <lui-icone nome="MapPin" [tamanho]="14" />
                   {{ r.pontos.length }} ponto(s) de coleta
@@ -94,7 +96,11 @@
     }
   }
   @default {
-    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando rotas">
+    <div
+      class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+      aria-busy="true"
+      aria-label="Carregando rotas"
+    >
       @for (i of [1, 2, 3]; track i) {
         <lui-esqueleto altura="7rem" />
       }

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DOCUMENT,
+  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -10,37 +11,18 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Icone } from '../icones';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import {
-  LucideBellRing,
-  LucideCircleDollarSign,
-  LucideLogOut,
-  LucideMenu,
-  LucideX,
-} from '@lucide/angular';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { AdministracaoService } from './administracao.service';
-import { ITENS_MENU, PaginaAdmin } from './dados-admin';
-import { IconeMenu } from './ui/icone';
+import { ICONE_PAGINA, ITENS_MENU, PaginaAdmin } from './dados-admin';
 import { LuiBadge, LuiButton } from './ui/ui';
 
 /** Casca da área de administração: barra superior, menu lateral e menu mobile. */
 @Component({
   selector: 'lui-shell-admin',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    IconeMenu,
-    LuiBadge,
-    LuiButton,
-    LucideBellRing,
-    LucideCircleDollarSign,
-    LucideLogOut,
-    LucideMenu,
-    LucideX,
-  ],
+  imports: [Icone, RouterOutlet, RouterLink, RouterLinkActive, LuiBadge, LuiButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell-administracao.html',
   host: { style: 'display: block' },
@@ -51,7 +33,15 @@ export class ShellAdministracao {
   protected readonly admin = inject(AdministracaoService);
 
   protected readonly itens = ITENS_MENU;
+  protected readonly iconePagina = ICONE_PAGINA;
   protected readonly sidebarAberta = signal(true);
+
+  /** Texto do sininho para leitores de tela e dica ao passar o mouse. */
+  protected readonly rotuloNotificacoes = computed(() => {
+    const total = this.admin.acidentesPendentes();
+    if (!total) return 'Notificações: nenhum alerta novo';
+    return `Notificações: ${total} alerta${total > 1 ? 's' : ''} de acidente não lido${total > 1 ? 's' : ''}`;
+  });
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -73,6 +63,12 @@ export class ShellAdministracao {
 
   constructor() {
     const documento = inject(DOCUMENT);
+
+    // Contador do sininho: acidentes ainda não lidos; atualiza a cada minuto.
+    this.admin.carregarAcidentes();
+    const intervalo = setInterval(() => this.admin.carregarAcidentes(), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(intervalo));
+
     // Fecha a gaveta ao trocar de página.
     effect(() => {
       this.url();

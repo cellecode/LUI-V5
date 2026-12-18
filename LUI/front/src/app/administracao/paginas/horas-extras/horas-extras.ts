@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { numeroBr } from '../../dados-admin';
 import { configHorasExtras } from '../../grafico/configs';
 import { Grafico } from '../../grafico/grafico';
@@ -49,7 +56,11 @@ export class HorasExtras {
     const atual = this.selecionado()?.setores ?? {};
     const anterior = this.anterior()?.registro?.setores ?? {};
     const setores = [...new Set([...Object.keys(atual), ...Object.keys(anterior)])];
-    return setores.map((setor) => ({ setor, anterior: anterior[setor] ?? 0, atual: atual[setor] ?? 0 }));
+    return setores.map((setor) => ({
+      setor,
+      anterior: anterior[setor] ?? 0,
+      atual: atual[setor] ?? 0,
+    }));
   });
 
   protected readonly config = computed(() => {
@@ -67,7 +78,9 @@ export class HorasExtras {
     const totalAnterior = dados.reduce((soma, item) => soma + item.anterior, 0);
     const maior = [...dados].sort((a, b) => b.atual - a.atual)[0];
     const temAnterior = !!this.anterior()?.registro && totalAnterior > 0;
-    const variacao = temAnterior ? Math.round(((totalAtual - totalAnterior) / totalAnterior) * 100) : null;
+    const variacao = temAnterior
+      ? Math.round(((totalAtual - totalAnterior) / totalAnterior) * 100)
+      : null;
     return [
       { rotulo: 'Total neste mês', valor: `${numeroBr(totalAtual)}h`, cor: '#059669' },
       {
@@ -75,7 +88,11 @@ export class HorasExtras {
         valor: this.anterior()?.registro ? `${numeroBr(totalAnterior)}h` : '—',
         cor: '#3b82f6',
       },
-      { rotulo: 'Variação', valor: variacao === null ? '—' : `${variacao >= 0 ? '+' : ''}${variacao}%`, cor: '#f59e0b' },
+      {
+        rotulo: 'Variação',
+        valor: variacao === null ? '—' : `${variacao >= 0 ? '+' : ''}${variacao}%`,
+        cor: '#f59e0b',
+      },
       { rotulo: 'Maior demanda', valor: maior?.atual ? maior.setor : '—', cor: '#ef4444' },
     ];
   });

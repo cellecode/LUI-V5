@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using LUI.API.DTOs;
 using LUI.API.Excecoes;
@@ -8,7 +9,7 @@ using LUI.API.Utilitarios;
 
 namespace LUI.API.Services
 {
-    // Jornada do motorista: check-in, progresso da coleta, fim (viagem no historico, pontos e manutencao)
+    // Jornada do motorista: check-in, progresso da coleta, fim (viagem no historico, pontos e requerimento)
     // e alertas ao trafego.
     public class JornadaService : IJornadaService
     {
@@ -17,17 +18,17 @@ namespace LUI.API.Services
 
         private readonly IJornadaRepository _repository;
         private readonly IUsuarioRepository _usuarios;
-        private readonly IVeiculoRepository _veiculos;
+        private readonly IAlertaRepository _alertas;
         private readonly IPontuacaoService _pontuacao;
         private readonly IRotaService _rotas;
         private readonly Func<DateTime> _agoraUtc;
 
-        public JornadaService(IJornadaRepository repository, IUsuarioRepository usuarios, IVeiculoRepository veiculos,
+        public JornadaService(IJornadaRepository repository, IUsuarioRepository usuarios, IAlertaRepository alertas,
             IPontuacaoService pontuacao, IRotaService rotas, Func<DateTime>? agoraUtc = null)
         {
             _repository = repository;
             _usuarios = usuarios;
-            _veiculos = veiculos;
+            _alertas = alertas;
             _pontuacao = pontuacao;
             _rotas = rotas;
             _agoraUtc = agoraUtc ?? (() => DateTime.UtcNow);
@@ -150,7 +151,8 @@ namespace LUI.API.Services
             foreach (var g in ganhos)
                 await _pontuacao.Conceder(usuarioId, g.Regra, $"jornada:{operacao.Id}:{g.Regra}");
 
-            await AbrirManutencaoSeHouverDefeito(operacao, dto);
+            // Defeitos e requerimento ficam na viagem e aparecem em "Requerimentos de manutencao".
+            // A frota e so para veiculos com grandes estragos, registrados pelo trafego.
 
             return await Resposta(operacao, usuarioId, ganhos);
         }
@@ -163,9 +165,28 @@ namespace LUI.API.Services
             var operacao = await _repository.OperacaoAberta(usuarioId)
                 ?? throw new RegraNegocioException("Faça o check-in antes de enviar um alerta.");
 
+            var agora = _agoraUtc();
             operacao.Alerta = tipo;
-            operacao.AlertaEm = _agoraUtc();
+            operacao.AlertaEm = agora;
             await _repository.Salvar();
+
+            // Vai para as notificacoes do trafego (e, se for acidente, da administracao).
+            // Reenvio do mesmo alerta em poucos minutos (ex.: fila sem internet) nao duplica.
+            var anterior = await _alertas.UltimoDaOperacao(operacao.Id, tipo);
+            if (anterior == null || agora - anterior.CriadoEm > TimeSpan.FromMinutes(2))
+            {
+                await _alertas.Adicionar(new AlertaMotorista
+                {
+                    Tipo = tipo,
+                    OperacaoId = operacao.Id,
+                    UsuarioId = operacao.UsuarioId,
+                    Motorista = operacao.Motorista,
+                    MatriculaMotorista = operacao.MatriculaMotorista,
+                    Placa = operacao.Placa,
+                    Rota = operacao.Rota,
+                    CriadoEm = agora
+                });
+            }
 
             return new RespostaAlertaDTO { Ok = true, Operacao = operacao.ParaDto() };
         }
@@ -183,11 +204,14 @@ namespace LUI.API.Services
 
         // ─── Trafego ───
 
-        // Quadro de operacoes: jornadas abertas e as concluidas hoje.
+        // Quadro de operacoes: jornadas abertas e as concluidas hoje ou nas ultimas 12 horas
+        // (sem a janela, uma jornada da noite sumia do quadro a meia-noite).
         public async Task<List<OperacaoDTO>> ListarOperacoes()
         {
-            var hoje = HorarioBrasilia.Local(_agoraUtc()).Date;
-            return (await _repository.ListarOperacoes(HorarioBrasilia.ParaUtc(hoje))).Select(o => o.ParaDto()).ToList();
+            var agora = _agoraUtc();
+            var inicioDoDia = HorarioBrasilia.ParaUtc(HorarioBrasilia.Local(agora).Date);
+            var desde = new[] { inicioDoDia, agora.AddHours(-12) }.Min();
+            return (await _repository.ListarOperacoes(desde)).Select(o => o.ParaDto()).ToList();
         }
 
         // O trafego so pode marcar o chamado como atendido ({ alerta: null }).
@@ -213,6 +237,11 @@ namespace LUI.API.Services
 
         public async Task<List<ViagemDTO>> ListarViagens() =>
             (await _repository.ListarViagens(null)).Select(v => v.ParaDto()).ToList();
+
+        // Requerimentos de manutencao: viagens em que o motorista apontou defeito no checklist
+        // ou preencheu o requerimento. Sem fotos (a lista fica leve) e sem classificar gravidade.
+        public async Task<List<ViagemDTO>> ListarRequerimentos() =>
+            (await _repository.ListarRequerimentos()).Select(v => v.ParaDto()).ToList();
 
         public async Task<ViagemDTO> ObterViagem(string id) =>
             (await _repository.BuscarViagem(id) ?? throw new NaoEncontradoException("Viagem não encontrada.")).ParaDto();
@@ -255,7 +284,7 @@ namespace LUI.API.Services
         {
             if (!Hora.IsMatch(hhmm ?? string.Empty)) return null;
             var partes = hhmm!.Split(':');
-            return baseLocal.Date.AddHours(int.Parse(partes[0])).AddMinutes(int.Parse(partes[1]));
+            return baseLocal.Date.AddHours(int.Parse(partes[0], CultureInfo.InvariantCulture)).AddMinutes(int.Parse(partes[1], CultureInfo.InvariantCulture));
         }
 
         private static readonly Dictionary<string, string> Respostas = new()
@@ -324,6 +353,7 @@ namespace LUI.API.Services
                 Rota = op.Rota,
                 Inicio = op.IniciadaEm,
                 Fim = fim,
+                PesoColetadoKg = Math.Round(dto.PesoColetadoKg ?? 0m, 2),
                 Observacoes = Limitar(string.Join("\n", observacoesPontos), 4000),
                 ChecklistEnviadoEm = fim,
                 PontosRanking = ganhos.Sum(g => g.Pontos),
@@ -348,36 +378,6 @@ namespace LUI.API.Services
                         .ToList()
                 })
                 .Where(s => s.Itens.Count > 0);
-
-        // Defeito no checklist ou requerimento preenchido: o veiculo entra na fila de manutencao da frota.
-        private async Task AbrirManutencaoSeHouverDefeito(Operacao op, FimJornadaDTO dto)
-        {
-            var itens = dto.ChecklistEntrada.Concat(dto.ChecklistRetorno)
-                .Where(r => r.Value == "defeito").Select(r => r.Key).Distinct().ToList();
-            var tipos = dto.TiposDefeito.Select(t => ChecklistViagem.TiposDefeito[t]).ToList();
-            var descricao = (dto.DescricaoDefeito ?? string.Empty).Trim();
-            if (itens.Count == 0 && tipos.Count == 0 && descricao.Length == 0) return;
-
-            var placa = Placa.Normalizar(op.Placa);
-            if (await _veiculos.ExisteOcorrenciaAberta(placa)) return;   // ja esta na fila da frota
-
-            var partes = new List<string>();
-            if (itens.Count > 0) partes.Add("Checklist: " + string.Join(", ", itens.Select(i => ChecklistViagem.Pergunta(i))));
-            if (tipos.Count > 0) partes.Add("Tipos: " + string.Join(", ", tipos));
-            if (descricao.Length > 0) partes.Add(descricao);
-
-            await _veiculos.Adicionar(new VeiculoManutencao
-            {
-                Placa = placa,
-                Equipamento = op.TipoVeiculo,
-                Defeito = Limitar($"{string.Join(". ", partes)} (informado por {op.Motorista})", 500),
-                Gravidade = itens.Any(ChecklistViagem.ItensCriticos.Contains) ? GravidadeDefeito.Grave
-                    : itens.Count > 0 ? GravidadeDefeito.Medio
-                    : GravidadeDefeito.Simples,
-                Status = StatusManutencao.Pendente,
-                RegistradoEm = DateOnly.FromDateTime(HorarioBrasilia.Local(_agoraUtc()))
-            });
-        }
 
         private async Task<RespostaFinalizarDTO> Resposta(Operacao op, int usuarioId, List<PontosGanhosDTO> ganhos)
         {

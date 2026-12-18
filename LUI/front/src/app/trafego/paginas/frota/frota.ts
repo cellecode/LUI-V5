@@ -2,26 +2,22 @@ import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cd
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { FrotaService } from '../../../core/data/frota.service';
-import { GravidadeDefeito, StatusManutencao, VeiculoManutencao } from '../../../core/models';
+import { StatusManutencao, VeiculoManutencao } from '../../../core/models';
 import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { Dialogo } from '../../../shared/ui/dialogo';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { dataLocal, hojeISO, normalizar } from '../../../shared/util/datas';
-
-export const GRAVIDADES: Record<GravidadeDefeito, { rotulo: string; cor: string }> = {
-  grave: { rotulo: 'Grave', cor: '#ef4444' },
-  medio: { rotulo: 'Médio', cor: '#fbbf24' },
-  simples: { rotulo: 'Simples', cor: '#6ee7b7' },
-};
 
 const PLACA = /^[A-Za-z]{3}-?\d[A-Za-z0-9]\d{2}$/;
 
 @Component({
   selector: 'lui-frota',
   imports: [
+    RouterLink,
     ReactiveFormsModule,
     DatePipe,
     CdkDropListGroup,
@@ -41,11 +37,6 @@ export class Frota {
   protected readonly frota = inject(FrotaService);
   private readonly confirmacao = inject(ConfirmacaoService);
 
-  protected readonly gravidades = GRAVIDADES;
-  protected readonly listaGravidades = Object.entries(GRAVIDADES) as [
-    GravidadeDefeito,
-    { rotulo: string; cor: string },
-  ][];
   protected readonly equipamentos = [
     'Truck 12t',
     'Toco 8t',
@@ -55,37 +46,41 @@ export class Frota {
     'Varredeira mecânica',
   ];
   protected readonly colunas: { status: StatusManutencao; titulo: string; cor: string }[] = [
-    { status: 'pendente', titulo: 'Pendente', cor: '#94a3b8' },
-    { status: 'analise', titulo: 'Em análise', cor: '#fbbf24' },
+    { status: 'parado', titulo: 'Parado', cor: '#ef4444' },
+    { status: 'manutencao', titulo: 'Em manutenção', cor: '#facc15' },
     { status: 'resolvido', titulo: 'Resolvido', cor: '#00c853' },
   ];
 
   protected readonly busca = signal('');
-  protected readonly filtroGravidade = signal<GravidadeDefeito | null>(null);
 
   protected readonly filtrados = computed(() => {
     const termo = normalizar(this.busca());
-    const g = this.filtroGravidade();
     return this.frota
       .itens()
       .filter(
-        (v) =>
-          (!g || v.gravidade === g) &&
-          (!termo || normalizar(`${v.placa} ${v.equipamento} ${v.defeito}`).includes(termo)),
+        (v) => !termo || normalizar(`${v.placa} ${v.equipamento} ${v.defeito}`).includes(termo),
       );
   });
 
+  /** Mais tempo parado primeiro. */
   protected readonly porStatus = computed(() => {
     const grupos: Record<StatusManutencao, VeiculoManutencao[]> = {
-      pendente: [],
-      analise: [],
+      parado: [],
+      manutencao: [],
       resolvido: [],
     };
-    const ordem: Record<GravidadeDefeito, number> = { grave: 0, medio: 1, simples: 2 };
-    for (const v of [...this.filtrados()].sort((a, b) => ordem[a.gravidade] - ordem[b.gravidade]))
-      grupos[v.status].push(v);
+    for (const v of [...this.filtrados()].sort((a, b) =>
+      a.registradoEm.localeCompare(b.registradoEm),
+    ))
+      grupos[v.status]?.push(v);
     return grupos;
   });
+
+  /** Dias desde o registro (veículo parado). */
+  protected diasParado(v: VeiculoManutencao): number {
+    const inicio = dataLocal(v.registradoEm).getTime();
+    return Math.max(0, Math.floor((Date.now() - inicio) / 86_400_000));
+  }
 
   protected readonly dialogoAberto = signal(false);
   protected readonly editando = signal<VeiculoManutencao | null>(null);
@@ -93,8 +88,7 @@ export class Frota {
   protected readonly form = inject(NonNullableFormBuilder).group({
     placa: ['', [Validators.required, Validators.pattern(PLACA)]],
     equipamento: ['Truck 12t', Validators.required],
-    defeito: ['', [Validators.required, Validators.maxLength(160)]],
-    gravidade: ['medio' as GravidadeDefeito, Validators.required],
+    defeito: ['', [Validators.required, Validators.maxLength(500)]],
     registradoEm: [hojeISO(), Validators.required],
   });
 
@@ -107,7 +101,6 @@ export class Frota {
 
   protected limparFiltros(): void {
     this.busca.set('');
-    this.filtroGravidade.set(null);
   }
 
   protected soltar(
@@ -129,7 +122,6 @@ export class Frota {
       placa: '',
       equipamento: 'Truck 12t',
       defeito: '',
-      gravidade: 'medio',
       registradoEm: hojeISO(),
     });
     this.dialogoAberto.set(true);
@@ -141,7 +133,6 @@ export class Frota {
       placa: v.placa,
       equipamento: v.equipamento,
       defeito: v.defeito,
-      gravidade: v.gravidade,
       registradoEm: v.registradoEm,
     });
     this.dialogoAberto.set(true);

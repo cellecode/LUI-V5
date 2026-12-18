@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
+import { Icone } from '../icones';
 import { Router } from '@angular/router';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import { rotaInicial } from '../core/auth/auth.guards';
 import { AuthService } from '../core/auth/auth.service';
 import { mensagemDeErro } from '../core/data/erros';
@@ -21,7 +27,7 @@ function senhasIguais(grupo: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-primeiro-acesso',
   standalone: true,
-  imports: [ReactiveFormsModule, LucideEye, LucideEyeOff],
+  imports: [Icone, ReactiveFormsModule],
   templateUrl: './primeiro-acesso.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

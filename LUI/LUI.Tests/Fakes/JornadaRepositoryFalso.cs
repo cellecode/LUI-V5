@@ -18,6 +18,10 @@ namespace LUI.Tests.Fakes
         public Task<Viagem?> ViagemDaOperacao(string operacaoId) => Task.FromResult(Viagens.FirstOrDefault(v => v.OperacaoId == operacaoId));
         public Task<List<Viagem>> ListarViagens(int? usuarioId) =>
             Task.FromResult(Viagens.Where(v => usuarioId == null || v.UsuarioId == usuarioId).ToList());
+        public Task<List<Viagem>> ListarRequerimentos() =>
+            Task.FromResult(Viagens.Where(v => v.RequerimentoJson != null || v.ChecklistJson.Contains("\"nao-conforme\""))
+                .OrderByDescending(v => v.Fim).ToList());
+        public Task<List<Viagem>> ResumoViagens() => Task.FromResult(Viagens.ToList());
         public Task AdicionarViagem(Viagem viagem) { Viagens.Add(viagem); return Task.CompletedTask; }
         public Task Salvar() => Task.CompletedTask;
     }

@@ -16,11 +16,18 @@ export function baixarArquivo(
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Monta um CSV (separador ";", padrão do Excel em pt-BR). */
+/**
+ * Monta um CSV (separador ";", padrão do Excel em pt-BR).
+ *
+ * Texto que começa com =, +, -, @, tab ou retorno ganha um apóstrofo na frente: sem isso o
+ * Excel executa como fórmula o que o motorista escreveu (injeção de fórmula em CSV).
+ * Números continuam números.
+ */
 export function montarCsv(cabecalho: string[], linhas: (string | number)[][]): string {
   const celula = (v: string | number) => {
-    const t = String(v);
-    return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    let t = String(v);
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return /[";\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
   };
   return [cabecalho, ...linhas].map((l) => l.map(celula).join(';')).join('\r\n');
 }

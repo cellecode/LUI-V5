@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { numeroBr } from '../../dados-admin';
 import { configCustos } from '../../grafico/configs';
 import { Grafico } from '../../grafico/grafico';
@@ -41,7 +48,8 @@ export class Custos {
     const totalAvarias = dados.reduce((soma, item) => soma + item.avarias, 0);
     const atual = this.selecionado();
     const anterior = this.registros()[this.indiceMes() - 1];
-    const variacao = atual && anterior?.custo ? ((atual.custo - anterior.custo) / anterior.custo) * 100 : null;
+    const variacao =
+      atual && anterior?.custo ? ((atual.custo - anterior.custo) / anterior.custo) * 100 : null;
     return [
       { rotulo: 'Custo acumulado', valor: `R$ ${numeroBr(custoTotal)}`, cor: '#ef4444' },
       { rotulo: 'Total de avarias', valor: String(totalAvarias), cor: '#f59e0b' },

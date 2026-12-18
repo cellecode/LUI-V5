@@ -156,14 +156,27 @@ export function configProdutividade(dados: PontoProdutividade[]): ChartConfigura
     data: {
       labels: dados.map((d) => d.month),
       datasets: [
-        barra('Toneladas', dados.map((d) => d.tons), '#059669', { fill: '#10b981', stroke: '#39ff14' }),
-        barra('Horas', dados.map((d) => d.hours), '#6ee7b7', { fill: '#a7f3d0', stroke: '#ffffff' }),
+        barra(
+          'Toneladas',
+          dados.map((d) => d.tons),
+          '#059669',
+          { fill: '#10b981', stroke: '#39ff14' },
+        ),
+        barra(
+          'Horas',
+          dados.map((d) => d.hours),
+          '#6ee7b7',
+          { fill: '#a7f3d0', stroke: '#ffffff' },
+        ),
       ],
     },
-    options: opcoesBase((item) => {
-      const valor = numeroBr(Number(item.raw));
-      return `${item.dataset.label} : ${valor} ${item.dataset.label === 'Toneladas' ? 't' : 'h'}`;
-    }, { y: Math.max(...dados.flatMap((d) => [d.tons, d.hours])) }),
+    options: opcoesBase(
+      (item) => {
+        const valor = numeroBr(Number(item.raw));
+        return `${item.dataset.label} : ${valor} ${item.dataset.label === 'Toneladas' ? 't' : 'h'}`;
+      },
+      { y: Math.max(...dados.flatMap((d) => [d.tons, d.hours])) },
+    ),
   };
 }
 
@@ -171,10 +184,11 @@ export function configProdutividade(dados: PontoProdutividade[]): ChartConfigura
 export function configCustos(
   dados: { mes: string; avarias: number; custo: number }[],
 ): ChartConfiguration {
-  const opcoes = opcoesBase((item) =>
-    item.dataset.label === 'Custo (R$)'
-      ? `${item.dataset.label} : R$ ${numeroBr(Number(item.raw))}`
-      : `${item.dataset.label} : ${item.raw}`,
+  const opcoes = opcoesBase(
+    (item) =>
+      item.dataset.label === 'Custo (R$)'
+        ? `${item.dataset.label} : R$ ${numeroBr(Number(item.raw))}`
+        : `${item.dataset.label} : ${item.raw}`,
     {
       y: Math.max(...dados.map((d) => d.avarias)),
       y1: Math.max(...dados.map((d) => d.custo)),
@@ -187,10 +201,15 @@ export function configCustos(
       labels: dados.map((d) => d.mes),
       datasets: [
         {
-          ...barra('Avarias', dados.map((d) => d.avarias), '#ef4444', {
-            fill: '#ef4444',
-            stroke: '#ef4444',
-          }),
+          ...barra(
+            'Avarias',
+            dados.map((d) => d.avarias),
+            '#ef4444',
+            {
+              fill: '#ef4444',
+              stroke: '#ef4444',
+            },
+          ),
           hoverBorderWidth: 0,
           yAxisID: 'y',
           order: 1,
@@ -235,14 +254,24 @@ export function configHorasExtras(
     data: {
       labels: dados.map((d) => d.setor),
       datasets: [
-        barra(rotulos.anterior, dados.map((d) => d.anterior), '#a7f3d0', {
-          fill: '#d1fae5',
-          stroke: '#6ee7b7',
-        }),
-        barra(rotulos.atual, dados.map((d) => d.atual), '#059669', {
-          fill: '#10b981',
-          stroke: '#39ff14',
-        }),
+        barra(
+          rotulos.anterior,
+          dados.map((d) => d.anterior),
+          '#a7f3d0',
+          {
+            fill: '#d1fae5',
+            stroke: '#6ee7b7',
+          },
+        ),
+        barra(
+          rotulos.atual,
+          dados.map((d) => d.atual),
+          '#059669',
+          {
+            fill: '#10b981',
+            stroke: '#39ff14',
+          },
+        ),
       ],
     },
     options: opcoes,

@@ -1,14 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  COR_MEDALHA,
-  REGRAS_PONTOS,
-  faixaTop,
-  nomeDoMes,
-} from '../../../core/data/pontuacao';
+import { COR_MEDALHA, REGRAS_PONTOS, faixaTop, nomeDoMes } from '../../../core/data/pontuacao';
 import { RankingService } from '../../../core/data/ranking.service';
 import { PosicaoRanking } from '../../../core/models';
-import { IconeMotorista } from '../../componentes/icone/icone.component';
+import { Icone } from '../../../icones';
 
 /**
  * Ranking "Melhores do mês" dos motoristas: primeiro as regras de pontuação,
@@ -17,7 +12,7 @@ import { IconeMotorista } from '../../componentes/icone/icone.component';
 @Component({
   selector: 'lui-ranking-motorista',
   standalone: true,
-  imports: [IconeMotorista],
+  imports: [Icone],
   templateUrl: './ranking.html',
   styleUrl: './ranking.scss',
 })

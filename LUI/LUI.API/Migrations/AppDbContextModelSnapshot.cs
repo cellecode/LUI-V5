@@ -22,6 +22,88 @@ namespace LUI.API.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("LUI.API.Models.AlertaMotorista", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("CienteAdministracao")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("LidaTrafego")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("MatriculaMotorista")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Motorista")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("OperacaoId")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<string>("Placa")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<string>("Rota")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CriadoEm");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("OperacaoId", "Tipo");
+
+                    b.ToTable("alertas_motorista", (string)null);
+                });
+
+            modelBuilder.Entity("LUI.API.Models.ConversaChat", b =>
+                {
+                    b.Property<int>("MotoristaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AtualizadaEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("LidaTrafegoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UltimaMensagem")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("MotoristaId");
+
+                    b.ToTable("conversas_chat", (string)null);
+                });
+
             modelBuilder.Entity("LUI.API.Models.Empresa", b =>
                 {
                     b.Property<int>("Id")
@@ -244,6 +326,40 @@ namespace LUI.API.Migrations
                     b.HasIndex("EscalaId");
 
                     b.ToTable("escala_linhas", (string)null);
+                });
+
+            modelBuilder.Entity("LUI.API.Models.MensagemChat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Autor")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<int>("AutorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EnviadaEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("MotoristaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MotoristaId", "EnviadaEm");
+
+                    b.ToTable("mensagens_chat", (string)null);
                 });
 
             modelBuilder.Entity("LUI.API.Models.Operacao", b =>
@@ -591,11 +707,6 @@ namespace LUI.API.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
-                    b.Property<string>("Gravidade")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("varchar(10)");
-
                     b.Property<string>("Placa")
                         .IsRequired()
                         .HasMaxLength(7)
@@ -723,6 +834,26 @@ namespace LUI.API.Migrations
                     b.ToTable("viagens", (string)null);
                 });
 
+            modelBuilder.Entity("LUI.API.Models.AlertaMotorista", b =>
+                {
+                    b.HasOne("LUI.API.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_alertas_motorista_usuario");
+                });
+
+            modelBuilder.Entity("LUI.API.Models.ConversaChat", b =>
+                {
+                    b.HasOne("LUI.API.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("MotoristaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversas_chat_motorista");
+                });
+
             modelBuilder.Entity("LUI.API.Models.EventoPontos", b =>
                 {
                     b.HasOne("LUI.API.Models.Usuario", null)
@@ -751,6 +882,16 @@ namespace LUI.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_escala_linhas_escala");
+                });
+
+            modelBuilder.Entity("LUI.API.Models.MensagemChat", b =>
+                {
+                    b.HasOne("LUI.API.Models.ConversaChat", null)
+                        .WithMany()
+                        .HasForeignKey("MotoristaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_mensagens_chat_conversa");
                 });
 
             modelBuilder.Entity("LUI.API.Models.Operacao", b =>

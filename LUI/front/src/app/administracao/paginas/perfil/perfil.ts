@@ -15,7 +15,7 @@ import { Anexo } from '../../../shared/ui/anexo';
 import { Avatar } from '../../../shared/ui/avatar';
 import { redimensionar } from '../../../shared/util/imagem';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 
 const TAMANHO_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -32,7 +32,9 @@ function cnpjValidator(c: AbstractControl): ValidationErrors | null {
   if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return { cnpj: true };
   const dv = (base: string) => {
     const pesos =
-      base.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+      base.length === 12
+        ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+        : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     const r = pesos.reduce((s, p, i) => s + p * +base[i], 0) % 11;
     return r < 2 ? 0 : 11 - r;
   };

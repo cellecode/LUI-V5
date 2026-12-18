@@ -22,17 +22,16 @@ namespace LUI.Tests
             Placa = placa,
             Equipamento = "Caminhao compactador",
             Defeito = "Freio com ruido",
-            Gravidade = GravidadeDefeito.Medio,
             RegistradoEm = "2026-03-15"
         };
 
         [Fact]
-        public async Task Registrar_cria_a_ocorrencia_pendente_com_placa_normalizada()
+        public async Task Registrar_cria_o_veiculo_parado_com_placa_normalizada()
         {
             var criado = await _service.Registrar(Entrada("abc-1234"));
 
             Assert.Equal("ABC1234", criado.Placa);
-            Assert.Equal(StatusManutencao.Pendente, criado.Status);
+            Assert.Equal(StatusManutencao.Parado, criado.Status);
         }
 
         [Fact]
@@ -62,7 +61,7 @@ namespace LUI.Tests
             await _service.Registrar(Entrada("ABC1234"));   // nova aberta
 
             await Assert.ThrowsAsync<ConflitoException>(
-                () => _service.MudarStatus(antiga.Id, StatusManutencao.Analise));
+                () => _service.MudarStatus(antiga.Id, StatusManutencao.Manutencao));
         }
 
         [Fact]
@@ -70,17 +69,17 @@ namespace LUI.Tests
             await Assert.ThrowsAsync<NaoEncontradoException>(() => _service.Obter(999));
 
         [Fact]
-        public async Task Listar_com_gravidade_inventada_lanca_regra_de_negocio() =>
-            await Assert.ThrowsAsync<RegraNegocioException>(() => _service.Listar(null, "gravissimo", null));
+        public async Task Listar_com_status_inventado_lanca_regra_de_negocio() =>
+            await Assert.ThrowsAsync<RegraNegocioException>(() => _service.Listar(null, "pendente"));
 
         [Fact]
         public async Task Alterar_so_com_status_muda_apenas_o_status()
         {
             var criado = await _service.Registrar(Entrada("ABC1234"));
 
-            var alterado = await _service.Alterar(criado.Id, new VeiculoParcialDTO { Status = StatusManutencao.Analise });
+            var alterado = await _service.Alterar(criado.Id, new VeiculoParcialDTO { Status = StatusManutencao.Manutencao });
 
-            Assert.Equal(StatusManutencao.Analise, alterado.Status);
+            Assert.Equal(StatusManutencao.Manutencao, alterado.Status);
             Assert.Equal("Freio com ruido", alterado.Defeito);
         }
 
@@ -89,20 +88,19 @@ namespace LUI.Tests
         {
             var criado = await _service.Registrar(Entrada("ABC1234"));
 
-            var alterado = await _service.Alterar(criado.Id, new VeiculoParcialDTO { Defeito = "Pneu careca", Gravidade = GravidadeDefeito.Grave });
+            var alterado = await _service.Alterar(criado.Id, new VeiculoParcialDTO { Defeito = "Pneu careca" });
 
             Assert.Equal("Pneu careca", alterado.Defeito);
-            Assert.Equal(GravidadeDefeito.Grave, alterado.Gravidade);
             Assert.Equal("ABC1234", alterado.Placa);
         }
 
         [Fact]
-        public async Task Alterar_com_gravidade_invalida_lanca_regra_de_negocio()
+        public async Task Alterar_com_status_antigo_lanca_regra_de_negocio()
         {
             var criado = await _service.Registrar(Entrada("ABC1234"));
 
             await Assert.ThrowsAsync<RegraNegocioException>(
-                () => _service.Alterar(criado.Id, new VeiculoParcialDTO { Gravidade = "gravissimo" }));
+                () => _service.Alterar(criado.Id, new VeiculoParcialDTO { Status = "analise" }));
         }
     }
 }

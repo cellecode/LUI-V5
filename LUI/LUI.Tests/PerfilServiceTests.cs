@@ -19,9 +19,14 @@ namespace LUI.Tests
         {
             _repositorio.Itens.Add(new Usuario
             {
-                Id = 1, Nome = "Administrador", Matricula = "admin",
-                Perfil = Perfis.Administrador, FotoUrl = "data:image/jpeg;base64,FOTO"
+                Id = 1,
+                Nome = "Administrador",
+                Matricula = "admin",
+                Perfil = Perfis.Administrador,
+                FotoUrl = "data:image/jpeg;base64,FOTO"
             });
+            _repositorio.Itens.Add(new Usuario { Id = 2, Nome = "Ana Lima", Matricula = "t1", Perfil = Perfis.AgenteTrafego });
+            _repositorio.Itens.Add(new Usuario { Id = 3, Nome = "João Reis", Matricula = "m1", Perfil = Perfis.Motorista });
             // AtualizarPerfil nao usa senha nem token.
             _service = new UsuarioService(_repositorio, null!, null!);
         }
@@ -47,6 +52,19 @@ namespace LUI.Tests
 
             var removida = await _service.AtualizarPerfil(1, Patch("{\"foto\":null}"));
             Assert.Null(removida.Foto);
+        }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        public async Task Trafego_e_motorista_nao_mudam_o_nome(int id)
+        {
+            await Assert.ThrowsAsync<RegraNegocioException>(() =>
+                _service.AtualizarPerfil(id, Patch("{\"nome\":\"Outro Nome\"}")));
+
+            // A foto continua liberada.
+            var u = await _service.AtualizarPerfil(id, Patch("{\"foto\":\"data:image/jpeg;base64,X\"}"));
+            Assert.Equal("data:image/jpeg;base64,X", u.Foto);
         }
 
         [Fact]

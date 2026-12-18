@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Icone } from './icone';
+import { Icone } from '../../icones';
 
 /** Cabeçalho padrão das páginas: voltar (opcional), sobrelinha, título, descrição e ações. */
 @Component({

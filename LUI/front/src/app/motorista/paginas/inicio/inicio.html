@@ -14,7 +14,7 @@
           [style.--cor-selo]="selo().cor"
           [attr.aria-label]="selo().rotulo + ' no ranking do mês. Ver ranking'"
         >
-          <lui-icon [name]="selo().icone" [size]="10" [fill]="true"></lui-icon>
+          <lui-icone [nome]="selo().icone" [tamanho]="10" />
           {{ selo().rotulo }}
         </a>
         <span class="home__role">// {{ cargo() }}</span>
@@ -23,7 +23,7 @@
 
     <div class="home__header-actions">
       <button (click)="onLogout()" aria-label="Sair" class="home__logout-btn">
-        <lui-icon name="log-out" [size]="16" color="#ff4d4d"></lui-icon>
+        <lui-icone nome="LogOut" [tamanho]="16" cor="#ff4d4d" />
       </button>
 
       <div class="home__avatar">
@@ -34,42 +34,22 @@
   </header>
 
   <div class="home__content">
-    <!-- XP Card -->
-    <div class="home__xp-card">
-      <div class="home__xp-header">
-        <div class="home__xp-label">
-          <lui-icon name="zap" [size]="14" color="#f0c020" [fill]="true"></lui-icon>
-          <span>XP da Missão</span>
-        </div>
-        <span class="home__xp-value">{{ xpAtual() }} / {{ xpProximo() }} XP</span>
-      </div>
-      <div class="home__xp-track">
-        <div class="home__xp-fill" [style.width.%]="xpPercent()"></div>
-      </div>
-      <p class="home__xp-hint">{{ xpRestante() }} XP para o Nível {{ nivel() + 1 }}</p>
-    </div>
-
     <!-- Hero card com CTA -->
     <div class="home__hero-card">
       <div class="home__hero-line"></div>
       <div class="home__hero-content">
         <div class="home__hero-image float-anim">
-          <img src="/lui-hero.png" alt="LUI herói" width="90" height="90" />
+          <img src="/lui-hero.webp" alt="LUI herói" width="90" height="84" />
         </div>
         <div class="home__hero-info">
           <div>
-            <p class="home__hero-eyebrow">{{ emAndamento() ? 'Missão em andamento' : 'Missão disponível' }}</p>
+            <p class="home__hero-eyebrow">
+              {{ emAndamento() ? 'Missão em andamento' : 'Missão disponível' }}
+            </p>
             @if (missao(); as m) {
               <h2 class="home__hero-title">
                 Rota <span class="home__hero-zone">{{ m.rota }}</span>
               </h2>
-              <p class="home__hero-truck">
-                <lui-icon name="truck" [size]="14" color="#39ff14"></lui-icon>
-                {{ m.veiculo }}
-              </p>
-              <p class="home__hero-shift">
-                Turno {{ m.turno }} · {{ m.horario }}{{ m.ehHoje ? '' : ' · ' + m.data }}
-              </p>
             } @else {
               <h2 class="home__hero-title">Sem escala publicada</h2>
               <p class="home__hero-shift">
@@ -88,13 +68,13 @@
     <!-- Acesso rápido -->
     <div class="home__quick-grid">
       <lui-quick-card
-        icon="calendar"
+        icon="Calendar"
         title="Escalas"
         subtitle="Ver próximos turnos"
         (onClick)="openEscala()"
       ></lui-quick-card>
       <lui-quick-card
-        icon="truck"
+        icon="Truck"
         title="Veículo"
         [subtitle]="missao()?.veiculo ?? 'Sem escala'"
       ></lui-quick-card>

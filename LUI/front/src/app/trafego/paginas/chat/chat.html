@@ -55,7 +55,7 @@
                     <span class="flex items-center justify-between gap-2">
                       <span class="truncate font-black">{{ c.motorista }}</span>
                       <span class="shrink-0 text-[11px] font-bold text-texto-3">{{
-                        c.atualizadaEm | date: 'HH:mm'
+                        c.atualizadaEm | date: (ehHoje(c.atualizadaEm) ? 'HH:mm' : 'dd/MM')
                       }}</span>
                     </span>
                     <span class="flex items-center gap-2">

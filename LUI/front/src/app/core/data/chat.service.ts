@@ -78,10 +78,12 @@ export class ChatService extends ColecaoStore<Conversa> {
     this.http.post(`${this.url}/${conversaId}/lida`, {}).subscribe({ error: () => undefined });
   }
 
-  /** Abre (ou cria) a conversa com um motorista. */
-  async abrirCom(motorista: string): Promise<Conversa> {
+  /** Abre a conversa com um motorista (pela matrícula; o nome é a alternativa). */
+  async abrirCom(motorista: string, matricula?: string): Promise<Conversa> {
     try {
-      const conversa = await firstValueFrom(this.http.post<Conversa>(this.url, { motorista }));
+      const conversa = await firstValueFrom(
+        this.http.post<Conversa>(this.url, { motorista, matricula }),
+      );
       if (!this.itens().some((c) => c.id === conversa.id))
         this.itens.update((l) => [conversa, ...l]);
       return conversa;

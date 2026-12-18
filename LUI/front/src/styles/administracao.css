@@ -15,7 +15,7 @@
   color: white;
   /* Fundo liso, no mesmo tom do tráfego e do motorista (sem degradê). */
   background: var(--lui-bg);
-  font-family: "Nunito", sans-serif;
+  font-family: 'Nunito', sans-serif;
 }
 
 .admin-shell::before {
@@ -23,7 +23,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  content: "";
+  content: '';
   background-image:
     linear-gradient(rgba(110, 231, 183, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(110, 231, 183, 0.05) 1px, transparent 1px);
@@ -91,7 +91,10 @@
   padding: 1.25rem 0.8rem;
   border-right: 1px solid rgba(110, 231, 183, 0.12);
   background: rgba(5, 15, 10, 0.78);
-  transition: width 180ms ease, flex-basis 180ms ease, opacity 180ms ease;
+  transition:
+    width 180ms ease,
+    flex-basis 180ms ease,
+    opacity 180ms ease;
 }
 
 .admin-sidebar.is-closed {
@@ -215,7 +218,7 @@
   height: 7rem;
   border-radius: 999px;
   background: var(--metric-color);
-  content: "";
+  content: '';
   opacity: 0.08;
 }
 
@@ -334,6 +337,9 @@
 }
 
 .admin-table-wrap {
+  /* Posicionado: textos sr-only (absolutos) da tabela ficam dentro da rolagem
+     em vez de alargar a página no celular. */
+  position: relative;
   margin-top: 1rem;
   overflow-x: auto;
   border: 1px solid rgba(110, 231, 183, 0.12);
@@ -485,13 +491,13 @@
   box-shadow: inset 3px 0 var(--lui-neon);
 }
 
-.admin-card [data-slot="badge"] {
+.admin-card [data-slot='badge'] {
   border-color: rgba(57, 255, 20, 0.18);
   color: var(--lui-neon);
   background: rgba(57, 255, 20, 0.08);
 }
 
-.admin-card [data-slot="badge"][class*="bg-destructive"] {
+.admin-card [data-slot='badge'][class*='bg-destructive'] {
   border-color: rgba(239, 68, 68, 0.26);
   color: #fda4af;
   background: rgba(239, 68, 68, 0.14);
@@ -677,7 +683,7 @@
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  content: "";
+  content: '';
 }
 
 .admin-kanban-outgoing .admin-kanban-column:nth-child(1) {
@@ -704,7 +710,7 @@
   color: var(--lui-blue);
 }
 
-.admin-kanban-outgoing .admin-kanban-head [data-slot="badge"] {
+.admin-kanban-outgoing .admin-kanban-head [data-slot='badge'] {
   border: 0;
   color: currentColor;
   background: transparent;
@@ -743,7 +749,7 @@
   color: rgba(255, 255, 255, 0.55);
 }
 
-.admin-kanban-outgoing .admin-task-card > div [data-slot="badge"] {
+.admin-kanban-outgoing .admin-task-card > div [data-slot='badge'] {
   display: none;
 }
 
@@ -781,7 +787,7 @@
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  content: "";
+  content: '';
 }
 
 .admin-kanban-incoming .admin-kanban-column:nth-child(1) {
@@ -808,7 +814,7 @@
   color: var(--lui-neon);
 }
 
-.admin-kanban-incoming .admin-kanban-head [data-slot="badge"] {
+.admin-kanban-incoming .admin-kanban-head [data-slot='badge'] {
   border: 0;
   color: currentColor;
   background: transparent;
@@ -844,7 +850,7 @@
   font-size: 0.76rem;
 }
 
-.admin-kanban-incoming .admin-task-card > div [data-slot="badge"] {
+.admin-kanban-incoming .admin-task-card > div [data-slot='badge'] {
   display: none;
 }
 
@@ -1031,7 +1037,9 @@
   color: var(--lui-neon);
   background: transparent;
   cursor: pointer;
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .admin-month-arrow:hover:not(:disabled) {

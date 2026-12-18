@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideCircleCheck, LucidePencil, LucidePlus, LucideTrash2, LucideX } from '@lucide/angular';
 import { ConfirmacaoService } from '../../core/ui/confirmacao.service';
+import { Icone } from '../../icones';
 import { ToastService } from '../../core/ui/toast.service';
 import { numeroBr } from '../dados-admin';
 import { IndicadoresService, mesLongo, nomeDoMes } from '../indicadores.service';
@@ -11,7 +11,7 @@ import { MESES, lerNumero } from './comum';
 /** Tabela de registro mensal de avarias e custos (alimenta o gráfico acima dela). */
 @Component({
   selector: 'lui-tabela-custos',
-  imports: [NavegadorMes, LuiButton, LuiInput, LuiLabel, LucideCircleCheck, LucidePencil, LucidePlus, LucideTrash2, LucideX],
+  imports: [Icone, NavegadorMes, LuiButton, LuiInput, LuiLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tabela-custos.html',
 })
@@ -41,7 +41,11 @@ export class TabelaCustos {
   // ─── Avarias e custos ───
   protected readonly linhasCusto = computed(() => {
     const porMes = new Map(this.ind.custos().map((r) => [r.mes, r]));
-    return MESES.map((m) => ({ mes: m, chave: this.chave(m), registro: porMes.get(this.chave(m)) ?? null }));
+    return MESES.map((m) => ({
+      mes: m,
+      chave: this.chave(m),
+      registro: porMes.get(this.chave(m)) ?? null,
+    }));
   });
 
   protected readonly totaisCusto = computed(() => {

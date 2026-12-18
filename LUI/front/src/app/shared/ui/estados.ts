@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { Icone } from './icone';
+import { Icone } from '../../icones';
 
 /** Estado vazio com ícone, título, descrição e ação opcional (conteúdo projetado). */
 @Component({

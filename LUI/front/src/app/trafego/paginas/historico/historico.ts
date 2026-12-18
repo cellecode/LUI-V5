@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ViagensService } from '../../../core/data/viagens.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { normalizar } from '../../../shared/util/datas';
 import { AcoesViagem } from '../../../shared/viagem/acoes-viagem';
 import { duracaoViagem, exportarViagens } from '../../../shared/viagem/relatorio';

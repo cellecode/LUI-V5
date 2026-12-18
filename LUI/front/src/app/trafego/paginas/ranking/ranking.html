@@ -1,7 +1,11 @@
 <lui-cabecalho-pagina
   sobrelinha="Melhores do mês"
   titulo="Ranking do tráfego"
-  [descricao]="'Pontos de ' + mes() + '. Os pontos contam todo dia e o ranking volta a zero no dia 1º de cada mês.'"
+  [descricao]="
+    'Pontos de ' +
+    mes() +
+    '. Os pontos contam todo dia e o ranking volta a zero no dia 1º de cada mês.'
+  "
 >
   <button
     type="button"
@@ -13,7 +17,7 @@
   </button>
 </lui-cabecalho-pagina>
 
-<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+<div class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
   <div class="flex flex-col gap-4">
     @if (eu(); as e) {
       @let f = faixa(e);
@@ -40,7 +44,9 @@
           </p>
         </div>
         <div class="text-right">
-          <p class="text-2xl font-black">{{ e.pontos }} <span class="text-xs text-texto-3">pts</span></p>
+          <p class="text-2xl font-black">
+            {{ e.pontos }} <span class="text-xs text-texto-3">pts</span>
+          </p>
           @if (e.pontosHoje > 0) {
             <p class="text-xs font-bold text-neon">+{{ e.pontosHoje }} hoje</p>
           }
@@ -49,7 +55,10 @@
     }
 
     <section class="cartao p-5" aria-labelledby="titulo-regras">
-      <h2 id="titulo-regras" class="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-texto-2">
+      <h2
+        id="titulo-regras"
+        class="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-texto-2"
+      >
         <lui-icone nome="Star" [tamanho]="16" class="text-ambar" /> Como ganhar pontos
       </h2>
       <ul class="mt-4 flex flex-col gap-3">
@@ -92,24 +101,36 @@
                 [class.bg-neon/5]="p.eu"
                 [class.border-lui-line]="!p.eu"
               >
-                <span class="flex w-8 shrink-0 justify-center text-sm font-black" [style.color]="f?.medalha ? cor(p) : null">
+                <span
+                  class="flex w-8 shrink-0 justify-center text-sm font-black"
+                  [style.color]="f?.medalha ? cor(p) : null"
+                >
                   @if (f?.medalha) {
-                    <lui-icone nome="Trophy" [tamanho]="18" [attr.aria-label]="p.posicao + 'º lugar'" />
+                    <lui-icone nome="Trophy" [tamanho]="18" />
+                    <span class="sr-only">{{ p.posicao }}º lugar</span>
                   } @else {
                     {{ p.posicao }}º
                   }
                 </span>
                 <lui-avatar [nome]="p.nome" [foto]="p.foto" [tamanho]="34" />
                 <span class="min-w-0 flex-1">
-                  <span class="block truncate text-sm font-black">{{ p.nome }}{{ p.eu ? ' (você)' : '' }}</span>
+                  <span class="block truncate text-sm font-black"
+                    >{{ p.nome }}{{ p.eu ? ' (você)' : '' }}</span
+                  >
                   @if (f) {
-                    <span class="block text-xs font-extrabold" [style.color]="cor(p)">{{ f.rotulo }}</span>
+                    <span class="block text-xs font-extrabold" [style.color]="cor(p)">{{
+                      f.rotulo
+                    }}</span>
                   }
                 </span>
                 <span class="shrink-0 text-right">
-                  <span class="block text-base font-black">{{ p.pontos }} <span class="text-xs text-texto-3">pts</span></span>
+                  <span class="block text-base font-black"
+                    >{{ p.pontos }} <span class="text-xs text-texto-3">pts</span></span
+                  >
                   @if (p.pontosHoje > 0) {
-                    <span class="block text-[11px] font-bold text-neon">+{{ p.pontosHoje }} hoje</span>
+                    <span class="block text-[11px] font-bold text-neon"
+                      >+{{ p.pontosHoje }} hoje</span
+                    >
                   }
                 </span>
               </li>
@@ -124,11 +145,16 @@
         }
       }
       @case ('erro') {
-        <lui-estado-erro [mensagem]="ranking.erro().trafego ?? ''" (tentarNovamente)="ranking.carregar('trafego')" />
+        <lui-estado-erro
+          [mensagem]="ranking.erro().trafego ?? ''"
+          (tentarNovamente)="ranking.carregar('trafego')"
+        />
       }
       @default {
         <div class="mt-4 flex flex-col gap-2" aria-busy="true" aria-label="Carregando ranking">
-          <lui-esqueleto altura="3.25rem" /><lui-esqueleto altura="3.25rem" /><lui-esqueleto altura="3.25rem" />
+          <lui-esqueleto altura="3.25rem" /><lui-esqueleto altura="3.25rem" /><lui-esqueleto
+            altura="3.25rem"
+          />
         </div>
       }
     }

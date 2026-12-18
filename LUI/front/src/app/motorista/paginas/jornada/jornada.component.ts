@@ -1,3 +1,4 @@
+import { Icone } from '../../../icones';
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -30,6 +31,7 @@ const STEPS: StepDef[] = [
   selector: 'app-journey-flow',
   standalone: true,
   imports: [
+    Icone,
     CommonModule,
     EtapaCheckin,
     EtapaBafometro,
@@ -55,9 +57,16 @@ export class JornadaMotorista {
   readonly checkedIn = this.j.emAndamento;
   readonly bafometroNome = computed(() => this.j.estado().bafometro);
   readonly bafometroArquivo = computed(() => this.j.estado().bafometroArquivo ?? null);
-  readonly checklistEntrada = computed(() => this.j.estado().entrada as Record<string, ChecklistStatus>);
+  readonly checklistEntrada = computed(
+    () => this.j.estado().entrada as Record<string, ChecklistStatus>,
+  );
   readonly pontosColetados = computed(
-    () => new Set(Object.entries(this.j.estado().pontos).filter(([, p]) => p.coletado).map(([id]) => +id)),
+    () =>
+      new Set(
+        Object.entries(this.j.estado().pontos)
+          .filter(([, p]) => p.coletado)
+          .map(([id]) => +id),
+      ),
   );
   readonly fotosPonto = computed(() => {
     const fotos: Record<number, string> = {};
@@ -66,17 +75,19 @@ export class JornadaMotorista {
   });
   readonly observacoesColeta = computed(() => {
     const obs: Record<number, string> = {};
-    for (const [id, p] of Object.entries(this.j.estado().pontos)) if (p.observacao) obs[+id] = p.observacao;
+    for (const [id, p] of Object.entries(this.j.estado().pontos))
+      if (p.observacao) obs[+id] = p.observacao;
     return obs;
   });
-  readonly checklistRetorno = computed(() => this.j.estado().retorno as Record<string, ChecklistStatus>);
+  readonly checklistRetorno = computed(
+    () => this.j.estado().retorno as Record<string, ChecklistStatus>,
+  );
   readonly obsEntrada = computed(() => this.j.estado().obsEntrada ?? '');
   readonly tiposDefeito = computed(() => this.j.estado().tiposDefeito ?? []);
   readonly descricaoDefeito = computed(() => this.j.estado().descricaoDefeito);
+  readonly pesoColetadoKg = computed(() => this.j.estado().pesoColetadoKg ?? null);
 
-  readonly progressPercent = computed(
-    () => (this.step() / (this.steps.length - 1)) * 100
-  );
+  readonly progressPercent = computed(() => (this.step() / (this.steps.length - 1)) * 100);
 
   /** Seta de voltar: some no checklist de retorno (não dá para voltar à coleta). */
   readonly podeVoltar = computed(() => this.step() === 0 || this.step() > this.j.etapaMinima());
@@ -109,6 +120,10 @@ export class JornadaMotorista {
 
   onChecklistRetornoChange(value: Record<string, ChecklistStatus>) {
     this.j.definirChecklist('retorno', value);
+  }
+
+  onPesoColetadoChange(kg: number | null) {
+    this.j.definirPesoColetado(kg);
   }
 
   onObservacaoSaidaChange(texto: string) {

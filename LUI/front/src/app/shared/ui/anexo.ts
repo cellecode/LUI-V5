@@ -1,7 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Dialogo } from './dialogo';
-import { Icone } from './icone';
+import { Icone } from '../../icones';
 
 const EXTENSOES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -50,7 +58,9 @@ function tamanhoLegivel(bytes: number): string {
         role="group"
         [attr.aria-label]="titulo() + ': ' + nomeArquivo()"
       >
-        <p class="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-neon">
+        <p
+          class="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-neon"
+        >
           <lui-icone nome="CheckCircle" [tamanho]="14" /> {{ titulo() }}
         </p>
 
@@ -62,7 +72,11 @@ function tamanhoLegivel(bytes: number): string {
               title="Ver em tamanho real"
               (click)="vendo.set(true)"
             >
-              <img [src]="src()" [alt]="'Prévia de ' + nomeArquivo()" class="size-16 object-cover" />
+              <img
+                [src]="src()"
+                [alt]="'Prévia de ' + nomeArquivo()"
+                class="size-16 object-cover"
+              />
             </button>
           } @else {
             <span
@@ -105,7 +119,12 @@ function tamanhoLegivel(bytes: number): string {
       </div>
 
       <!-- "Ver": o arquivo abre aqui mesmo, em um pop-up, sem sair da página. -->
-      <lui-dialogo [aberto]="vendo()" [titulo]="nomeArquivo()" [largo]="true" (fechar)="vendo.set(false)">
+      <lui-dialogo
+        [aberto]="vendo()"
+        [titulo]="nomeArquivo()"
+        [largo]="true"
+        (fechar)="vendo.set(false)"
+      >
         @if (vendo()) {
           @if (ehImagem()) {
             <img

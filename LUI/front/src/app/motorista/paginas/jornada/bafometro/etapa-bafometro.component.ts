@@ -1,4 +1,14 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject, signal } from '@angular/core';
+import { Icone } from '../../../../icones';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
 import { ToastService } from '../../../../core/ui/toast.service';
 import { Anexo } from '../../../../shared/ui/anexo';
 import { redimensionar } from '../../../../shared/util/imagem';
@@ -18,7 +28,7 @@ function lerComoDataUrl(arquivo: File): Promise<string> {
 @Component({
   selector: 'app-step-bafometro',
   standalone: true,
-  imports: [Anexo],
+  imports: [Icone, Anexo],
   templateUrl: './etapa-bafometro.component.html',
   styleUrl: './etapa-bafometro.component.scss',
 })

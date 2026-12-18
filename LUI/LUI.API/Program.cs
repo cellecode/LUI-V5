@@ -32,9 +32,11 @@ builder.Services.AddScoped<IEmpresaRepository, EmpresaRepository>();
 builder.Services.AddScoped<IEscalaRepository, EscalaRepository>();
 builder.Services.AddScoped<IPontuacaoRepository, PontuacaoRepository>();
 builder.Services.AddScoped<IJornadaRepository, JornadaRepository>();
+builder.Services.AddScoped<IChatRepository, ChatRepository>();
 builder.Services.AddScoped<IRotaRepository, RotaRepository>();
 builder.Services.AddScoped<ICustoRepository, CustoRepository>();
 builder.Services.AddScoped<IHorasExtrasRepository, HorasExtrasRepository>();
+builder.Services.AddScoped<IAlertaRepository, AlertaRepository>();
 
 builder.Services.AddScoped<ISenhaService, SenhaService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -48,9 +50,11 @@ builder.Services.AddScoped<IEmpresaService, EmpresaService>();
 builder.Services.AddScoped<IEscalaService, EscalaService>();
 builder.Services.AddScoped<IPontuacaoService, PontuacaoService>();
 builder.Services.AddScoped<IJornadaService, JornadaService>();
+builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IRotaService, RotaService>();
+builder.Services.AddScoped<IAlertaService, AlertaService>();
 
-// Google Maps (localizacao dos bairros das rotas). A chave fica em GoogleMaps:ApiKey.
+// Indicadores do painel do gestor (toneladas, horas, avarias, frota).
 builder.Services.AddScoped<IIndicadorService, IndicadorService>();
 
 // ===============================================================

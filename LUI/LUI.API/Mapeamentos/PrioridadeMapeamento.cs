@@ -11,7 +11,7 @@ namespace LUI.API.Mapeamentos
         {
             [PrioridadeTarefaAdministracao.Imediata] = "imediato",
             [PrioridadeTarefaAdministracao.Urgente] = "urgente",
-            [PrioridadeTarefaAdministracao.PoucoUrgente] = "pouco-urgente"
+            [PrioridadeTarefaAdministracao.Secundaria] = "secundario"
         };
 
         private static readonly Dictionary<string, string> Status = new()

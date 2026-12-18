@@ -32,7 +32,12 @@
       <section class="cartao grid gap-4 p-4 sm:grid-cols-2 lg:max-w-2xl" aria-label="Dados da rota">
         <div>
           <label for="nome-rota" class="campo-rotulo">Nome da rota</label>
-          <input id="nome-rota" class="campo" formControlName="nome" placeholder="Ex.: Rota Pituba 1" />
+          <input
+            id="nome-rota"
+            class="campo"
+            formControlName="nome"
+            placeholder="Ex.: Rota Pituba 1"
+          />
           @if (form.controls.nome.invalid && form.controls.nome.touched) {
             <p class="campo-erro">Informe o nome da rota.</p>
           }
@@ -153,7 +158,11 @@
           >
             <div class="mb-3 flex items-center justify-between">
               <span class="text-sm font-black text-mint">Ponto {{ i + 1 }}</span>
-              <button type="button" class="btn btn-fantasma btn-sm hover:!text-perigo" (click)="removerPonto(i)">
+              <button
+                type="button"
+                class="btn btn-fantasma btn-sm hover:!text-perigo"
+                (click)="removerPonto(i)"
+              >
                 <lui-icone nome="Trash2" [tamanho]="16" /> Remover
               </button>
             </div>
@@ -177,7 +186,11 @@
           </li>
         }
       </ol>
-      <button type="button" class="btn btn-secundario mt-3 w-full lg:hidden" (click)="adicionarPonto()">
+      <button
+        type="button"
+        class="btn btn-secundario mt-3 w-full lg:hidden"
+        (click)="adicionarPonto()"
+      >
         <lui-icone nome="Plus" [tamanho]="16" /> Adicionar ponto
       </button>
 

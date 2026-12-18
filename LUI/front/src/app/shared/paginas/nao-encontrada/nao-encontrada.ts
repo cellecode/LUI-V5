@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { rotaInicial } from '../../../core/auth/auth.guards';
 import { AuthService } from '../../../core/auth/auth.service';
-import { Icone } from '../../ui/icone';
+import { Icone } from '../../../icones';
 
 @Component({
   selector: 'lui-nao-encontrada',
@@ -12,11 +12,7 @@ import { Icone } from '../../ui/icone';
   template: `
     <main class="grid min-h-dvh place-items-center bg-lui-bg bg-grade px-6 text-center">
       <div class="flex max-w-md flex-col items-center">
-        <p
-          class="text-7xl font-black tracking-widest text-neon sm:text-8xl"
-        >
-          404
-        </p>
+        <p class="text-7xl font-black tracking-widest text-neon sm:text-8xl">404</p>
         <div
           class="mt-6 grid size-14 place-items-center rounded-2xl border border-lui-line bg-lui-surface-2 text-mint"
         >

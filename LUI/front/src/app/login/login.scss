@@ -25,17 +25,33 @@
 }
 
 .bg-glow {
-  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(var(--neon-rgb), 0.06) 0%, transparent 70%);
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 50%,
+    rgba(var(--neon-rgb), 0.06) 0%,
+    transparent 70%
+  );
 }
 
 .corner {
   border-color: var(--neon);
   opacity: 0.4;
 }
-.corner-tl { border-top: 2px solid; border-left: 2px solid; }
-.corner-tr { border-top: 2px solid; border-right: 2px solid; }
-.corner-bl { border-bottom: 2px solid; border-left: 2px solid; }
-.corner-br { border-bottom: 2px solid; border-right: 2px solid; }
+.corner-tl {
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+.corner-tr {
+  border-top: 2px solid;
+  border-right: 2px solid;
+}
+.corner-bl {
+  border-bottom: 2px solid;
+  border-left: 2px solid;
+}
+.corner-br {
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
 
 // --- Header ---
 
@@ -78,7 +94,7 @@
   transition: all 0.2s ease;
   color: #e6f5ea;
 
-  svg {
+  lui-icone {
     color: var(--text-muted);
     transition: color 0.2s ease;
   }
@@ -87,7 +103,7 @@
     border-color: var(--neon);
     box-shadow: var(--neon-glow-soft);
 
-    svg {
+    lui-icone {
       color: var(--neon);
     }
   }
@@ -182,6 +198,7 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
-

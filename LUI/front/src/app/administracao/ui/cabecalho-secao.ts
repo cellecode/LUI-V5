@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <div class="admin-section-head">
       <div>
         <p class="admin-eyebrow">{{ eyebrow() }}</p>
-        <p class="admin-section-title">{{ titulo() }}</p>
+        <h1 class="admin-section-title">{{ titulo() }}</h1>
         <p class="admin-section-copy">{{ texto() }}</p>
       </div>
       <ng-content />

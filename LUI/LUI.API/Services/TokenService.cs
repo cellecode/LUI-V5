@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -40,11 +41,11 @@ namespace LUI.API.Services
 
             var claims = new List<Claim>
             {
-                new(NomesDeClaims.Id, usuario.Id.ToString()),
+                new(NomesDeClaims.Id, usuario.Id.ToString(CultureInfo.InvariantCulture)),
                 new(NomesDeClaims.Nome, usuario.Nome),
                 new(NomesDeClaims.Matricula, usuario.Matricula),
                 new(NomesDeClaims.Perfil, usuario.Perfil),                 // base das politicas por perfil
-                new(NomesDeClaims.VersaoToken, usuario.VersaoToken.ToString()),
+                new(NomesDeClaims.VersaoToken, usuario.VersaoToken.ToString(CultureInfo.InvariantCulture)),
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

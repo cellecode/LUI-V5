@@ -27,14 +27,9 @@
       <div class="ponto-head">
         <div class="ponto-icon" [class.coletado]="isColetado(ponto.id)">
           @if (isColetado(ponto.id)) {
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M20 6L9 17l-5-5" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <lui-icone nome="Check" [tamanho]="18" cor="#39ff14" />
           } @else {
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 1118 0z" stroke="#86b896" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="12" cy="10" r="3" stroke="#86b896" stroke-width="1.6"/>
-            </svg>
+            <lui-icone nome="MapPin" [tamanho]="18" cor="#86b896" [espessura]="1.6" />
           }
         </div>
         <div class="ponto-info">
@@ -49,10 +44,7 @@
           [class.capturada]="temFoto(ponto.id)"
           (click)="capturarFoto(ponto.id)"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="1.6"/>
-          </svg>
+          <lui-icone nome="Camera" [tamanho]="16" [espessura]="1.6" />
           {{ temFoto(ponto.id) ? 'Trocar foto da caçamba' : 'Capturar foto da caçamba' }}
         </button>
 

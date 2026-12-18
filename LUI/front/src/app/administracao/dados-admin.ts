@@ -1,3 +1,4 @@
+import { NomeIcone } from '../icones';
 import {
   PrioridadeTarefaAdministracao,
   SetorFuncionario,
@@ -11,14 +12,7 @@ import {
  */
 
 export type PaginaAdmin =
-  | 'home'
-  | 'users'
-  | 'alerts'
-  | 'maintenance'
-  | 'overtime'
-  | 'tasks'
-  | 'highlights'
-  | 'profile';
+  'home' | 'users' | 'alerts' | 'maintenance' | 'overtime' | 'tasks' | 'highlights' | 'profile';
 export type Prioridade = PrioridadeTarefaAdministracao;
 export type StatusTarefaRecebida = StatusTarefaAdministracao;
 
@@ -36,9 +30,26 @@ export const ITENS_MENU: ItemMenu[] = [
   { id: 'maintenance', rota: '/administracao/custos', label: 'Avarias e custos', curto: 'Custos' },
   { id: 'overtime', rota: '/administracao/horas-extras', label: 'Horas extras', curto: 'Horas' },
   { id: 'tasks', rota: '/administracao/tarefas', label: 'Tarefas para Tráfego', curto: 'Tarefas' },
-  { id: 'highlights', rota: '/administracao/destaques', label: 'Destaques do mês', curto: 'Destaques' },
+  {
+    id: 'highlights',
+    rota: '/administracao/destaques',
+    label: 'Destaques do mês',
+    curto: 'Destaques',
+  },
   { id: 'profile', rota: '/administracao/perfil', label: 'Perfil e empresa', curto: 'Perfil' },
 ];
+
+/** Ícone de cada página no menu (catálogo em src/app/icones). */
+export const ICONE_PAGINA: Record<PaginaAdmin, NomeIcone> = {
+  home: 'Home',
+  users: 'UserPlus',
+  alerts: 'ShieldAlert',
+  maintenance: 'Wrench',
+  overtime: 'Clock',
+  tasks: 'Send',
+  highlights: 'Trophy',
+  profile: 'UserCog',
+};
 
 /** Setores que o administrador pode atribuir a um funcionário novo. */
 export const SETORES: { id: SetorFuncionario; rotulo: string }[] = [
@@ -51,15 +62,19 @@ export const ROTULO_SETOR: Record<SetorFuncionario, string> = {
   motorista: 'Motorista de coleta',
 };
 
-export const ORDEM_PRIORIDADE: Prioridade[] = ['Imediata', 'Urgente', 'Pouco urgente'];
+export const ORDEM_PRIORIDADE: Prioridade[] = ['Imediata', 'Urgente', 'Secundária'];
 
 export const COR_PRIORIDADE: Record<Prioridade, string> = {
   Imediata: '#ef4444',
-  Urgente: '#f59e0b',
-  'Pouco urgente': '#3b82f6',
+  Urgente: '#f97316',
+  Secundária: '#22c7c7',
 };
 
-export const COLUNAS_RECEBIDAS: StatusTarefaRecebida[] = ['Solicitadas', 'Em andamento', 'Concluídas'];
+export const COLUNAS_RECEBIDAS: StatusTarefaRecebida[] = [
+  'Solicitadas',
+  'Em andamento',
+  'Concluídas',
+];
 
 /** Formata números como no original (`toLocaleString("pt-BR")`). */
 export function numeroBr(valor: number): string {

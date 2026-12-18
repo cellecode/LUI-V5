@@ -59,7 +59,7 @@ export interface Tarefa {
 
 export type NovaTarefa = Pick<Tarefa, 'titulo' | 'responsavel' | 'prazo'>;
 
-export type NivelPrioridade = 'imediato' | 'urgente' | 'pouco-urgente';
+export type NivelPrioridade = 'imediato' | 'urgente' | 'secundario';
 
 /** Andamento da prioridade, marcado pelo tráfego. */
 export type StatusEnvioPrioridade = 'pendente' | 'em-andamento' | 'concluido';
@@ -80,15 +80,14 @@ export interface Prioridade {
 
 // ─── Frota / manutenção ────────────────────────────────────────────────
 export type TipoVeiculo = 'Truck' | 'Toco' | 'Agilix';
-export type GravidadeDefeito = 'grave' | 'medio' | 'simples';
-export type StatusManutencao = 'pendente' | 'analise' | 'resolvido';
+/** Parado (grande estrago) → em manutenção → resolvido. */
+export type StatusManutencao = 'parado' | 'manutencao' | 'resolvido';
 
 export interface VeiculoManutencao {
   id: string;
   placa: string;
   equipamento: string;
   defeito: string;
-  gravidade: GravidadeDefeito;
   status: StatusManutencao;
   /** yyyy-mm-dd */
   registradoEm: string;
@@ -98,7 +97,7 @@ export type NovoVeiculoManutencao = Omit<VeiculoManutencao, 'id' | 'status'>;
 
 // ─── Tarefas entre tráfego e administração ─────────────────────────────
 export type StatusTarefaAdministracao = 'Solicitadas' | 'Em andamento' | 'Concluídas';
-export type PrioridadeTarefaAdministracao = 'Imediata' | 'Urgente' | 'Pouco urgente';
+export type PrioridadeTarefaAdministracao = 'Imediata' | 'Urgente' | 'Secundária';
 /** Por onde o agente de tráfego enviou o retorno da tarefa. */
 export type CanalEnvio = 'email' | 'whatsapp';
 
@@ -388,10 +387,17 @@ export interface FimJornada {
   checklistRetorno: Record<string, StatusChecklistItem>;
   /** Observação opcional escrita no fim do checklist de saída. */
   observacaoEntrada?: string;
-  pontos: { nome: string; rua: string; observacao: string; /** data URL reduzida */ foto: string }[];
+  pontos: {
+    nome: string;
+    rua: string;
+    observacao: string;
+    /** data URL reduzida */ foto: string;
+  }[];
   /** Tipos de defeito marcados no requerimento de manutenção (pode haver mais de um). */
   tiposDefeito: TipoDefeito[];
   descricaoDefeito: string;
+  /** Peso coletado na viagem (kg), informado no checklist de retorno. */
+  pesoColetadoKg: number | null;
   comprovanteBafometro: string;
   /** Nomes dos agentes que estavam na equipe de coleta, informados pelo motorista. */
   agentes?: string[];

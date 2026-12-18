@@ -3,10 +3,10 @@
 
   <!-- Header -->
   <div class="perfil__header">
-    <button (click)="onBack()" class="perfil__back-btn">
-      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+    <button type="button" (click)="onBack()" class="perfil__back-btn" aria-label="Voltar">
+      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
     </button>
-    <h2 class="perfil__title">Meu Perfil</h2>
+    <h1 class="perfil__title">Meu Perfil</h1>
   </div>
 
   <div class="perfil__content">
@@ -20,8 +20,13 @@
             <span class="perfil__avatar-iniciais">{{ iniciais() }}</span>
           }
         </div>
-        <button (click)="toggleEditandoFoto()" class="perfil__camera-btn">
-          <lui-icon name="camera" [size]="16" color="#050f0a"></lui-icon>
+        <button
+          type="button"
+          (click)="toggleEditandoFoto()"
+          class="perfil__camera-btn"
+          aria-label="Alterar foto de perfil"
+        >
+          <lui-icone nome="Camera" [tamanho]="16" cor="#050f0a" />
         </button>
         <input
           #fileInput
@@ -39,7 +44,7 @@
       }
 
       <div class="perfil__name-block">
-        <h3 class="perfil__name">{{ dados.nome }}</h3>
+        <h2 class="perfil__name">{{ dados.nome }}</h2>
         <p class="perfil__matricula">Matrícula: {{ dados.matricula }}</p>
       </div>
 
@@ -48,19 +53,26 @@
       }
     </div>
 
-    <!-- Nível e XP -->
+    <!-- Posição no ranking do mês -->
     <div class="perfil__level-card">
       <div>
-        <p class="perfil__label">Nível</p>
-        <p class="perfil__level-value">{{ dados.nivelXP }}</p>
+        <p class="perfil__label">Ranking do mês</p>
+        @if (posicao().posicao; as lugar) {
+          <p class="perfil__level-value" [style.color]="posicao().cor">{{ lugar }}º</p>
+        } @else {
+          <p class="perfil__level-value">—</p>
+        }
       </div>
       <div class="perfil__level-progress">
-        <div class="perfil__level-track">
-          <div class="perfil__level-fill" [style.width.%]="xpPercent"></div>
-        </div>
-        <p class="perfil__level-xp">{{ dados.xpAtual }} / {{ dados.xpProximo }} XP</p>
+        @if (posicao().posicao) {
+          <p class="perfil__level-xp">
+            {{ posicao().pontos }} pontos{{ posicao().faixa ? ' · ' + posicao().faixa : '' }}
+          </p>
+        } @else {
+          <p class="perfil__level-xp">Complete jornadas para entrar no ranking.</p>
+        }
       </div>
-      <lui-icon name="trending-up" [size]="20" color="#39ff14"></lui-icon>
+      <lui-icone nome="Trophy" [tamanho]="20" [cor]="posicao().cor" />
     </div>
 
     <!-- Stats -->
@@ -81,7 +93,9 @@
       <div class="perfil__badges-row">
         @for (badge of dados.badges; track badge.id) {
           <div class="perfil__badge-card">
-            <p class="perfil__badge-icon">{{ badge.icon }}</p>
+            <p class="perfil__badge-icon">
+              <lui-icone [nome]="badge.icon" [tamanho]="28" [cor]="badge.cor" />
+            </p>
             <p class="perfil__badge-label">{{ badge.label }}</p>
             <p class="perfil__badge-desc">{{ badge.desc }}</p>
           </div>
@@ -115,10 +129,10 @@
               <p class="perfil__journey-distance">{{ jornada.rota }} · {{ jornada.placa }}</p>
             </div>
             <div class="perfil__journey-right">
-              <p class="perfil__journey-xp">+{{ jornada.xpGanho }} XP</p>
+              <p class="perfil__journey-xp">+{{ jornada.xpGanho }} pts</p>
               <p class="perfil__journey-status">Ver checklist</p>
             </div>
-            <lui-icon name="chevron-right" [size]="16" color="#86b896"></lui-icon>
+            <lui-icone nome="ChevronRight" [tamanho]="16" cor="#86b896" />
           </button>
         }
       </div>
@@ -134,39 +148,18 @@
         aria-controls="painel-dados"
         (click)="dadosAbertos.set(!dadosAbertos())"
       >
-        <lui-icon name="user" [size]="18" color="#39ff14"></lui-icon>
+        <lui-icone nome="User" [tamanho]="18" cor="#39ff14" />
         <span class="perfil__dados-textos">
-          <span class="perfil__dados-titulo">Alterar dados pessoais</span>
-          <span class="perfil__dados-sub">Nome de exibição e senha</span>
+          <span class="perfil__dados-titulo">Alterar senha</span>
+          <span class="perfil__dados-sub">O nome é definido pela administração</span>
         </span>
         <span class="perfil__dados-seta" [class.perfil__dados-seta--aberta]="dadosAbertos()">
-          <lui-icon name="chevron-right" [size]="18" color="#39ff14"></lui-icon>
+          <lui-icone nome="ChevronRight" [tamanho]="18" cor="#39ff14" />
         </span>
       </button>
 
       @if (dadosAbertos()) {
         <div id="painel-dados" role="region" aria-labelledby="t-dados" class="perfil__dados-painel">
-          <form [formGroup]="formNome" (ngSubmit)="salvarNome()" novalidate class="perfil__form">
-            <label for="nome" class="perfil__campo-rotulo">Nome de exibição</label>
-            <input
-              id="nome"
-              class="perfil__campo"
-              formControlName="nome"
-              autocomplete="name"
-              maxlength="80"
-            />
-            @if (formNome.controls.nome.invalid && formNome.controls.nome.touched) {
-              <p class="perfil__campo-erro">O nome deve ter pelo menos 3 caracteres.</p>
-            }
-            <button
-              type="submit"
-              class="perfil__form-btn"
-              [disabled]="salvandoNome() || formNome.pristine"
-            >
-              {{ salvandoNome() ? 'Salvando…' : 'Salvar nome' }}
-            </button>
-          </form>
-
           <div class="perfil__senha-topo">
             <p class="perfil__campo-rotulo">Senha</p>
             <button
@@ -224,7 +217,7 @@
 
     <!-- Sair da conta -->
     <button (click)="onLogout()" class="perfil__logout-btn">
-      <lui-icon name="log-out" [size]="16" color="#ff4d4d"></lui-icon>
+      <lui-icone nome="LogOut" [tamanho]="16" cor="#ff4d4d" />
       Sair da conta
     </button>
   </div>

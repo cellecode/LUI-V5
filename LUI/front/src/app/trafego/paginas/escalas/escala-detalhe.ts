@@ -17,7 +17,7 @@ import { Escala } from '../../../core/models';
 import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { baixarArquivo, montarCsv } from '../../../shared/util/arquivos';
 import { EmpresaService, cabecalhoCsvEmpresa } from '../../../core/data/empresa.service';
 import { dataLocal } from '../../../shared/util/datas';

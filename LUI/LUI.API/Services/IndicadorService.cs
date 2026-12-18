@@ -1,3 +1,4 @@
+using System.Globalization;
 using LUI.API.DTOs;
 using LUI.API.Excecoes;
 using LUI.API.Mapeamentos;
@@ -11,11 +12,62 @@ namespace LUI.API.Services
     {
         private readonly ICustoRepository _custos;
         private readonly IHorasExtrasRepository _horasExtras;
+        private readonly IJornadaRepository _jornadas;
+        private readonly IVeiculoRepository _frota;
 
-        public IndicadorService(ICustoRepository custos, IHorasExtrasRepository horasExtras)
+        public IndicadorService(ICustoRepository custos, IHorasExtrasRepository horasExtras,
+            IJornadaRepository jornadas, IVeiculoRepository frota)
         {
             _custos = custos;
             _horasExtras = horasExtras;
+            _jornadas = jornadas;
+            _frota = frota;
+        }
+
+        // =============== produtividade ===============
+
+        public async Task<List<IndicadorMensalDTO>> Produtividade() =>
+            CalcularProdutividade(
+                await _jornadas.ResumoViagens(),
+                await _custos.Listar(),
+                await _frota.Listar(null, null));
+
+        // Um item por mes (horario de Brasilia) que tem viagem ou custo registrado.
+        // Toneladas: soma do peso informado pelos motoristas no checklist de retorno.
+        // Horas: soma da duracao das viagens. Avarias e custo: registro da administracao.
+        // Frota ativa: placas que fizeram viagem no mes. Total: ativas + veiculos parados
+        // ou em manutencao na Status da frota (registrados ate o fim do mes) que nao rodaram.
+        public static List<IndicadorMensalDTO> CalcularProdutividade(
+            List<Viagem> viagens, List<RegistroCustoMensal> custos, List<VeiculoManutencao> frota)
+        {
+            static string MesDe(DateTime utc) => HorarioBrasilia.Local(utc).ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+            var porMes = viagens.GroupBy(v => MesDe(v.Fim)).ToDictionary(g => g.Key, g => g.ToList());
+            var custoPorMes = custos.ToDictionary(c => c.Mes);
+            var meses = porMes.Keys.Union(custoPorMes.Keys).OrderBy(m => m, StringComparer.Ordinal);
+
+            return meses.Select(mes =>
+            {
+                var doMes = porMes.GetValueOrDefault(mes) ?? new List<Viagem>();
+                var ativas = doMes.Select(v => v.Placa).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var fimDoMes = DateOnly.ParseExact(mes + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture).AddMonths(1).AddDays(-1);
+                var paradas = frota
+                    .Where(f => StatusManutencao.EstaAberta(f.Status) && f.RegistradoEm <= fimDoMes && !ativas.Contains(f.Placa))
+                    .Select(f => f.Placa)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var custo = custoPorMes.GetValueOrDefault(mes);
+
+                return new IndicadorMensalDTO
+                {
+                    Mes = mes,
+                    Toneladas = Math.Round(doMes.Sum(v => v.PesoColetadoKg) / 1000m, 2),
+                    Horas = Math.Round(doMes.Sum(v => (decimal)Math.Max(0, (v.Fim - v.Inicio).TotalHours)), 1),
+                    Avarias = custo?.Avarias ?? 0,
+                    Custo = custo?.Custo ?? 0,
+                    FrotaAtiva = ativas.Count,
+                    FrotaTotal = ativas.Count + paradas.Count
+                };
+            }).ToList();
         }
 
         // =============== custos e avarias ===============

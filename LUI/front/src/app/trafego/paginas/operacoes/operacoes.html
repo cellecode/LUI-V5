@@ -88,8 +88,8 @@
       <div class="cartao">
         <lui-estado-vazio
           icone="Activity"
-          titulo="Nenhuma operação hoje"
-          descricao="As rotas aparecem aqui quando os motoristas fazem check-in."
+          titulo="Nenhuma operação no momento"
+          descricao="As rotas aparecem aqui quando os motoristas fazem check-in e continuam no quadro até 12 horas depois de concluídas."
         />
       </div>
     } @else if (filtradas().length === 0) {
@@ -131,7 +131,7 @@
                     class="cartao w-full bg-lui-surface p-3 text-left transition-colors hover:border-lui-line-strong"
                     [style.border-color]="o.alerta ? 'rgb(239 68 68 / 0.55)' : null"
                     (click)="selecionadaId.set(o.id)"
-                    [attr.aria-label]="'Detalhes da operação ' + o.placa"
+                    [attr.title]="'Ver detalhes da operação ' + o.placa"
                   >
                     @if (o.alerta) {
                       <span class="selo mb-2 text-perigo"

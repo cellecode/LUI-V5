@@ -19,13 +19,24 @@ namespace LUI.Tests
 
         private static LinhaEscalaDTO Linha(string condutor, string placa) => new()
         {
-            Fiscal = "", Condutor = condutor, Placa = placa, TipoVeiculo = "Truck 12t",
-            Setor = "pituba", Destinacao = "aterro sanitario", Saida = "06:00", Chegada = "12:00", Peso1 = 85, Peso2 = null
+            Fiscal = "",
+            Condutor = condutor,
+            Placa = placa,
+            TipoVeiculo = "Truck 12t",
+            Setor = "pituba",
+            Destinacao = "aterro sanitario",
+            Saida = "06:00",
+            Chegada = "12:00",
+            Peso1 = 85,
+            Peso2 = null
         };
 
         private static EscalaEntradaDTO Entrada(string status, params LinhaEscalaDTO[] linhas) => new()
         {
-            Data = "2026-12-16", Turno = TurnoEscala.Vespertino, Status = status, Linhas = linhas.ToList()
+            Data = "2026-12-16",
+            Turno = TurnoEscala.Vespertino,
+            Status = status,
+            Linhas = linhas.ToList()
         };
 
         [Fact]

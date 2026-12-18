@@ -45,7 +45,9 @@ namespace LUI.Tests
         {
             await Assert.ThrowsAsync<RegraNegocioException>(() => _service.Criar(new NovaTarefaAdministracaoDTO
             {
-                Nome = "X", Prazo = "31/02/2026", Prioridade = PrioridadeTarefaAdministracao.Urgente
+                Nome = "X",
+                Prazo = "31/02/2026",
+                Prioridade = PrioridadeTarefaAdministracao.Urgente
             }));
         }
 

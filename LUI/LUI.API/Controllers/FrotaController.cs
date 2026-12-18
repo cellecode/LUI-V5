@@ -20,10 +20,10 @@ namespace LUI.API.Controllers
             _service = service;
         }
 
-        // GET /api/frota?busca=ABC&gravidade=grave&status=pendente
+        // GET /api/frota?busca=ABC&status=parado
         [HttpGet]
-        public async Task<IActionResult> Listar([FromQuery] string? busca, [FromQuery] string? gravidade, [FromQuery] string? status) =>
-            Ok(await _service.Listar(busca, gravidade, status));
+        public async Task<IActionResult> Listar([FromQuery] string? busca, [FromQuery] string? status) =>
+            Ok(await _service.Listar(busca, status));
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> Obter(int id) => Ok(await _service.Obter(id));
@@ -41,7 +41,7 @@ namespace LUI.API.Controllers
         public async Task<IActionResult> Atualizar(int id, [FromBody] VeiculoEntradaDTO dto) =>
             Ok(await _service.Atualizar(id, dto));
 
-        // PATCH /api/frota/{id}  { "status": "analise" }  ou  { "defeito": "..." }: so o que mudou
+        // PATCH /api/frota/{id}  { "status": "manutencao" }  ou  { "defeito": "..." }: so o que mudou
         [HttpPatch("{id:int}")]
         [Authorize(Policy = Politicas.AgenteTrafego)]
         public async Task<IActionResult> Alterar(int id, [FromBody] VeiculoParcialDTO dto) =>

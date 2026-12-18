@@ -1,4 +1,6 @@
-<div class="login-screen relative min-h-dvh flex flex-col items-center justify-center overflow-hidden px-4 py-8">
+<main
+  class="login-screen relative min-h-dvh flex flex-col items-center justify-center overflow-hidden px-4 py-8"
+>
   <!-- Background grid pattern -->
   <div class="bg-grid absolute inset-0 opacity-10"></div>
 
@@ -14,18 +16,16 @@
   <!-- Logo / Header -->
   <div class="relative z-10 flex flex-col items-center mb-2 fade-in">
     <h1 class="neon-title text-5xl font-bold tracking-widest">LUI</h1>
-    <p class="text-xs tracking-[0.2em] text-muted uppercase mt-1">
-      Limpeza Urbana Inteligente
-    </p>
+    <p class="text-xs tracking-[0.2em] text-muted uppercase mt-1">Limpeza Urbana Inteligente</p>
   </div>
 
   <!-- Character -->
   <div class="relative z-10 float-anim my-2">
     <img
-      ngSrc="/login.png"
+      ngSrc="/login.webp"
       alt="Personagem LUI herói"
       width="160"
-      height="160"
+      height="240"
       priority
       class="hero-image"
     />
@@ -43,15 +43,16 @@
     </p>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-
       <!-- Matrícula -->
       <div class="flex flex-col gap-1">
         <label class="text-xs font-semibold tracking-widest uppercase text-muted">
           Matrícula
         </label>
-        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
-             [class.active]="form.controls.matricula.value">
-          <svg lucideShield [size]="16"></svg>
+        <div
+          class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+          [class.active]="form.controls.matricula.value"
+        >
+          <lui-icone nome="Shield" [tamanho]="16" />
           <input
             type="text"
             formControlName="matricula"
@@ -66,8 +67,10 @@
         <label class="text-xs font-semibold tracking-widest uppercase text-muted">
           Senha (CPF)
         </label>
-        <div class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
-             [class.active]="form.controls.senha.value">
+        <div
+          class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
+          [class.active]="form.controls.senha.value"
+        >
           <span class="font-mono text-sm mask-dots">***</span>
           <input
             [type]="showPassword() ? 'text' : 'password'"
@@ -75,11 +78,17 @@
             placeholder="Apenas números"
             class="flex-1 bg-transparent outline-none text-sm font-mono"
           />
-          <button type="button" class="toggle-visibility" (click)="togglePasswordVisibility()">
+          <button
+            type="button"
+            class="toggle-visibility"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+            [attr.aria-pressed]="showPassword()"
+          >
             @if (showPassword()) {
-              <svg lucideEyeOff [size]="16"></svg>
+              <lui-icone nome="EyeOff" [tamanho]="16" />
             } @else {
-              <svg lucideEye [size]="16"></svg>
+              <lui-icone nome="Eye" [tamanho]="16" />
             }
           </button>
         </div>
@@ -91,12 +100,12 @@
           <input type="checkbox" formControlName="lembrar" class="sr-only" />
           <span class="checkbox-box" [class.checked]="form.controls.lembrar.value">
             @if (form.controls.lembrar.value) {
-              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                <path d="M1 4L3.5 6.5L9 1" stroke="#050f0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <lui-icone nome="Check" [tamanho]="10" cor="#050f0a" [espessura]="3" />
             }
           </span>
-          <span class="text-sm text-muted group-hover:text-foreground transition-colors select-none">
+          <span
+            class="text-sm text-muted group-hover:text-foreground transition-colors select-none"
+          >
             Lembrar de mim
           </span>
         </label>
@@ -105,12 +114,12 @@
           <input type="checkbox" formControlName="privacidade" class="sr-only" />
           <span class="checkbox-box" [class.checked]="form.controls.privacidade.value">
             @if (form.controls.privacidade.value) {
-              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                <path d="M1 4L3.5 6.5L9 1" stroke="#050f0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <lui-icone nome="Check" [tamanho]="10" cor="#050f0a" [espessura]="3" />
             }
           </span>
-          <span class="text-sm text-muted group-hover:text-foreground transition-colors select-none">
+          <span
+            class="text-sm text-muted group-hover:text-foreground transition-colors select-none"
+          >
             Aceito os
             <button type="button" class="terms-link" (click)="openTerms()">
               Termos de Uso e Política de Privacidade
@@ -147,4 +156,4 @@
   </p>
 
   <app-terms-modal [isOpen]="showTerms()" (closed)="closeTerms()" />
-</div>
+</main>

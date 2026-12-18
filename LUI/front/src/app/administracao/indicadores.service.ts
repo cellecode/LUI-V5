@@ -14,10 +14,33 @@ import { RegistroEstadoService } from '../core/data/registro-estado.service';
  */
 export const SETORES_HORAS_EXTRAS: string[] = [];
 
-const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const MESES_CURTOS = [
+  'Jan',
+  'Fev',
+  'Mar',
+  'Abr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Set',
+  'Out',
+  'Nov',
+  'Dez',
+];
 const MESES_LONGOS = [
-  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
 ];
 
 /** "2026-03" → "Mar/26" (rótulo do eixo dos gráficos). */
@@ -111,7 +134,9 @@ export class IndicadoresService {
       const r = await firstValueFrom(
         this.http.put<RegistroCustoMensal>(`${this.url}/custos-avarias/${mes}`, { avarias, custo }),
       );
-      this.custos.update((l) => [...l.filter((x) => x.mes !== mes), r].sort((a, b) => a.mes.localeCompare(b.mes)));
+      this.custos.update((l) =>
+        [...l.filter((x) => x.mes !== mes), r].sort((a, b) => a.mes.localeCompare(b.mes)),
+      );
       this.toast.sucesso(`Custos de ${mesLongo(mes)} registrados.`);
     } catch (e) {
       this.toast.erro(mensagemDeErro(e, 'Não foi possível salvar o registro.'));

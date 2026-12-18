@@ -4,7 +4,7 @@ namespace LUI.API.Repositories
 {
     public interface IVeiculoRepository
     {
-        Task<List<VeiculoManutencao>> Listar(string? busca, string? gravidade, string? status);
+        Task<List<VeiculoManutencao>> Listar(string? busca, string? status);
         Task<VeiculoManutencao?> BuscarPorId(int id);
 
         // Existe outra ocorrencia aberta (nao resolvida) para a placa?

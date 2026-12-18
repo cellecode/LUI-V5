@@ -58,6 +58,8 @@ export interface EstadoJornada {
   obsEntrada: string;
   tiposDefeito: TipoDefeito[];
   descricaoDefeito: string;
+  /** Peso coletado na viagem, em kg, informado no checklist de retorno. */
+  pesoColetadoKg: number | null;
 }
 
 export interface ResumoJornada {
@@ -97,7 +99,15 @@ const vazio = (): EstadoJornada => ({
   obsEntrada: '',
   tiposDefeito: [],
   descricaoDefeito: '',
+  pesoColetadoKg: null,
 });
+
+/** Maior peso aceito numa viagem (kg); igual ao limite da API. */
+export const PESO_MAXIMO_KG = 100_000;
+
+/** Peso válido para finalizar: número maior que zero e dentro do limite. */
+export const pesoValido = (kg: number | null | undefined): kg is number =>
+  typeof kg === 'number' && Number.isFinite(kg) && kg > 0 && kg <= PESO_MAXIMO_KG;
 
 const respondidos = (lista: 'entrada' | 'retorno', r: Record<string, StatusChecklistItem>) =>
   itensDaEtapa(lista).every((i) => r[i.id] != null);
@@ -105,13 +115,15 @@ const respondidos = (lista: 'entrada' | 'retorno', r: Record<string, StatusCheck
 function duracao(inicioIso: string | undefined): string {
   if (!inicioIso) return '—';
   const min = Math.max(1, Math.round((Date.now() - new Date(inicioIso).getTime()) / 60000));
-  return min >= 60 ? `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m` : `${min} min`;
+  return min >= 60
+    ? `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m`
+    : `${min} min`;
 }
 
 /**
  * Jornada do motorista: check-in, checklists, coleta e encerramento.
  * O progresso é enviado ao tráfego (Operação) a cada ponto coletado; ao finalizar, o tráfego
- * recebe a viagem no histórico e, se houver defeito, o veículo entra em manutenção.
+ * recebe a viagem no histórico e, se houver defeito, ela aparece em Requerimentos de manutenção.
  */
 @Injectable({ providedIn: 'root' })
 export class JornadaService {
@@ -173,7 +185,7 @@ export class JornadaService {
       case 3:
         return this.pontosColetados() === this.pontosRota().length;
       case 4:
-        return respondidos('retorno', e.retorno);
+        return respondidos('retorno', e.retorno) && pesoValido(e.pesoColetadoKg);
       default:
         // Manutenção: sem bloqueio (como no app do motorista original).
         return true;
@@ -224,7 +236,10 @@ export class JornadaService {
     this.equipe.set(equipe);
     try {
       if (equipe.length)
-        localStorage.setItem(this.chaveEquipe, JSON.stringify({ data: hojeLocal(), nomes: equipe }));
+        localStorage.setItem(
+          this.chaveEquipe,
+          JSON.stringify({ data: hojeLocal(), nomes: equipe }),
+        );
       else localStorage.removeItem(this.chaveEquipe);
     } catch {
       // Sem espaço: a equipe segue só em memória até o fim da jornada.
@@ -237,7 +252,9 @@ export class JornadaService {
 
   private lerEquipe(matricula: string): string[] {
     try {
-      const salvo = JSON.parse(localStorage.getItem(`lui.jornada.equipe.${matricula}`) ?? 'null') as {
+      const salvo = JSON.parse(
+        localStorage.getItem(`lui.jornada.equipe.${matricula}`) ?? 'null',
+      ) as {
         data?: string;
         nomes?: unknown;
       } | null;
@@ -327,7 +344,9 @@ export class JornadaService {
 
   /** Viagem completa (checklist e fotos) — a API só devolve se for do próprio motorista. */
   obterViagem(id: string): Promise<Viagem> {
-    return firstValueFrom(this.http.get<Viagem>(`${this.url}/minhas-viagens/${encodeURIComponent(id)}`));
+    return firstValueFrom(
+      this.http.get<Viagem>(`${this.url}/minhas-viagens/${encodeURIComponent(id)}`),
+    );
   }
 
   /** Atualização silenciosa (ex.: o tráfego resolveu um alerta). */
@@ -382,7 +401,9 @@ export class JornadaService {
             iniciadaEm: corpo.iniciadaEm,
           };
       if (!r.enviado)
-        this.toast.info('Sem internet: check-in salvo no aparelho. O tráfego recebe quando a conexão voltar.');
+        this.toast.info(
+          'Sem internet: check-in salvo no aparelho. O tráfego recebe quando a conexão voltar.',
+        );
       this.operacao.set(op);
       this.estado.set(vazio());
       this.pronto = true;
@@ -442,7 +463,10 @@ export class JornadaService {
   }
 
   /** Substitui o checklist inteiro (os passos emitem o objeto completo). */
-  definirChecklist(lista: 'entrada' | 'retorno', valor: Record<string, StatusChecklistItem | null>): void {
+  definirChecklist(
+    lista: 'entrada' | 'retorno',
+    valor: Record<string, StatusChecklistItem | null>,
+  ): void {
     const limpo: Record<string, StatusChecklistItem> = {};
     for (const [id, v] of Object.entries(valor)) if (v) limpo[id] = v;
     this.mudar({ [lista]: limpo });
@@ -471,7 +495,8 @@ export class JornadaService {
 
   definirObservacoes(obs: Record<number, string>): void {
     for (const [id, texto] of Object.entries(obs)) {
-      if ((this.estado().pontos[+id]?.observacao ?? '') !== texto) this.definirObservacao(+id, texto);
+      if ((this.estado().pontos[+id]?.observacao ?? '') !== texto)
+        this.definirObservacao(+id, texto);
     }
   }
 
@@ -481,6 +506,10 @@ export class JornadaService {
     this.mudar({
       tiposDefeito: atuais.includes(tipo) ? atuais.filter((t) => t !== tipo) : [...atuais, tipo],
     });
+  }
+
+  definirPesoColetado(kg: number | null): void {
+    this.mudar({ pesoColetadoKg: kg });
   }
 
   definirDescricaoDefeito(descricao: string): void {
@@ -535,6 +564,7 @@ export class JornadaService {
       })),
       tiposDefeito: e.tiposDefeito ?? [],
       descricaoDefeito: e.descricaoDefeito,
+      pesoColetadoKg: pesoValido(e.pesoColetadoKg) ? e.pesoColetadoKg : null,
       comprovanteBafometro: e.bafometro ?? '',
       agentes: this.equipe(),
       finalizadaEm: new Date().toISOString(),
@@ -563,7 +593,10 @@ export class JornadaService {
       const xpAnterior = this.auth.usuario()?.xp ?? 0;
       this.resumo.set({
         xpGanho: total,
-        xpTotal: r.enviado && r.resposta.usuario.xp > xpAnterior ? r.resposta.usuario.xp : xpAnterior + total,
+        xpTotal:
+          r.enviado && r.resposta.usuario.xp > xpAnterior
+            ? r.resposta.usuario.xp
+            : xpAnterior + total,
         pontos: this.pontosColetados(),
         totalPontos: this.pontosRota().length,
         duracao: duracao(op.iniciadaEm),
@@ -572,7 +605,10 @@ export class JornadaService {
         pendenteEnvio: !r.enviado,
       });
       if (r.enviado) this.auth.atualizarUsuario(r.resposta.usuario);
-      else this.toast.info('Sem internet: jornada finalizada e salva no aparelho. Ela é enviada quando a conexão voltar.');
+      else
+        this.toast.info(
+          'Sem internet: jornada finalizada e salva no aparelho. Ela é enviada quando a conexão voltar.',
+        );
       this.esquecerSalvo();
       this.definirEquipe([]); // a próxima viagem começa com a equipe em branco
       this.operacao.set(null);
@@ -586,7 +622,10 @@ export class JornadaService {
     }
   }
 
-  /** Alerta de acidente ou atraso: chega ao tráfego como alerta na operação, notificação e chat. */
+  /**
+   * Alerta de acidente ou atraso: chega ao tráfego como alerta na operação e na página de
+   * notificações (não vai para o chat). Acidentes também vão para a administração.
+   */
   async enviarAlerta(tipo: TipoAlerta): Promise<void> {
     try {
       const r = await this.fila.enviar<{ ok: boolean; operacao: Operacao | null }>({
@@ -598,7 +637,9 @@ export class JornadaService {
       });
       if (!r.enviado) {
         this.operacao.update((atual) => (atual ? { ...atual, alerta: tipo } : atual));
-        this.toast.info('Sem internet: o alerta será enviado ao tráfego assim que a conexão voltar.');
+        this.toast.info(
+          'Sem internet: o alerta será enviado ao tráfego assim que a conexão voltar.',
+        );
         return;
       }
       if (r.resposta.operacao) this.operacao.set(r.resposta.operacao);

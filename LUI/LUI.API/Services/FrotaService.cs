@@ -1,3 +1,4 @@
+using System.Globalization;
 using LUI.API.DTOs;
 using LUI.API.Excecoes;
 using LUI.API.Mapeamentos;
@@ -9,6 +10,8 @@ namespace LUI.API.Services
 {
     public class FrotaService : IFrotaService
     {
+        private const string StatusInvalido = "Status inválido. Use parado, manutencao ou resolvido.";
+
         private readonly IVeiculoRepository _repository;
 
         public FrotaService(IVeiculoRepository repository)
@@ -16,15 +19,13 @@ namespace LUI.API.Services
             _repository = repository;
         }
 
-        public async Task<List<VeiculoDTO>> Listar(string? busca, string? gravidade, string? status)
+        public async Task<List<VeiculoDTO>> Listar(string? busca, string? status)
         {
             // Filtro com valor inventado e erro do cliente: avisa em vez de devolver lista vazia.
-            if (!string.IsNullOrWhiteSpace(gravidade) && !GravidadeDefeito.Todas.Contains(gravidade))
-                throw new RegraNegocioException("Gravidade inválida. Use grave, medio ou simples.");
             if (!string.IsNullOrWhiteSpace(status) && !StatusManutencao.Todos.Contains(status))
-                throw new RegraNegocioException("Status inválido. Use pendente, analise ou resolvido.");
+                throw new RegraNegocioException(StatusInvalido);
 
-            var lista = await _repository.Listar(busca, gravidade, status);
+            var lista = await _repository.Listar(busca, status);
             return lista.Select(v => v.ParaDto()).ToList();
         }
 
@@ -41,8 +42,7 @@ namespace LUI.API.Services
                 Placa = placa,
                 Equipamento = dto.Equipamento.Trim(),
                 Defeito = dto.Defeito.Trim(),
-                Gravidade = dto.Gravidade,
-                Status = StatusManutencao.Pendente,      // toda ocorrencia nasce pendente
+                Status = StatusManutencao.Parado,        // todo veiculo registrado nasce parado
                 RegistradoEm = Datas.LerDia(dto.RegistradoEm)
             };
 
@@ -62,7 +62,6 @@ namespace LUI.API.Services
             veiculo.Placa = placa;
             veiculo.Equipamento = dto.Equipamento.Trim();
             veiculo.Defeito = dto.Defeito.Trim();
-            veiculo.Gravidade = dto.Gravidade;
             veiculo.RegistradoEm = Datas.LerDia(dto.RegistradoEm);
 
             await _repository.Salvar();
@@ -71,6 +70,8 @@ namespace LUI.API.Services
 
         public async Task<VeiculoDTO> MudarStatus(int id, string status)
         {
+            if (!StatusManutencao.Todos.Contains(status))
+                throw new RegraNegocioException(StatusInvalido);
             var veiculo = await BuscarOuFalhar(id);
 
             // Reabrir uma ocorrencia resolvida conta como abrir uma nova para a placa.
@@ -90,10 +91,10 @@ namespace LUI.API.Services
             var veiculo = await BuscarOuFalhar(id);
 
             var mudouCampos = dto.Placa != null || dto.Equipamento != null || dto.Defeito != null
-                              || dto.Gravidade != null || dto.RegistradoEm != null;
+                              || dto.RegistradoEm != null;
 
             if (dto.Status != null && !StatusManutencao.Todos.Contains(dto.Status))
-                throw new RegraNegocioException("Status inválido. Use pendente, analise ou resolvido.");
+                throw new RegraNegocioException(StatusInvalido);
 
             if (mudouCampos)
             {
@@ -102,8 +103,7 @@ namespace LUI.API.Services
                     Placa = dto.Placa ?? veiculo.Placa,
                     Equipamento = dto.Equipamento ?? veiculo.Equipamento,
                     Defeito = dto.Defeito ?? veiculo.Defeito,
-                    Gravidade = dto.Gravidade ?? veiculo.Gravidade,
-                    RegistradoEm = dto.RegistradoEm ?? veiculo.RegistradoEm.ToString("yyyy-MM-dd")
+                    RegistradoEm = dto.RegistradoEm ?? veiculo.RegistradoEm.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 };
                 ValidarEntrada(entrada);
                 await Atualizar(id, entrada);
@@ -127,8 +127,6 @@ namespace LUI.API.Services
                 throw new RegraNegocioException("O equipamento é obrigatório e deve ter no máximo 120 caracteres.");
             if (string.IsNullOrWhiteSpace(e.Defeito) || e.Defeito.Length > 500)
                 throw new RegraNegocioException("O defeito é obrigatório e deve ter no máximo 500 caracteres.");
-            if (!GravidadeDefeito.Todas.Contains(e.Gravidade))
-                throw new RegraNegocioException("Gravidade inválida. Use grave, medio ou simples.");
             if (!Datas.TentarLerDia(e.RegistradoEm, out _))
                 throw new RegraNegocioException("Data inválida. Use o formato aaaa-mm-dd.");
         }

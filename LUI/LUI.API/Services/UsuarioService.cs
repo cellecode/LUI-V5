@@ -27,6 +27,9 @@ namespace LUI.API.Services
             // Aplica so o que veio: salvar o nome nao pode apagar a foto, e vice-versa.
             if (dto.Nome != null)
             {
+                // Motorista e trafego nao mudam o proprio nome: ele vem do cadastro feito pela administracao.
+                if (usuario.Perfil != Perfis.Administrador)
+                    throw new RegraNegocioException("O nome só pode ser alterado pela administração.");
                 if (string.IsNullOrWhiteSpace(dto.Nome))
                     throw new RegraNegocioException("O nome é obrigatório.");
                 usuario.Nome = dto.Nome.Trim();

@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { COR_MEDALHA } from '../../../../core/data/pontuacao';
 import { RankingService } from '../../../../core/data/ranking.service';
-import { IconeMotorista } from '../../../componentes/icone/icone.component';
+import { Icone } from '../../../../icones';
 
 interface Lider {
   matricula: string;
@@ -34,7 +34,7 @@ const iniciaisDe = (nome: string) =>
 @Component({
   selector: 'lui-ranking-carousel',
   standalone: true,
-  imports: [IconeMotorista, RouterLink],
+  imports: [Icone, RouterLink],
   templateUrl: './carrossel-ranking.component.html',
   styleUrl: './carrossel-ranking.component.scss',
 })
@@ -62,7 +62,8 @@ export class CarrosselRanking {
 
   /** Texto do primeiro cartão: a posição do próprio motorista. */
   readonly minhaPosicao = computed(() => {
-    if (this.ranking.estado().motoristas === 'carregando' && !this.dados()) return 'Carregando ranking…';
+    if (this.ranking.estado().motoristas === 'carregando' && !this.dados())
+      return 'Carregando ranking…';
     const eu = this.dados()?.itens.find((i) => i.eu);
     if (eu && eu.pontos > 0) return `Você está em ${eu.posicao}º lugar · ${eu.pontos} pts`;
     return 'Você ainda não pontuou este mês';

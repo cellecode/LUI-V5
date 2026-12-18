@@ -8,7 +8,7 @@ import { Viagem } from '../../../core/models';
 import { DocumentoChecklist } from '../../../shared/viagem/documento-checklist';
 import { duracaoViagem } from '../../../shared/viagem/relatorio';
 import { AcoesViagem } from '../../../shared/viagem/acoes-viagem';
-import { IconeMotorista } from '../../componentes/icone/icone.component';
+import { Icone } from '../../../icones';
 
 /**
  * Viagem anterior do motorista: o mesmo documento de checklist que o tráfego vê no
@@ -17,7 +17,7 @@ import { IconeMotorista } from '../../componentes/icone/icone.component';
 @Component({
   selector: 'lui-viagem-motorista',
   standalone: true,
-  imports: [DatePipe, DocumentoChecklist, IconeMotorista],
+  imports: [DatePipe, DocumentoChecklist, Icone],
   templateUrl: './viagem.html',
   styleUrl: './viagem.scss',
 })

@@ -1,3 +1,4 @@
+import { Icone } from '../../../../icones';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -24,7 +25,7 @@ const TIPOS_DEFEITO: { id: TipoDefeito; label: string }[] = [
 @Component({
   selector: 'app-step-manutencao',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [Icone, CommonModule, FormsModule],
   templateUrl: './etapa-manutencao.component.html',
   styleUrl: './etapa-manutencao.component.scss',
 })
@@ -47,14 +48,24 @@ export class EtapaManutencao {
 
     for (const id of Object.keys(this.checklistEntrada)) {
       if (this.checklistEntrada[id] === 'defeito') {
-        itens.push({ id, label: perguntaChecklist(id)?.pergunta ?? id, icon: perguntaChecklist(id)?.icone ?? '⚠️', origem: 'entrada' });
+        itens.push({
+          id,
+          label: perguntaChecklist(id)?.pergunta ?? id,
+          icon: perguntaChecklist(id)?.icone ?? '⚠️',
+          origem: 'entrada',
+        });
         jaAdicionados.add(id);
       }
     }
 
     for (const id of Object.keys(this.checklistRetorno)) {
       if (this.checklistRetorno[id] === 'defeito' && !jaAdicionados.has(id)) {
-        itens.push({ id, label: perguntaChecklist(id)?.pergunta ?? id, icon: perguntaChecklist(id)?.icone ?? '⚠️', origem: 'retorno' });
+        itens.push({
+          id,
+          label: perguntaChecklist(id)?.pergunta ?? id,
+          icon: perguntaChecklist(id)?.icone ?? '⚠️',
+          origem: 'retorno',
+        });
       }
     }
 

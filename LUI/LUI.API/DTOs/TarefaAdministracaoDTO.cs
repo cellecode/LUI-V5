@@ -33,8 +33,8 @@ namespace LUI.API.DTOs
 
         [Required(ErrorMessage = "A prioridade é obrigatória")]
         [AllowedValues(PrioridadeTarefaAdministracao.Imediata, PrioridadeTarefaAdministracao.Urgente,
-            PrioridadeTarefaAdministracao.PoucoUrgente,
-            ErrorMessage = "Prioridade inválida. Use Imediata, Urgente ou Pouco urgente.")]
+            PrioridadeTarefaAdministracao.Secundaria,
+            ErrorMessage = "Prioridade inválida. Use Imediata, Urgente ou Secundária.")]
         public string Prioridade { get; set; } = string.Empty;
     }
 

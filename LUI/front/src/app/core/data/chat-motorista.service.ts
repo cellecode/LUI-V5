@@ -25,7 +25,8 @@ export class ChatMotoristaService {
   private readonly lidoEm = signal<string>(this.lerLido());
 
   readonly naoLidas = computed(
-    () => this.mensagens().filter((m) => m.autor !== 'motorista' && m.enviadaEm > this.lidoEm()).length,
+    () =>
+      this.mensagens().filter((m) => m.autor !== 'motorista' && m.enviadaEm > this.lidoEm()).length,
   );
 
   constructor() {

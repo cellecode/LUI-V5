@@ -158,6 +158,20 @@ export const routes: Routes = [
         loadComponent: () => import('./trafego/paginas/frota/frota').then((m) => m.Frota),
       },
       {
+        path: 'requerimentos',
+        title: 'Requerimentos de manutenção',
+        loadComponent: () =>
+          import('./trafego/paginas/requerimentos/requerimentos').then((m) => m.Requerimentos),
+      },
+      {
+        path: 'requerimentos/:id',
+        title: 'Requerimento de manutenção',
+        loadComponent: () =>
+          import('./trafego/paginas/requerimentos/requerimento-detalhe').then(
+            (m) => m.RequerimentoDetalhe,
+          ),
+      },
+      {
         path: 'historico',
         title: 'Histórico de viagens',
         loadComponent: () =>
