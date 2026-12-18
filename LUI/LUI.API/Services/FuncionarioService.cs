@@ -100,15 +100,6 @@ namespace LUI.API.Services
             await _repository.Salvar();
         }
 
-        public async Task Remover(int id)
-        {
-            var usuario = await BuscarFuncionario(id);
-
-            // Quando existirem jornadas e viagens ligadas ao usuario, a exclusao passa a
-            // responder 409 e o caminho correto e desativar (ver DefinirAtivo).
-            await _repository.Remover(usuario);
-        }
-
         // O administrador nao aparece na tela de funcionarios, entao tambem nao e editavel por ela.
         private async Task<Usuario> BuscarFuncionario(int id)
         {

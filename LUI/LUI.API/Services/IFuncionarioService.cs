@@ -10,6 +10,5 @@ namespace LUI.API.Services
         Task<FuncionarioDTO> Atualizar(int id, AtualizarFuncionarioDTO dto);
         Task<FuncionarioDTO> DefinirAtivo(int id, bool ativo);
         Task RedefinirAcesso(int id);
-        Task Remover(int id);
     }
 }

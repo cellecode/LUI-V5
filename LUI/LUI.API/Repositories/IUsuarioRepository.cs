@@ -16,6 +16,5 @@ namespace LUI.API.Repositories
 
         Task Adicionar(Usuario usuario);
         Task Salvar();                      // grava as alteracoes feitas numa entidade ja carregada
-        Task Remover(Usuario usuario);
     }
 }

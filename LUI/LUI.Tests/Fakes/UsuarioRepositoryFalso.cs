@@ -17,6 +17,5 @@ namespace LUI.Tests.Fakes
             Task.FromResult(Itens.Any(u => u.Cpf == cpf && u.Id != ignorarId));
         public Task Adicionar(Usuario usuario) { Itens.Add(usuario); return Task.CompletedTask; }
         public Task Salvar() => Task.CompletedTask;
-        public Task Remover(Usuario usuario) { Itens.Remove(usuario); return Task.CompletedTask; }
     }
 }

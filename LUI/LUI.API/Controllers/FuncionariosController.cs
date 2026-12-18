@@ -49,11 +49,7 @@ namespace LUI.API.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Remover(int id)
-        {
-            await _service.Remover(id);
-            return NoContent();
-        }
+        // Funcionario nao e excluido: escalas, jornadas e viagens apontam para ele.
+        // Para tirar o acesso, use o PATCH acima (ativo = false).
     }
 }

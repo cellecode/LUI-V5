@@ -40,11 +40,5 @@ namespace LUI.API.Repositories
 
         // As entidades buscadas acima sao "rastreadas" pelo EF: basta alterar e salvar.
         public async Task Salvar() => await _context.SaveChangesAsync();
-
-        public async Task Remover(Usuario usuario)
-        {
-            _context.Usuarios.Remove(usuario);
-            await _context.SaveChangesAsync();
-        }
     }
 }
