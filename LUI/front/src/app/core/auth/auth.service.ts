@@ -88,7 +88,7 @@ export class AuthService {
   /** Logout iniciado pelo usuário. */
   async logout(): Promise<void> {
     if (this.token) {
-      // Revoga o token no servidor; se falhar (offline), a sessão local é encerrada mesmo assim.
+      // Avisa o servidor (hoje ele só responde 204, sem revogar o token); offline, encerra só a sessão local.
       await firstValueFrom(this.http.post(`${environment.apiUrl}/auth/logout`, {})).catch(
         () => undefined,
       );

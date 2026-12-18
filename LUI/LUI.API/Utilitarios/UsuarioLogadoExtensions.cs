@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using LUI.API.Seguranca;
 
@@ -7,6 +8,6 @@ namespace LUI.API.Utilitarios
     public static class UsuarioLogadoExtensions
     {
         public static int ObterId(this ClaimsPrincipal usuario) =>
-            int.Parse(usuario.FindFirstValue(NomesDeClaims.Id)!);
+            int.Parse(usuario.FindFirstValue(NomesDeClaims.Id)!, CultureInfo.InvariantCulture);
     }
 }

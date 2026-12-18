@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, computed, effect, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -11,15 +11,18 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { JornadaService } from '../../../core/data/jornada.service';
 import { PerfilService } from '../../../core/data/perfil.service';
+import { COR_MEDALHA, faixaTop } from '../../../core/data/pontuacao';
+import { RankingService } from '../../../core/data/ranking.service';
 import { ToastService } from '../../../core/ui/toast.service';
 import { Anexo } from '../../../shared/ui/anexo';
 import { redimensionar } from '../../../shared/util/imagem';
-import { IconeMotorista } from '../../componentes/icone/icone.component';
+import { Icone } from '../../../icones';
 import { signal } from '@angular/core';
 
 interface Badge {
   id: string;
   icon: string;
+  cor: string;
   label: string;
   desc: string;
 }
@@ -43,7 +46,7 @@ const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'O
 @Component({
   selector: 'lui-perfil',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, IconeMotorista, Anexo],
+  imports: [CommonModule, ReactiveFormsModule, Icone, Anexo],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
@@ -55,6 +58,7 @@ export class PerfilMotorista {
   private readonly perfil = inject(PerfilService);
   private readonly jornada = inject(JornadaService);
   private readonly toast = inject(ToastService);
+  private readonly ranking = inject(RankingService);
 
   private readonly fb = inject(NonNullableFormBuilder);
 
@@ -64,12 +68,8 @@ export class PerfilMotorista {
   /** Bloco "Alterar dados pessoais" começa recolhido. */
   readonly dadosAbertos = signal(false);
   readonly mostrarSenhas = signal(false);
-  readonly salvandoNome = signal(false);
   readonly salvandoSenha = signal(false);
 
-  readonly formNome = this.fb.group({
-    nome: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(80)]],
-  });
   readonly formSenha = this.fb.group(
     {
       senhaAtual: ['', Validators.required],
@@ -85,7 +85,7 @@ export class PerfilMotorista {
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
-      .map(p => p[0])
+      .map((p) => p[0])
       .join('')
       .toUpperCase(),
   );
@@ -96,19 +96,17 @@ export class PerfilMotorista {
     return {
       nome: u?.nome ?? '',
       matricula: u?.matricula ?? '',
-      nivelXP: u?.nivel ?? 1,
-      xpAtual: u?.xp ?? 0,
-      xpProximo: u?.xpProximoNivel ?? 500,
       viagensRealizadas: this.jornada.historico().length,
       pontuacao: this.perfil.estatisticas()?.pontuacao ?? 0,
       // Conquistas calculadas pelo back-end (GET /usuarios/me/estatisticas).
       badges: (this.perfil.estatisticas()?.conquistas ?? []).map<Badge>((c) => ({
         id: c.id,
         icon: c.icone,
+        cor: c.cor,
         label: c.titulo,
         desc: c.descricao,
       })),
-      historicoJornadas: this.jornada.historico().map<Jornada>(v => {
+      historicoJornadas: this.jornada.historico().map<Jornada>((v) => {
         const d = new Date(v.fim);
         return {
           id: v.id,
@@ -121,42 +119,26 @@ export class PerfilMotorista {
     };
   }
 
-  get xpPercent(): number {
-    const d = this.dados;
-    return Math.min(100, Math.round((d.xpAtual / d.xpProximo) * 100));
-  }
+  /** Posição no ranking do mês (não existe mais "nível"). */
+  readonly posicao = computed(() => {
+    const eu = this.ranking.rankings().motoristas?.itens.find((i) => i.eu);
+    const faixa = faixaTop(eu?.posicao ?? null, eu?.pontos ?? 0);
+    return {
+      posicao: eu && eu.pontos > 0 ? eu.posicao : null,
+      pontos: eu?.pontos ?? 0,
+      faixa: faixa?.rotulo ?? null,
+      cor: faixa?.medalha ? COR_MEDALHA[faixa.medalha] : '#39ff14',
+    };
+  });
 
   constructor() {
     this.perfil.carregarEstatisticas();
     this.jornada.carregarHistorico();
-    effect(() => {
-      const nome = this.auth.usuario()?.nome ?? '';
-      if (!this.formNome.dirty) this.formNome.reset({ nome });
-    });
+    this.ranking.carregar('motoristas');
   }
 
   abrirViagem(id: string) {
     this.router.navigate(['/motorista/viagens', id]);
-  }
-
-  async salvarNome() {
-    if (this.formNome.invalid) {
-      this.formNome.markAllAsTouched();
-      return;
-    }
-    this.salvandoNome.set(true);
-    try {
-      const u = await this.perfil.atualizar(
-        { nome: this.formNome.getRawValue().nome.trim() },
-        'Nome atualizado.',
-      );
-      this.formNome.reset({ nome: u.nome });
-      this.jornada.carregarHistorico();
-    } catch {
-      // toast exibido pelo serviço
-    } finally {
-      this.salvandoNome.set(false);
-    }
   }
 
   async alterarSenha() {
@@ -190,7 +172,7 @@ export class PerfilMotorista {
   }
 
   toggleEditandoFoto() {
-    this.editandoFoto.update(v => !v);
+    this.editandoFoto.update((v) => !v);
   }
 
   abrirSeletorDeArquivo() {

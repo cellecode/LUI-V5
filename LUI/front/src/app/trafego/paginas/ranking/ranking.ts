@@ -1,16 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import {
-  COR_MEDALHA,
-  REGRAS_PONTOS,
-  faixaTop,
-  nomeDoMes,
-} from '../../../core/data/pontuacao';
+import { COR_MEDALHA, REGRAS_PONTOS, faixaTop, nomeDoMes } from '../../../core/data/pontuacao';
 import { RankingService } from '../../../core/data/ranking.service';
 import { PosicaoRanking } from '../../../core/models';
 import { Avatar } from '../../../shared/ui/avatar';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 
 /** Ranking "Melhores do mês" do setor de tráfego (o agente só vê o do próprio setor). */
 @Component({

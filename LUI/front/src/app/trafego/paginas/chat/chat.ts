@@ -17,7 +17,7 @@ import { ChatService } from '../../../core/data/chat.service';
 import { Mensagem } from '../../../core/models';
 import { Avatar } from '../../../shared/ui/avatar';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { normalizar } from '../../../shared/util/datas';
 
 interface GrupoDia {
@@ -101,6 +101,11 @@ export class ChatTrafego {
       const el = this.rolagem()?.nativeElement;
       if (el) requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight }));
     });
+  }
+
+  /** Hora para mensagens de hoje; data para as mais antigas (lista de conversas). */
+  protected ehHoje(iso: string): boolean {
+    return !!iso && new Date(iso).toDateString() === new Date().toDateString();
   }
 
   protected rotuloDia(dia: string): string {

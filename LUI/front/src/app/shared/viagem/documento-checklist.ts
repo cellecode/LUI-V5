@@ -4,7 +4,7 @@ import { EmpresaService, formatarCnpj } from '../../core/data/empresa.service';
 import { FotoViagem, RespostaChecklist, Viagem } from '../../core/models';
 import { inconformidadesDaViagem } from './inconformidades';
 import { Dialogo } from '../ui/dialogo';
-import { Icone } from '../ui/icone';
+import { Icone } from '../../icones';
 
 interface OpcaoResposta {
   valor: RespostaChecklist;

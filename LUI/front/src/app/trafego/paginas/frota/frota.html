@@ -1,13 +1,27 @@
 <lui-cabecalho-pagina
-  sobrelinha="Disponibilidade de veículos"
+  sobrelinha="Veículos fora de operação"
   titulo="Status da frota"
-  descricao="Acompanhe os veículos em manutenção. Arraste os cartões entre as etapas ou use o seletor de cada cartão."
+  descricao="Somente veículos com grandes estragos, parados há muito tempo. Arraste os cartões entre as etapas ou use o seletor de cada cartão."
   voltarPara="/dashboard"
 >
   <button type="button" class="btn btn-primario" (click)="abrirNovo()">
     <lui-icone nome="Plus" [tamanho]="18" /> Registrar veículo
   </button>
 </lui-cabecalho-pagina>
+
+<p
+  class="mb-5 flex items-start gap-2 rounded-xl border border-perigo/30 bg-perigo/5 p-3 text-sm font-semibold text-texto-2"
+>
+  <lui-icone nome="AlertTriangle" [tamanho]="18" class="mt-0.5 shrink-0 text-perigo" />
+  <span>
+    Registre aqui apenas veículos
+    <strong class="text-texto">com grandes estragos que ficarão parados por bastante tempo</strong>.
+    Defeitos do dia a dia informados pelos motoristas ficam em
+    <a routerLink="/requerimentos" class="font-black text-mint underline"
+      >Requerimentos de manutenção</a
+    >.
+  </span>
+</p>
 
 @switch (frota.estado()) {
   @case ('erro') {
@@ -20,8 +34,8 @@
       <div class="cartao">
         <lui-estado-vazio
           icone="Truck"
-          titulo="Nenhum veículo em manutenção"
-          descricao="Quando um veículo apresentar defeito, registre-o aqui para acompanhar o reparo."
+          titulo="Nenhum veículo parado"
+          descricao="Quando um veículo sofrer um grande estrago e precisar ficar parado por muito tempo, registre-o aqui para acompanhar até voltar à operação."
         >
           <button type="button" class="btn btn-primario" (click)="abrirNovo()">
             <lui-icone nome="Plus" [tamanho]="18" /> Registrar veículo
@@ -47,31 +61,6 @@
             (input)="busca.set(campo1.value)"
           />
         </div>
-        <div
-          class="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0"
-          role="group"
-          aria-label="Filtrar por gravidade"
-        >
-          <button
-            type="button"
-            class="chip"
-            [attr.aria-pressed]="filtroGravidade() === null"
-            (click)="filtroGravidade.set(null)"
-          >
-            Todas
-          </button>
-          @for (g of listaGravidades; track g[0]) {
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="filtroGravidade() === g[0]"
-              (click)="filtroGravidade.set(g[0])"
-            >
-              <span class="size-2 rounded-full" [style.background]="g[1].cor"></span
-              >{{ g[1].rotulo }}
-            </button>
-          }
-        </div>
       </div>
 
       @if (filtrados().length === 0) {
@@ -79,10 +68,10 @@
           <lui-estado-vazio
             icone="SearchX"
             titulo="Nenhum veículo encontrado"
-            descricao="Ajuste a busca ou os filtros para ver outros registros."
+            descricao="Ajuste a busca para ver outros registros."
           >
             <button type="button" class="btn btn-secundario" (click)="limparFiltros()">
-              Limpar filtros
+              Limpar busca
             </button>
           </lui-estado-vazio>
         </div>
@@ -127,13 +116,16 @@
                         <p class="font-black tracking-wide">{{ v.placa }}</p>
                         <p class="text-xs font-bold text-texto-3">{{ v.equipamento }}</p>
                       </div>
-                      <span class="selo" [style.color]="gravidades[v.gravidade].cor">{{
-                        gravidades[v.gravidade].rotulo
-                      }}</span>
+                      @if (v.status !== 'resolvido') {
+                        <span class="selo shrink-0" [style.color]="col.cor"
+                          >{{ diasParado(v) }}
+                          {{ diasParado(v) === 1 ? 'dia' : 'dias' }} parado</span
+                        >
+                      }
                     </div>
                     <p class="mt-2 text-sm font-bold text-texto-2">{{ v.defeito }}</p>
                     <p class="mt-2 flex items-center gap-1 text-xs font-bold text-texto-3">
-                      <lui-icone nome="Calendar" [tamanho]="12" /> Registrado em
+                      <lui-icone nome="Calendar" [tamanho]="12" /> Parado desde
                       {{ dataLocal(v.registradoEm) | date: 'dd/MM/yyyy' }}
                     </p>
                     <div class="mt-3 flex items-center gap-1.5 border-t border-lui-line pt-3">
@@ -229,40 +221,20 @@
       </div>
     </div>
     <div>
-      <label for="defeito" class="campo-rotulo">Defeito</label>
+      <label for="defeito" class="campo-rotulo">Estrago</label>
       <textarea
         id="defeito"
         class="campo"
         formControlName="defeito"
-        maxlength="160"
-        placeholder="Descreva o problema encontrado"
+        maxlength="500"
+        placeholder="Descreva o estrago e por que o veículo ficará parado"
       ></textarea>
       @if (invalido('defeito')) {
         <p class="campo-erro">Descreva o defeito.</p>
       }
     </div>
-    <fieldset>
-      <legend class="campo-rotulo">Gravidade</legend>
-      <div class="grid grid-cols-3 gap-2">
-        @for (g of listaGravidades; track g[0]) {
-          <label
-            class="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-sm font-black transition-colors"
-            [style.color]="form.controls.gravidade.value === g[0] ? g[1].cor : null"
-            [style.border-color]="
-              form.controls.gravidade.value === g[0] ? g[1].cor : 'var(--color-lui-line)'
-            "
-            [style.background]="
-              form.controls.gravidade.value === g[0] ? g[1].cor + '1a' : 'transparent'
-            "
-          >
-            <input type="radio" class="sr-only" formControlName="gravidade" [value]="g[0]" />
-            {{ g[1].rotulo }}
-          </label>
-        }
-      </div>
-    </fieldset>
     <div>
-      <label for="data-reg" class="campo-rotulo">Data do registro</label>
+      <label for="data-reg" class="campo-rotulo">Parado desde</label>
       <input
         id="data-reg"
         type="date"

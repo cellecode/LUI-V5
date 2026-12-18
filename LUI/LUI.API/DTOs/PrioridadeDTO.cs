@@ -9,7 +9,7 @@ namespace LUI.API.DTOs
         public string Observacao { get; set; } = string.Empty;  // observacao do gestor ao enviar a tarefa
         public string Responsavel { get; set; } = string.Empty;
         public string Prazo { get; set; } = string.Empty;        // "2026-03-15"
-        public string Nivel { get; set; } = string.Empty;        // imediato | urgente | pouco-urgente
+        public string Nivel { get; set; } = string.Empty;        // imediato | urgente | secundario
         public string? EntregueVia { get; set; }                 // email | whatsapp | null
         public string StatusEnvio { get; set; } = string.Empty;  // pendente | em-andamento | concluido
     }

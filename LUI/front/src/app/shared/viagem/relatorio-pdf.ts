@@ -9,13 +9,13 @@ import { duracaoViagem } from './relatorio';
  * arquivo vem do título da página.
  */
 
-const esc = (t: unknown) =>
+export const esc = (t: unknown) =>
   String(t ?? '').replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
   );
 
-const dataHora = (iso: string) =>
+export const dataHora = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
@@ -30,7 +30,7 @@ const RESPOSTA: Record<RespostaChecklist, { rotulo: string; cor: string }> = {
   'nao-se-aplica': { rotulo: 'Não se aplica', cor: '#64748b' },
 };
 
-const CSS = `
+export const CSS = `
   @page { size: A4; margin: 14mm 12mm; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Nunito', Arial, Helvetica, sans-serif; color: #0f172a; font-size: 11px;
@@ -80,7 +80,7 @@ const CSS = `
 `;
 
 /** Cabeçalho do documento: logo, nome, CNPJ e contato da empresa (ou a marca LUI). */
-function blocoEmpresa(e: DadosEmpresa | null): string {
+export function blocoEmpresa(e: DadosEmpresa | null): string {
   if (!e?.nome) return `<p class="marca">LUI</p>`;
   const contato = [e.endereco, [e.telefone, e.email].filter(Boolean).join(' · ')].filter(Boolean);
   return `<div class="empresa">
@@ -170,7 +170,7 @@ function montarHtml(v: Viagem, titulo: string, empresa: DadosEmpresa | null): st
       <div><dt>Duração</dt><dd>${duracaoViagem(v)}</dd></div>
       <div><dt>Checklist enviado</dt><dd>${dataHora(v.checklistEnviadoEm)}</dd></div>
       <div><dt>Distância</dt><dd>${v.distanciaKm} km</dd></div>
-      <div><dt>Peso coletado</dt><dd>${(v.pesoColetadoKg / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} t</dd></div>
+      <div><dt>Peso coletado</dt><dd>${(v.pesoColetadoKg / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} t</dd></div>
     </dl>
     <h2>Observações da viagem</h2>
     <p>${esc(v.observacoes) || '<span class="muted">Nenhuma observação registrada.</span>'}</p>
@@ -188,7 +188,9 @@ function montarHtml(v: Viagem, titulo: string, empresa: DadosEmpresa | null): st
     ${fotos}
     <footer>Checklist respondido por ${esc(v.motorista)} pelo app LUI em ${dataHora(v.checklistEnviadoEm)}.
       Relatório gerado em ${dataHora(new Date().toISOString())}${
-        empresa?.nome ? ` · ${esc(empresa.nome)}${empresa.cnpj ? ` · CNPJ ${formatarCnpj(empresa.cnpj)}` : ''}` : ''
+        empresa?.nome
+          ? ` · ${esc(empresa.nome)}${empresa.cnpj ? ` · CNPJ ${formatarCnpj(empresa.cnpj)}` : ''}`
+          : ''
       }.</footer>
   </body></html>`;
 }
@@ -196,6 +198,14 @@ function montarHtml(v: Viagem, titulo: string, empresa: DadosEmpresa | null): st
 /** Abre a impressão do relatório; o usuário escolhe "Salvar como PDF". */
 export function baixarRelatorioPdf(v: Viagem, empresa: DadosEmpresa | null = null): Promise<void> {
   const titulo = `relatorio-viagem-${v.placa}-${v.inicio.slice(0, 10)}`;
+  return imprimirDocumento(montarHtml(v, titulo, empresa), titulo);
+}
+
+/**
+ * Imprime um documento HTML completo num iframe fora da tela. O título vira o nome
+ * sugerido do arquivo ao escolher "Salvar como PDF".
+ */
+export function imprimirDocumento(html: string, titulo: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const iframe = document.createElement('iframe');
     iframe.setAttribute('aria-hidden', 'true');
@@ -226,7 +236,7 @@ export function baixarRelatorioPdf(v: Viagem, empresa: DadosEmpresa | null = nul
       janela.print();
       resolve();
     };
-    iframe.srcdoc = montarHtml(v, titulo, empresa);
+    iframe.srcdoc = html;
     document.body.appendChild(iframe);
   });
 }

@@ -29,7 +29,7 @@ import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
 import { ToastService } from '../../../core/ui/toast.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 
 /** Ponto de coleta: bairro (`nome`) e rua onde fica a caçamba (`endereco`). */
 type PontoForm = FormGroup<{
@@ -49,7 +49,15 @@ function pontoValido(g: AbstractControl): ValidationErrors | null {
 /** Criação e edição de rota (rotas /rotas/nova e /rotas/:id/editar). */
 @Component({
   selector: 'lui-rota-form',
-  imports: [ReactiveFormsModule, RouterLink, CabecalhoPagina, EstadoErro, EstadoVazio, Esqueleto, Icone],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    CabecalhoPagina,
+    EstadoErro,
+    EstadoVazio,
+    Esqueleto,
+    Icone,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rota-form.html',
 })

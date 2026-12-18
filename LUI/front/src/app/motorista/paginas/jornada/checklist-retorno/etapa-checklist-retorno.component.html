@@ -5,13 +5,10 @@
   </div>
 
   <div class="warning-card">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#f0c020" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M12 9v4M12 17h.01" stroke="#f0c020" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <lui-icone nome="AlertTriangle" [tamanho]="16" cor="#f0c020" [espessura]="1.6" />
     <p class="warning-text">
-      Registre o encerramento da viagem antes de finalizar a jornada.
-      Se o veículo apresentou alguma falha, marque como "Não conforme".
+      Registre o encerramento da viagem antes de finalizar a jornada. Se o veículo apresentou alguma
+      falha, marque como "Não conforme".
     </p>
   </div>
 
@@ -48,4 +45,38 @@
     }
   }
 
+  <section class="peso-card" [class.peso-erro]="pesoTocado && !pesoOk">
+    <label class="peso-label" for="peso-coletado">
+      <lui-icone nome="Truck" [tamanho]="16" />
+      Peso coletado
+    </label>
+    <p class="peso-ajuda" id="peso-ajuda">
+      Informe o peso total da viagem, em quilos, como está no comprovante da balança.
+    </p>
+    <div class="peso-campo">
+      <input
+        id="peso-coletado"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="Ex.: 8500"
+        [value]="pesoColetadoKg ?? ''"
+        (input)="onPeso($any($event.target))"
+        (blur)="pesoTocado = true"
+        aria-describedby="peso-ajuda peso-status"
+        [attr.aria-invalid]="pesoTocado && !pesoOk"
+        required
+      />
+      <span class="peso-unidade">kg</span>
+    </div>
+    <p class="peso-status" id="peso-status" aria-live="polite">
+      @if (pesoOk) {
+        = {{ pesoEmToneladas }} toneladas
+      } @else if (pesoTocado) {
+        Informe um peso maior que zero (até {{ pesoMaximo.toLocaleString('pt-BR') }} kg).
+      } @else {
+        Obrigatório para finalizar a jornada.
+      }
+    </p>
+  </section>
 </div>

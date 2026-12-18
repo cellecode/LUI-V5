@@ -75,6 +75,11 @@ namespace LUI.API.DTOs
         [StringLength(200)]
         public string? ComprovanteBafometro { get; set; }
 
+        // Peso coletado na viagem (kg), informado no checklist de retorno.
+        // Opcional aqui para aceitar jornadas antigas da fila offline; o app exige o campo.
+        [Range(0, 100000, ErrorMessage = "O peso coletado deve estar entre 0 e 100.000 kg")]
+        public decimal? PesoColetadoKg { get; set; }
+
         public List<string> Agentes { get; set; } = new();
         public DateTime? FinalizadaEm { get; set; }
     }

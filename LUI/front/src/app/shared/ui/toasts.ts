@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ToastService } from '../../core/ui/toast.service';
-import { Icone } from './icone';
+import { Icone } from '../../icones';
 
 @Component({
   selector: 'lui-toasts',

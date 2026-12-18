@@ -17,7 +17,9 @@
   max-height: 88dvh;
   background: rgba(10, 26, 16, 0.98);
   border: 1px solid rgba(var(--neon-rgb), 0.35);
-  box-shadow: 0 0 40px rgba(var(--neon-rgb), 0.15), inset 0 0 40px rgba(var(--neon-rgb), 0.03);
+  box-shadow:
+    0 0 40px rgba(var(--neon-rgb), 0.15),
+    inset 0 0 40px rgba(var(--neon-rgb), 0.03);
   border-radius: 1.25rem;
   animation: fadeSlideUp 0.3s ease-out both;
 }

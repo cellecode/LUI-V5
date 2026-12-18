@@ -9,14 +9,14 @@
     <!-- Header -->
     <div class="escala-modal__header">
       <div class="escala-modal__title-wrap">
-        <lui-icon name="calendar" [size]="18" color="#39ff14"></lui-icon>
+        <lui-icone nome="Calendar" [tamanho]="18" cor="#39ff14" />
         <div class="escala-modal__title-col">
           <span class="escala-modal__title">Escala de Turnos</span>
           <span class="escala-modal__subtitle">{{ subtitulo() }}</span>
         </div>
       </div>
       <button (click)="onClose.emit()" aria-label="Fechar" class="escala-modal__close">
-        <lui-icon name="x" [size]="16" color="#ff4d4d"></lui-icon>
+        <lui-icone nome="X" [tamanho]="16" cor="#ff4d4d" />
       </button>
     </div>
 
@@ -33,7 +33,9 @@
         <tbody>
           @if (!linhas().length) {
             <tr>
-              <td [attr.colspan]="colunas.length">Quando o tráfego publicar a escala, ela aparece aqui.</td>
+              <td [attr.colspan]="colunas.length">
+                Quando o tráfego publicar a escala, ela aparece aqui.
+              </td>
             </tr>
           }
           @for (linha of linhas(); track $index) {

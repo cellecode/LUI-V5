@@ -11,7 +11,6 @@ namespace LUI.API.Mapeamentos
             Placa = v.Placa,
             Equipamento = v.Equipamento,
             Defeito = v.Defeito,
-            Gravidade = v.Gravidade,
             Status = v.Status,
             RegistradoEm = v.RegistradoEm
         };

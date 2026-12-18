@@ -1,7 +1,11 @@
 <lui-cabecalho-pagina
   sobrelinha="Melhores do mês"
   titulo="Destaques do mês"
-  [descricao]="'Pontos de ' + mes() + '. Os pontos contam todo dia e os rankings voltam a zero no dia 1º de cada mês.'"
+  [descricao]="
+    'Pontos de ' +
+    mes() +
+    '. Os pontos contam todo dia e os rankings voltam a zero no dia 1º de cada mês.'
+  "
 >
   <button
     type="button"
@@ -22,7 +26,8 @@
           [id]="'titulo-' + s.id"
           class="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-texto-2"
         >
-          <lui-icone nome="Trophy" [tamanho]="16" class="text-sky-400" /> {{ s.titulo }} · {{ mes() }}
+          <lui-icone nome="Trophy" [tamanho]="16" class="text-sky-400" /> {{ s.titulo }} ·
+          {{ mes() }}
         </h2>
         @switch (ranking.estado()[s.id]) {
           @case ('pronto') {
@@ -36,7 +41,8 @@
                       [style.color]="f?.medalha ? cor(p) : null"
                     >
                       @if (f?.medalha) {
-                        <lui-icone nome="Trophy" [tamanho]="18" [attr.aria-label]="p.posicao + 'º lugar'" />
+                        <lui-icone nome="Trophy" [tamanho]="18" />
+                        <span class="sr-only">{{ p.posicao }}º lugar</span>
                       } @else {
                         {{ p.posicao }}º
                       }
@@ -47,7 +53,8 @@
                       <span class="block text-xs font-bold text-texto-3">
                         {{ p.matricula }}
                         @if (f) {
-                          · <span class="font-extrabold" [style.color]="cor(p)">{{ f.rotulo }}</span>
+                          ·
+                          <span class="font-extrabold" [style.color]="cor(p)">{{ f.rotulo }}</span>
                         }
                       </span>
                     </span>
@@ -56,14 +63,20 @@
                         >{{ p.pontos }} <span class="text-xs text-texto-3">pts</span></span
                       >
                       @if (p.pontosHoje > 0) {
-                        <span class="block text-[11px] font-bold text-neon">+{{ p.pontosHoje }} hoje</span>
+                        <span class="block text-[11px] font-bold text-neon"
+                          >+{{ p.pontosHoje }} hoje</span
+                        >
                       }
                     </span>
                   </li>
                 }
               </ol>
             } @else {
-              <lui-estado-vazio icone="Users" titulo="Ninguém no ranking ainda" [descricao]="s.vazio" />
+              <lui-estado-vazio
+                icone="Users"
+                titulo="Ninguém no ranking ainda"
+                [descricao]="s.vazio"
+              />
             }
           }
           @case ('erro') {
@@ -88,7 +101,8 @@
           [id]="'regras-' + s.id"
           class="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-texto-2"
         >
-          <lui-icone nome="Star" [tamanho]="16" class="text-ambar" /> Como ganhar pontos · {{ s.titulo }}
+          <lui-icone nome="Star" [tamanho]="16" class="text-ambar" /> Como ganhar pontos ·
+          {{ s.titulo }}
         </h2>
         <ul class="mt-4 flex flex-col gap-3">
           @for (r of regras[s.id]; track r.regra) {

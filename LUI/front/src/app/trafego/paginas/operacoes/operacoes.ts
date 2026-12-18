@@ -14,7 +14,7 @@ import { AlertaOperacao, Operacao, StatusOperacao, TipoVeiculo } from '../../../
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { Dialogo } from '../../../shared/ui/dialogo';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { normalizar } from '../../../shared/util/datas';
 
 @Component({
@@ -109,7 +109,7 @@ export class Operacoes {
   protected async conversar(o: Operacao): Promise<void> {
     this.abrindoChat.set(true);
     try {
-      const conversa = await this.chat.abrirCom(o.motorista);
+      const conversa = await this.chat.abrirCom(o.motorista, o.matriculaMotorista);
       this.selecionadaId.set(null);
       await this.router.navigate(['/chat', conversa.id]);
     } catch {

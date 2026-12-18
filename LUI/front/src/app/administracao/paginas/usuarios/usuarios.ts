@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideCircleCheck, LucidePlus, LucideUsers, LucideX } from '@lucide/angular';
 import { SetorFuncionario } from '../../../core/models';
+import { Icone } from '../../../icones';
 import { AdministracaoService } from '../../administracao.service';
 import { ROTULO_SETOR, SETORES } from '../../dados-admin';
 import { CabecalhoSecao } from '../../ui/cabecalho-secao';
@@ -12,17 +12,7 @@ const FORM_VAZIO = { nome: '', matricula: '', cpf: '', setor: '' as SetorFuncion
 
 @Component({
   selector: 'lui-usuarios',
-  imports: [
-    CabecalhoSecao,
-    LuiBadge,
-    LuiButton,
-    LuiInput,
-    LuiLabel,
-    LucideCircleCheck,
-    LucidePlus,
-    LucideUsers,
-    LucideX,
-  ],
+  imports: [Icone, CabecalhoSecao, LuiBadge, LuiButton, LuiInput, LuiLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './usuarios.html',
 })
@@ -40,7 +30,9 @@ export class Usuarios {
   protected readonly mostrarForm = signal(false);
   protected readonly salvando = signal(false);
   protected readonly form = signal({ ...FORM_VAZIO });
-  protected readonly ativos = computed(() => this.admin.funcionarios().filter((f) => f.ativo).length);
+  protected readonly ativos = computed(
+    () => this.admin.funcionarios().filter((f) => f.ativo).length,
+  );
 
   constructor() {
     this.admin.carregarFuncionarios();

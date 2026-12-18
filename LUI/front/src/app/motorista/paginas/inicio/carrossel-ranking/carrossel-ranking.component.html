@@ -1,15 +1,15 @@
 <div class="ranking">
   <div class="ranking__header">
     <div class="ranking__title">
-      <lui-icon name="trophy" [size]="14" color="#f0c020" [fill]="true"></lui-icon>
+      <lui-icone nome="Trophy" [tamanho]="14" cor="#f0c020" />
       <span>Ranking</span>
     </div>
     <div class="ranking__controls">
       <button (click)="prev()" aria-label="Anterior" class="ranking__nav-btn">
-        <lui-icon name="chevron-left" [size]="14" color="#39ff14"></lui-icon>
+        <lui-icone nome="ChevronLeft" [tamanho]="14" cor="#39ff14" />
       </button>
       <button (click)="next()" aria-label="Próximo" class="ranking__nav-btn">
-        <lui-icon name="chevron-right" [size]="14" color="#39ff14"></lui-icon>
+        <lui-icone nome="ChevronRight" [tamanho]="14" cor="#39ff14" />
       </button>
     </div>
   </div>
@@ -20,7 +20,7 @@
       <div class="ranking__slide">
         <div class="ranking__card ranking__card--intro">
           <div class="ranking__star">
-            <lui-icon name="star" [size]="22" [fill]="true"></lui-icon>
+            <lui-icone nome="Star" [tamanho]="22" />
           </div>
           <div>
             <p class="ranking__card-title">Ranking</p>
@@ -55,7 +55,7 @@
                 [style.background]="p.cor"
                 [style.box-shadow]="'0 0 10px ' + p.cor + '99'"
               >
-                <lui-icon name="medal" [size]="16" color="#050f0a"></lui-icon>
+                <lui-icone nome="Medal" [tamanho]="16" cor="#050f0a" />
               </div>
             </div>
             <div class="ranking__info">

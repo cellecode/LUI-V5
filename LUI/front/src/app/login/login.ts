@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { Icone } from '../icones';
 import { Router } from '@angular/router';
-import { LucideEye, LucideEyeOff, LucideShield } from '@lucide/angular';
 import { NgOptimizedImage } from '@angular/common';
 import { rotaInicial } from '../core/auth/auth.guards';
 import { AuthService } from '../core/auth/auth.service';
@@ -11,7 +11,7 @@ import { TermosModal } from '../motorista/componentes/termos-modal/termos-modal'
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, LucideEye, LucideEyeOff, LucideShield, NgOptimizedImage, TermosModal],
+  imports: [Icone, ReactiveFormsModule, NgOptimizedImage, TermosModal],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +38,7 @@ export class Login {
   });
 
   togglePasswordVisibility(): void {
-    this.showPassword.update(v => !v);
+    this.showPassword.update((v) => !v);
   }
 
   openTerms(): void {
@@ -61,10 +61,7 @@ export class Login {
     const { matricula, senha, lembrar } = this.form.getRawValue();
 
     try {
-      const usuario = await this.authService.login(
-        { matricula: matricula.trim(), senha },
-        lembrar,
-      );
+      const usuario = await this.authService.login({ matricula: matricula.trim(), senha }, lembrar);
       const destino = this.retorno();
       await this.router.navigateByUrl(
         destino && destino.startsWith('/') && !destino.startsWith('//')

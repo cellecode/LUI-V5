@@ -28,9 +28,7 @@
     <!-- troféu -->
     <div class="trophy-wrap" [class.celebrate]="visible()" [class.hidden-start]="!visible()">
       <div class="trophy-circle">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="#f0c020">
-          <path d="M7 4h10v2h2a3 3 0 01-3 3h-.17a5.002 5.002 0 01-2.83 3.36V15h2v2H9v-2h2v-2.64A5.002 5.002 0 018.17 9H8a3 3 0 01-3-3h2V4zm-2 2v1a1 1 0 001 1v-2H5zm14 0h-1v2a1 1 0 001-1V6zM8 17h8v2H8v-2z"/>
-        </svg>
+        <lui-icone nome="Trophy" [tamanho]="36" cor="#f0c020" preenchido />
       </div>
     </div>
 
@@ -43,7 +41,7 @@
 
     <!-- personagem -->
     <div class="character" [class.visible]="visible()">
-      <img src="/agente-vitoria-reference.png" alt="LUI comemorando com troféu" width="180" height="180" />
+      <img src="/agente-vitoria.webp" alt="LUI comemorando com troféu" width="180" height="180" />
     </div>
 
     <!-- mensagem -->
@@ -61,17 +59,15 @@
       <div class="stats-wrap fade-in">
         <div class="xp-card">
           <div class="xp-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="#f0c020">
-              <path d="M13 2L3 14h7l-1 8 11-13h-7l1-7z"/>
-            </svg>
+            <lui-icone nome="Zap" [tamanho]="18" cor="#f0c020" preenchido />
             <div>
-              <p class="xp-label">XP Ganho</p>
-              <p class="xp-value">+ {{ xpGanho() }} XP</p>
+              <p class="xp-label">Pontos ganhos</p>
+              <p class="xp-value">+ {{ xpGanho() }} pts</p>
             </div>
           </div>
           <div class="xp-right">
-            <p class="xp-label">Novo Total</p>
-            <p class="xp-total">{{ xpTotal() | number: '1.0-0' }} XP</p>
+            <p class="xp-label">Total acumulado</p>
+            <p class="xp-total">{{ xpTotal() | number: '1.0-0' }} pts</p>
           </div>
         </div>
 
@@ -80,11 +76,15 @@
             <p class="xp-label">Pontos no ranking do mês</p>
             <ul class="ganhos-lista">
               @for (g of ganhos(); track g.regra) {
-                <li><span class="ganhos-pontos">+{{ g.pontos }}</span> {{ g.descricao }}</li>
+                <li>
+                  <span class="ganhos-pontos">+{{ g.pontos }}</span> {{ g.descricao }}
+                </li>
               }
             </ul>
             @if (pendenteEnvio()) {
-              <p class="ganhos-nota">Sem internet: a jornada e os pontos vão para o tráfego quando a conexão voltar.</p>
+              <p class="ganhos-nota">
+                Sem internet: a jornada e os pontos vão para o tráfego quando a conexão voltar.
+              </p>
             }
           </div>
         }
@@ -100,9 +100,13 @@
 
         <div class="rating-card">
           @for (i of stars; track i) {
-            <svg width="24" height="24" viewBox="0 0 24 24" [attr.fill]="i <= avaliacao ? '#f0c020' : 'none'" stroke="#f0c020" stroke-width="1.5">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
+            <lui-icone
+              nome="Star"
+              [tamanho]="24"
+              cor="#f0c020"
+              [espessura]="1.5"
+              [preenchido]="i <= avaliacao"
+            />
           }
         </div>
       </div>
@@ -112,9 +116,7 @@
   <!-- botão -->
   <div class="cta-wrap">
     <button class="cta-btn" (click)="goHome()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+      <lui-icone nome="Home" [tamanho]="18" />
       Voltar ao Início
     </button>
   </div>

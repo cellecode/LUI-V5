@@ -3,7 +3,7 @@
 
   <div class="viagem__header">
     <button type="button" class="viagem__back-btn" (click)="voltar()" aria-label="Voltar ao perfil">
-      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
     </button>
     <div>
       <p class="viagem__eyebrow">Viagem anterior</p>
@@ -57,7 +57,9 @@
       @case ('erro') {
         <div class="viagem__aviso">
           <p class="viagem__aviso-titulo">{{ erro() }}</p>
-          <button type="button" class="viagem__baixar" (click)="carregar()">Tentar novamente</button>
+          <button type="button" class="viagem__baixar" (click)="carregar()">
+            Tentar novamente
+          </button>
         </div>
       }
       @default {

@@ -31,7 +31,8 @@ export function encontrarMinhaLinha(escalas: Escala[], nome: string): MinhaLinha
     )
     .sort(
       (x, y) =>
-        x.escala.data.localeCompare(y.escala.data) || (x.linha.saida || '').localeCompare(y.linha.saida || ''),
+        x.escala.data.localeCompare(y.escala.data) ||
+        (x.linha.saida || '').localeCompare(y.linha.saida || ''),
     );
   return candidatas[0] ?? null;
 }

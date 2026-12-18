@@ -44,7 +44,7 @@ namespace LUI.API.Controllers
         public async Task<IActionResult> Progresso(string id, [FromBody] ProgressoJornadaDTO dto) =>
             Ok(await _service.AtualizarProgresso(id, User.ObterId(), dto.Progresso));
 
-        // POST /api/jornadas/{id}/finalizar: vira viagem no historico, da os pontos e abre manutencao se houver defeito
+        // POST /api/jornadas/{id}/finalizar: vira viagem no historico e da os pontos (defeitos vao para Requerimentos)
         [HttpPost("jornadas/{id}/finalizar")]
         [Authorize(Policy = Politicas.Motorista)]
         public async Task<IActionResult> Finalizar(string id, [FromBody] FimJornadaDTO dto) =>
@@ -80,6 +80,11 @@ namespace LUI.API.Controllers
         [HttpGet("viagens")]
         [Authorize(Policy = Politicas.TrafegoOuAdministrador)]
         public async Task<IActionResult> Viagens() => Ok(await _service.ListarViagens());
+
+        // GET /api/requerimentos-manutencao: viagens com defeito apontado pelo motorista (lista para baixar em PDF)
+        [HttpGet("requerimentos-manutencao")]
+        [Authorize(Policy = Politicas.TrafegoOuAdministrador)]
+        public async Task<IActionResult> Requerimentos() => Ok(await _service.ListarRequerimentos());
 
         [HttpGet("viagens/{id}")]
         [Authorize(Policy = Politicas.TrafegoOuAdministrador)]

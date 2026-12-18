@@ -15,7 +15,8 @@
 
   --neon-glow-soft: 0 0 8px rgba(var(--neon-rgb), 0.2);
   --neon-glow-strong: 0 0 8px rgba(var(--neon-rgb), 0.4);
-  --neon-glow-panel: 0 0 30px rgba(var(--neon-rgb), 0.1), inset 0 0 30px rgba(var(--neon-rgb), 0.03);
+  --neon-glow-panel:
+    0 0 30px rgba(var(--neon-rgb), 0.1), inset 0 0 30px rgba(var(--neon-rgb), 0.03);
 }
 
 // Sem brilho (text-shadow) em volta das letras: ele borra o texto e atrapalha a leitura.
@@ -40,11 +41,21 @@
 }
 
 @keyframes floatAnim {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 @keyframes neonPulse {
-  0%, 100% { box-shadow: 0 0 8px rgba(var(--neon-rgb), 0.3); }
-  50% { box-shadow: 0 0 16px rgba(var(--neon-rgb), 0.5); }
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(var(--neon-rgb), 0.3);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(var(--neon-rgb), 0.5);
+  }
 }

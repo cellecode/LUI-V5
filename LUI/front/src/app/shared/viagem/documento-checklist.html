@@ -83,7 +83,9 @@
         Equipe da coleta
       </dt>
       <dd class="font-bold">
-        {{ viagem().agentes?.length ? viagem().agentes!.join(', ') : 'Não informada pelo motorista' }}
+        {{
+          viagem().agentes?.length ? viagem().agentes!.join(', ') : 'Não informada pelo motorista'
+        }}
       </dd>
     </div>
   </dl>
@@ -130,7 +132,7 @@
             >
               <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-sm font-bold">
-                  <span class="mr-1 text-slate-400">{{ s + 1 }}.{{ i + 1 }}</span>
+                  <span class="mr-1 text-slate-600">{{ s + 1 }}.{{ i + 1 }}</span>
                   {{ item.pergunta }}
                 </p>
                 <div
@@ -206,9 +208,7 @@
             <div
               class="rounded-xl border p-4"
               [class]="
-                grupo.itens.length
-                  ? 'border-red-200 bg-red-50/60'
-                  : 'border-slate-200 bg-slate-50'
+                grupo.itens.length ? 'border-red-200 bg-red-50/60' : 'border-slate-200 bg-slate-50'
               "
             >
               <h4 class="flex items-center gap-2 text-sm font-black">
@@ -228,7 +228,7 @@
                   @for (it of grupo.itens; track it.numero) {
                     <li class="text-sm">
                       <p class="font-bold text-red-800">
-                        <span class="mr-1 text-red-400">{{ it.numero }}</span>{{ it.pergunta }}
+                        <span class="mr-1 text-red-600">{{ it.numero }}</span>{{ it.pergunta }}
                         <span class="font-semibold text-slate-500">· {{ it.secao }}</span>
                       </p>
                       @if (it.observacao) {

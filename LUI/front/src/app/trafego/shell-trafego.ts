@@ -24,7 +24,7 @@ import { ChatService } from '../core/data/chat.service';
 import { NotificacoesService } from '../core/data/notificacoes.service';
 import { ConfirmacaoService } from '../core/ui/confirmacao.service';
 import { Avatar } from '../shared/ui/avatar';
-import { Icone } from '../shared/ui/icone';
+import { Icone } from '../icones';
 
 interface ItemMenu {
   rota: string;
@@ -61,6 +61,7 @@ export class ShellTrafego {
     { rota: '/dashboard', rotulo: 'Início', icone: 'Home' },
     { rota: '/operacoes', rotulo: 'Operações', icone: 'Activity' },
     { rota: '/frota', rotulo: 'Status da frota', icone: 'Truck' },
+    { rota: '/requerimentos', rotulo: 'Requerimentos de manutenção', icone: 'Wrench' },
     { rota: '/historico', rotulo: 'Histórico de viagens', icone: 'Route' },
     { rota: '/escalas', rotulo: 'Escalas', icone: 'CalendarDays' },
     { rota: '/rotas', rotulo: 'Rotas', icone: 'MapPin' },

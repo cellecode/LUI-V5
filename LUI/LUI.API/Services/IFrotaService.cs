@@ -4,7 +4,7 @@ namespace LUI.API.Services
 {
     public interface IFrotaService
     {
-        Task<List<VeiculoDTO>> Listar(string? busca, string? gravidade, string? status);
+        Task<List<VeiculoDTO>> Listar(string? busca, string? status);
         Task<VeiculoDTO> Obter(int id);
         Task<VeiculoDTO> Registrar(VeiculoEntradaDTO dto);
         Task<VeiculoDTO> Atualizar(int id, VeiculoEntradaDTO dto);

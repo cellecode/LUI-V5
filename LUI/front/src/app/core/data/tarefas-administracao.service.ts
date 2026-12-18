@@ -76,7 +76,9 @@ export class TarefasAdministracaoService {
         descricao: 'Tarefa da administração alterada sem internet',
       });
       if (!r.enviado) {
-        this.toast.info('Sem internet: alteração salva no aparelho e enviada quando a conexão voltar.');
+        this.toast.info(
+          'Sem internet: alteração salva no aparelho e enviada quando a conexão voltar.',
+        );
         return;
       }
       const salva = r.resposta;

@@ -21,9 +21,9 @@ const BOTAO_VARIANTES = {
 } as const;
 
 const BOTAO_TAMANHOS = {
-  default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-  sm: 'h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
-  lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
+  default: 'h-9 px-4 py-2 has-[>lui-icone]:px-3',
+  sm: 'h-8 rounded-md gap-1.5 px-3 has-[>lui-icone]:px-2.5',
+  lg: 'h-10 rounded-md px-6 has-[>lui-icone]:px-4',
   icon: 'size-9 rounded-md',
 } as const;
 
@@ -49,7 +49,7 @@ export class LuiButton extends ComClassesExtras {
 }
 
 const BADGE_BASE =
-  'inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden';
+  'inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>lui-icone_svg]:size-3 gap-1 [&>lui-icone]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden';
 
 const BADGE_VARIANTES = {
   default: 'border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90',

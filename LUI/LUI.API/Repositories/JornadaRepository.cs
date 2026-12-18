@@ -47,6 +47,50 @@ namespace LUI.API.Repositories
             return await consulta.OrderByDescending(v => v.Fim).ToListAsync();
         }
 
+        public async Task<List<Viagem>> ListarRequerimentos() =>
+            await _context.Viagens.AsNoTracking()
+                .Where(v => v.RequerimentoJson != null || v.ChecklistJson.Contains("\"nao-conforme\""))
+                .OrderByDescending(v => v.Fim)
+                .Select(v => new Viagem
+                {
+                    Id = v.Id,
+                    OperacaoId = v.OperacaoId,
+                    UsuarioId = v.UsuarioId,
+                    Motorista = v.Motorista,
+                    MatriculaMotorista = v.MatriculaMotorista,
+                    Placa = v.Placa,
+                    TipoVeiculo = v.TipoVeiculo,
+                    Local = v.Local,
+                    Rota = v.Rota,
+                    Inicio = v.Inicio,
+                    Fim = v.Fim,
+                    DistanciaKm = v.DistanciaKm,
+                    PesoColetadoKg = v.PesoColetadoKg,
+                    Observacoes = v.Observacoes,
+                    ChecklistEnviadoEm = v.ChecklistEnviadoEm,
+                    PontosRanking = v.PontosRanking,
+                    ComprovanteBafometro = v.ComprovanteBafometro,
+                    ChecklistJson = v.ChecklistJson,
+                    ObservacoesChecklistJson = v.ObservacoesChecklistJson,
+                    RequerimentoJson = v.RequerimentoJson,
+                    AgentesJson = v.AgentesJson,
+                    FotosJson = "[]",
+                    GanhosJson = v.GanhosJson
+                })
+                .ToListAsync();
+
+        public async Task<List<Viagem>> ResumoViagens() =>
+            await _context.Viagens.AsNoTracking()
+                .Select(v => new Viagem
+                {
+                    Id = v.Id,
+                    Placa = v.Placa,
+                    Inicio = v.Inicio,
+                    Fim = v.Fim,
+                    PesoColetadoKg = v.PesoColetadoKg
+                })
+                .ToListAsync();
+
         public async Task AdicionarViagem(Viagem viagem)
         {
             await _context.Viagens.AddAsync(viagem);

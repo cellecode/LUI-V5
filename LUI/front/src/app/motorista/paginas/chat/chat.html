@@ -1,15 +1,15 @@
 <div class="chat">
   <!-- Header -->
   <div class="chat__header">
-    <button (click)="onBack()" class="chat__back-btn">
-      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+    <button type="button" (click)="onBack()" class="chat__back-btn" aria-label="Voltar">
+      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
     </button>
     <div class="chat__header-info">
-      <h2 class="chat__title">Setor de Tráfego</h2>
+      <h1 class="chat__title">Setor de Tráfego</h1>
       <p class="chat__status">Online</p>
     </div>
     <div class="chat__avatar">
-      <img src="/traffic-icon.png" alt="Setor de Tráfego" width="24" height="24" />
+      <img src="/traffic-icon.webp" alt="Setor de Tráfego" width="24" height="24" />
     </div>
   </div>
 
@@ -23,10 +23,7 @@
           [class.chat__bubble--traffic]="msg.sender === 'traffic'"
         >
           <p class="chat__bubble-text">{{ msg.text }}</p>
-          <p
-            class="chat__bubble-time"
-            [class.chat__bubble-time--own]="msg.sender === 'motorista'"
-          >
+          <p class="chat__bubble-time" [class.chat__bubble-time--own]="msg.sender === 'motorista'">
             {{ formatHora(msg.timestamp) }}
           </p>
         </div>
@@ -44,15 +41,18 @@
         (ngModelChange)="inputValue.set($event)"
         (keydown)="onKeyPress($event)"
         placeholder="Mensagem..."
+        aria-label="Mensagem para o setor de tráfego"
         class="chat__input"
       />
       <button
+        type="button"
         (click)="handleSendMessage()"
         [disabled]="!hasInput()"
         class="chat__send-btn"
+        aria-label="Enviar mensagem"
         [class.chat__send-btn--active]="hasInput()"
       >
-        <lui-icon name="send" [size]="16" [color]="hasInput() ? '#050f0a' : '#86b896'"></lui-icon>
+        <lui-icone nome="Send" [tamanho]="16" [cor]="hasInput() ? '#050f0a' : '#86b896'" />
       </button>
     </div>
   </div>

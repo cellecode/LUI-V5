@@ -1,12 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -16,13 +9,15 @@ import {
 } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PerfilService } from '../../../core/data/perfil.service';
+import { COR_MEDALHA, faixaTop } from '../../../core/data/pontuacao';
+import { RankingService } from '../../../core/data/ranking.service';
 import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
 import { ToastService } from '../../../core/ui/toast.service';
 import { Anexo } from '../../../shared/ui/anexo';
 import { Avatar } from '../../../shared/ui/avatar';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { redimensionar } from '../../../shared/util/imagem';
 
 const TAMANHO_MAX_BYTES = 5 * 1024 * 1024;
@@ -54,10 +49,7 @@ export class PerfilTrafego {
   private readonly toast = inject(ToastService);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly fb = inject(NonNullableFormBuilder);
-
-  protected readonly formNome = this.fb.group({
-    nome: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(80)]],
-  });
+  protected readonly ranking = inject(RankingService);
   protected readonly formSenha = this.fb.group(
     {
       senhaAtual: ['', Validators.required],
@@ -67,43 +59,29 @@ export class PerfilTrafego {
     { validators: senhasIguais },
   );
 
-  protected readonly salvandoNome = signal(false);
   protected readonly salvandoSenha = signal(false);
   protected readonly enviandoFoto = signal(false);
   protected readonly mostrarSenhas = signal(false);
   /** Bloco "Alterar dados pessoais" começa recolhido. */
   protected readonly dadosAbertos = signal(false);
 
-  protected readonly progressoXp = computed(() => {
-    const u = this.auth.usuario();
-    return u ? Math.min(100, Math.round((u.xp / u.xpProximoNivel) * 100)) : 0;
+  /** Posição no ranking do mês do setor (não existe mais "nível"). */
+  protected readonly posicao = computed(() => {
+    const ranking = this.ranking.rankings().trafego;
+    const eu = ranking?.itens.find((i) => i.eu);
+    const faixa = faixaTop(eu?.posicao ?? null, eu?.pontos ?? 0);
+    return {
+      posicao: eu && eu.pontos > 0 ? eu.posicao : null,
+      pontos: eu?.pontos ?? 0,
+      total: ranking?.itens.filter((i) => i.pontos > 0).length ?? 0,
+      faixa: faixa?.rotulo ?? null,
+      cor: faixa?.medalha ? COR_MEDALHA[faixa.medalha] : '#39ff14',
+    };
   });
 
   constructor() {
     this.perfil.carregarEstatisticas();
-    effect(() => {
-      const nome = this.auth.usuario()?.nome ?? '';
-      if (!this.formNome.dirty) this.formNome.reset({ nome });
-    });
-  }
-
-  protected async salvarNome(): Promise<void> {
-    if (this.formNome.invalid) {
-      this.formNome.markAllAsTouched();
-      return;
-    }
-    this.salvandoNome.set(true);
-    try {
-      const u = await this.perfil.atualizar(
-        { nome: this.formNome.getRawValue().nome.trim() },
-        'Nome atualizado.',
-      );
-      this.formNome.reset({ nome: u.nome });
-    } catch {
-      // toast exibido
-    } finally {
-      this.salvandoNome.set(false);
-    }
+    this.ranking.carregar('trafego');
   }
 
   protected async alterarSenha(): Promise<void> {

@@ -5,9 +5,9 @@
 >
   <button luiButton type="button" class="admin-primary-button" (click)="alternarForm()">
     @if (mostrarForm()) {
-      <svg lucideX></svg>
+      <lui-icone nome="X" [tamanho]="24" />
     } @else {
-      <svg lucidePlus></svg>
+      <lui-icone nome="Plus" [tamanho]="24" />
     }
     {{ mostrarForm() ? 'Fechar cadastro' : 'Registrar usuário' }}
   </button>
@@ -62,7 +62,7 @@
       [disabled]="salvando()"
       (click)="salvar()"
     >
-      <svg lucideCircleCheck></svg>
+      <lui-icone nome="CheckCircle" [tamanho]="24" />
       {{ salvando() ? 'Salvando…' : 'Salvar funcionário' }}
     </button>
   </div>
@@ -77,7 +77,7 @@
       </p>
     </div>
     <span luiBadge class="border-emerald-200 bg-emerald-50 text-emerald-700" variant="outline">
-      <svg lucideUsers></svg>
+      <lui-icone nome="Users" [tamanho]="24" />
       {{ admin.estadoFuncionarios() === 'carregando' ? 'Carregando…' : 'Base atualizada' }}
     </span>
   </div>
@@ -97,7 +97,13 @@
           <tr>
             <td colspan="5">
               {{ admin.erro() }}
-              <button luiButton type="button" variant="outline" size="sm" (click)="admin.carregarFuncionarios()">
+              <button
+                luiButton
+                type="button"
+                variant="outline"
+                size="sm"
+                (click)="admin.carregarFuncionarios()"
+              >
                 Tentar novamente
               </button>
             </td>
@@ -127,7 +133,8 @@
           @if (admin.estadoFuncionarios() === 'pronto') {
             <tr>
               <td colspan="5">
-                Nenhum funcionário cadastrado. Use "Registrar usuário" para liberar o primeiro acesso.
+                Nenhum funcionário cadastrado. Use "Registrar usuário" para liberar o primeiro
+                acesso.
               </td>
             </tr>
           }

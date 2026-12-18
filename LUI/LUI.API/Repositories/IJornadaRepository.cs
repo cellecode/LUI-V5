@@ -13,6 +13,10 @@ namespace LUI.API.Repositories
         Task<Viagem?> BuscarViagem(string id);
         Task<Viagem?> ViagemDaOperacao(string operacaoId);
         Task<List<Viagem>> ListarViagens(int? usuarioId);
+        // Viagens com defeito no checklist ou requerimento de manutencao (sem as fotos).
+        Task<List<Viagem>> ListarRequerimentos();
+        // So os campos usados nos indicadores do gestor (inicio, fim, placa e peso).
+        Task<List<Viagem>> ResumoViagens();
         Task AdicionarViagem(Viagem viagem);
 
         Task Salvar();

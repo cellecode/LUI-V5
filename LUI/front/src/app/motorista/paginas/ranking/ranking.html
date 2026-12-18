@@ -2,12 +2,17 @@
   <div class="ranking__grid-bg"></div>
 
   <div class="ranking__header">
-    <button type="button" class="ranking__back-btn" (click)="voltar()" aria-label="Voltar ao início">
-      <lui-icon name="chevron-left" [size]="18" color="#39ff14"></lui-icon>
+    <button
+      type="button"
+      class="ranking__back-btn"
+      (click)="voltar()"
+      aria-label="Voltar ao início"
+    >
+      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
     </button>
     <div>
       <p class="ranking__eyebrow">Melhores do mês</p>
-      <h2 class="ranking__title">Ranking dos motoristas</h2>
+      <h1 class="ranking__title">Ranking dos motoristas</h1>
     </div>
   </div>
 
@@ -16,7 +21,7 @@
       @let f = faixa(e);
       <section class="ranking__eu" [style.--cor-selo]="corDe(e)" aria-label="Sua posição">
         <div class="ranking__eu-icone">
-          <lui-icon [name]="f?.medalha ? 'trophy' : 'star'" [size]="22" [fill]="true"></lui-icon>
+          <lui-icone [nome]="f?.medalha ? 'Trophy' : 'Star'" [tamanho]="22" />
         </div>
         <div class="ranking__eu-info">
           <p class="ranking__eu-rotulo">Sua posição em {{ mes() }}</p>
@@ -39,10 +44,10 @@
     }
 
     <section class="ranking__card" aria-labelledby="titulo-regras">
-      <h3 id="titulo-regras" class="ranking__section-title">
-        <lui-icon name="zap" [size]="14" color="#f0c020" [fill]="true"></lui-icon>
+      <h2 id="titulo-regras" class="ranking__section-title">
+        <lui-icone nome="Zap" [tamanho]="14" cor="#f0c020" />
         Como ganhar pontos
-      </h3>
+      </h2>
       <ul class="ranking__regras">
         @for (r of regras; track r.regra) {
           <li>
@@ -55,27 +60,30 @@
         }
       </ul>
       <p class="ranking__nota">
-        Os pontos contam todo dia e o ranking volta a zero no dia 1º de cada mês.
-        Empate: fica na frente quem chegou primeiro à pontuação. Para passar, é preciso fazer mais
-        pontos.
+        Os pontos contam todo dia e o ranking volta a zero no dia 1º de cada mês. Empate: fica na
+        frente quem chegou primeiro à pontuação. Para passar, é preciso fazer mais pontos.
       </p>
     </section>
 
     <section class="ranking__card" aria-labelledby="titulo-lista">
-      <h3 id="titulo-lista" class="ranking__section-title">
-        <lui-icon name="trophy" [size]="14" color="#3b9cff"></lui-icon>
+      <h2 id="titulo-lista" class="ranking__section-title">
+        <lui-icone nome="Trophy" [tamanho]="14" cor="#3b9cff" />
         Classificação · {{ mes() }}
-      </h3>
+      </h2>
 
       @switch (estado()) {
         @case ('pronto') {
           <ol class="ranking__lista">
             @for (p of dados()?.itens ?? []; track p.matricula) {
               @let f = faixa(p);
-              <li class="ranking__item" [class.ranking__item--eu]="p.eu" [style.--cor-selo]="corDe(p)">
+              <li
+                class="ranking__item"
+                [class.ranking__item--eu]="p.eu"
+                [style.--cor-selo]="corDe(p)"
+              >
                 <span class="ranking__posicao" [class.ranking__posicao--medalha]="f?.medalha">
                   @if (f?.medalha) {
-                    <lui-icon name="trophy" [size]="14" [fill]="true"></lui-icon>
+                    <lui-icone nome="Trophy" [tamanho]="14" />
                   } @else {
                     {{ p.posicao }}º
                   }

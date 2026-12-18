@@ -156,3 +156,29 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Aviso de responsabilidade pelas informações */
+.aviso-veracidade {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(240, 192, 32, 0.06);
+  border: 1px solid rgba(240, 192, 32, 0.35);
+  text-align: left;
+}
+.aviso-veracidade lui-icone {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.aviso-veracidade p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d9c98a;
+}
+.aviso-veracidade strong {
+  color: #f0c020;
+}

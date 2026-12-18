@@ -1,3 +1,4 @@
+import { Icone } from '../../../icones';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -33,7 +34,7 @@ function gerarParticulas(qtd: number): Particle[] {
 @Component({
   selector: 'app-mission-complete',
   standalone: true,
-  imports: [CommonModule],
+  imports: [Icone, CommonModule],
   templateUrl: './missao-concluida.html',
   styleUrl: './missao-concluida.scss',
 })
@@ -62,7 +63,11 @@ export class MissaoConcluida implements OnInit {
   readonly stats = computed<StatCard[]>(() => {
     const r = this.resumo();
     return [
-      { label: 'Pontos Coletados', value: `${r?.pontos ?? 0}/${r?.totalPontos ?? 0}`, color: '#39ff14' },
+      {
+        label: 'Pontos Coletados',
+        value: `${r?.pontos ?? 0}/${r?.totalPontos ?? 0}`,
+        color: '#39ff14',
+      },
       { label: 'Tempo de Jornada', value: r?.duracao ?? '—', color: '#f0c020' },
       {
         label: 'Defeitos Registrados',

@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IconeMotorista } from '../icone/icone.component';
+import { Icone } from '../../../icones';
 
 @Component({
   selector: 'lui-alert-acidente-modal',
   standalone: true,
-  imports: [CommonModule, IconeMotorista],
+  imports: [CommonModule, Icone],
   templateUrl: './alerta-acidente-modal.component.html',
   styleUrl: './alerta-acidente-modal.component.scss',
 })

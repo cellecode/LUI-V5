@@ -1,16 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import {
-  COR_MEDALHA,
-  REGRAS_PONTOS,
-  faixaTop,
-  nomeDoMes,
-} from '../../../core/data/pontuacao';
+import { COR_MEDALHA, REGRAS_PONTOS, faixaTop, nomeDoMes } from '../../../core/data/pontuacao';
 import { RankingService } from '../../../core/data/ranking.service';
 import { PosicaoRanking, SetorRanking } from '../../../core/models';
 import { Avatar } from '../../../shared/ui/avatar';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 
 /**
  * "Destaques do mês": os dois rankings (motoristas e tráfego) lado a lado, no mesmo visual
@@ -26,12 +21,22 @@ export class Destaques {
   protected readonly ranking = inject(RankingService);
 
   protected readonly setores: { id: SetorRanking; titulo: string; vazio: string }[] = [
-    { id: 'motoristas', titulo: 'Motoristas', vazio: 'Os motoristas aparecem aqui depois do primeiro acesso.' },
-    { id: 'trafego', titulo: 'Tráfego', vazio: 'Os agentes aparecem aqui depois do primeiro acesso.' },
+    {
+      id: 'motoristas',
+      titulo: 'Motoristas',
+      vazio: 'Os motoristas aparecem aqui depois do primeiro acesso.',
+    },
+    {
+      id: 'trafego',
+      titulo: 'Tráfego',
+      vazio: 'Os agentes aparecem aqui depois do primeiro acesso.',
+    },
   ];
   protected readonly regras = REGRAS_PONTOS;
   protected readonly mes = computed(() =>
-    nomeDoMes(this.ranking.rankings().motoristas?.mes ?? this.ranking.rankings().trafego?.mes ?? ''),
+    nomeDoMes(
+      this.ranking.rankings().motoristas?.mes ?? this.ranking.rankings().trafego?.mes ?? '',
+    ),
   );
 
   protected readonly carregando = computed(() =>

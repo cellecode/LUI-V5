@@ -1,3 +1,4 @@
+import { Icone } from '../../../icones';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -8,12 +9,11 @@ import {
   input,
   output,
 } from '@angular/core';
-import { LucideX, LucideShield, LucideFileText } from '@lucide/angular';
 
 @Component({
   selector: 'app-terms-modal',
   standalone: true,
-  imports: [LucideX, LucideShield, LucideFileText],
+  imports: [Icone],
   templateUrl: './termos-modal.html',
   styleUrl: './termos-modal.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -18,7 +18,9 @@
   <div class="admin-card mb-4" role="alert">
     <p class="admin-card-title">Não foi possível carregar os registros</p>
     <p class="admin-card-copy">{{ ind.erro() }}</p>
-    <button type="button" class="admin-registro-acao mt-3" (click)="ind.carregar()">Tentar novamente</button>
+    <button type="button" class="admin-registro-acao mt-3" (click)="ind.carregar()">
+      Tentar novamente
+    </button>
   </div>
 }
 
@@ -26,7 +28,8 @@
   <div class="admin-card">
     <p class="admin-card-title">Nenhum mês registrado</p>
     <p class="admin-card-copy">
-      O gráfico usa apenas os dados registrados pela administração. Registre as horas extras de cada setor por mês na tabela abaixo para ver o comparativo aqui.
+      O gráfico usa apenas os dados registrados pela administração. Registre as horas extras de cada
+      setor por mês na tabela abaixo para ver o comparativo aqui.
     </p>
   </div>
 } @else {

@@ -14,7 +14,9 @@ export class OperacoesService extends ColecaoStore<Operacao> {
     return this.atualizarOtimista(
       o.id,
       { alerta: null },
-      o.alerta === 'acidente' ? 'Chamado de acidente atendido. +200 pontos no ranking.' : 'Chamado atendido.',
+      o.alerta === 'acidente'
+        ? 'Chamado de acidente atendido. +200 pontos no ranking.'
+        : 'Chamado atendido.',
     );
   }
 }

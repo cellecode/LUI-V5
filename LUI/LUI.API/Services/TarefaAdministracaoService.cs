@@ -54,7 +54,7 @@ namespace LUI.API.Services
                 if (!ehAdministrador)
                     throw new AcessoNegadoException("Só o administrador pode mudar a prioridade.");
                 if (!PrioridadeTarefaAdministracao.Todos.Contains(dto.Prioridade))
-                    throw new RegraNegocioException("Prioridade inválida. Use Imediata, Urgente ou Pouco urgente.");
+                    throw new RegraNegocioException("Prioridade inválida. Use Imediata, Urgente ou Secundária.");
                 tarefa.Prioridade = dto.Prioridade;
             }
 

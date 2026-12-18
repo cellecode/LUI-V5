@@ -10,7 +10,7 @@ namespace LUI.Tests.Fakes
         public List<VeiculoManutencao> Registros { get; } = new();
         private int _proximoId = 1;
 
-        public Task<List<VeiculoManutencao>> Listar(string? busca, string? gravidade, string? status) =>
+        public Task<List<VeiculoManutencao>> Listar(string? busca, string? status) =>
             Task.FromResult(Registros.ToList());
 
         public Task<VeiculoManutencao?> BuscarPorId(int id) =>

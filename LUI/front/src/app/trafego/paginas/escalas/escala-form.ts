@@ -25,7 +25,7 @@ import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
 import { ToastService } from '../../../core/ui/toast.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { hojeISO } from '../../../shared/util/datas';
 import { TURNOS } from './escala-util';
 

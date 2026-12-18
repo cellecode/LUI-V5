@@ -44,6 +44,10 @@ export class PrioridadesService extends ColecaoStore<Prioridade> {
 
   definirStatusEnvio(id: string, statusEnvio: StatusEnvioPrioridade): Promise<Prioridade> {
     const rotulo = { pendente: 'pendente', 'em-andamento': 'em andamento', concluido: 'concluído' };
-    return this.atualizarOtimista(id, { statusEnvio }, `Status alterado para ${rotulo[statusEnvio]}.`);
+    return this.atualizarOtimista(
+      id,
+      { statusEnvio },
+      `Status alterado para ${rotulo[statusEnvio]}.`,
+    );
   }
 }

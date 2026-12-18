@@ -14,7 +14,7 @@ namespace LUI.Tests
 
         private readonly JornadaRepositoryFalso _repositorio = new();
         private readonly UsuarioRepositoryFalso _usuarios = new();
-        private readonly VeiculoRepositoryFalso _veiculos = new();
+        private readonly AlertaRepositoryFalso _alertas = new();
         private readonly PontuacaoServiceFalso _pontos = new();
         private readonly RotaService _rotas = new(new RotaRepositoryFalso());
         private readonly JornadaService _service;
@@ -23,13 +23,18 @@ namespace LUI.Tests
         public JornadaServiceTests()
         {
             _usuarios.Itens.Add(new Usuario { Id = 3, Nome = "Josenildo", Matricula = "232.950521", Perfil = Perfis.Motorista });
-            _service = new JornadaService(_repositorio, _usuarios, _veiculos, _pontos, _rotas, () => _relogio);
+            _service = new JornadaService(_repositorio, _usuarios, _alertas, _pontos, _rotas, () => _relogio);
         }
 
         private static NovaJornadaDTO Checkin(string? id = "o-1") => new()
         {
-            Id = id, Placa = "ABC-3134", TipoVeiculo = "Toco", Rota = "boca da mata",
-            Horario = "06:00", HorarioRetorno = "12:00", IniciadaEm = Agora
+            Id = id,
+            Placa = "ABC-3134",
+            TipoVeiculo = "Toco",
+            Rota = "boca da mata",
+            Horario = "06:00",
+            HorarioRetorno = "12:00",
+            IniciadaEm = Agora
         };
 
         private FimJornadaDTO Fim(DateTime fim, string? defeitoRetorno = null)
@@ -47,6 +52,7 @@ namespace LUI.Tests
             Pontos = new() { new() { Nome = "P1", Rua = "Rua A", Foto = "data:image/jpeg;base64,AAA" } },
             Agentes = new() { "José Gomez", "Alejandro Sanz" },
             ComprovanteBafometro = "bafometro.jpg",
+            PesoColetadoKg = 8540.5m,
             FinalizadaEm = fim
         };
 
@@ -68,32 +74,47 @@ namespace LUI.Tests
             var op = await _service.Checkin(3, Checkin());
             Assert.Empty(op.PontosColeta);
 
-            await _rotas.Criar(new RotaEntradaDTO { Nome = "Rota Boca da Mata", Setor = "boca da mata", Pontos = new()
+            await _rotas.Criar(new RotaEntradaDTO
+            {
+                Nome = "Rota Boca da Mata",
+                Setor = "boca da mata",
+                Pontos = new()
             {
                 new() { Nome = "Praça", Endereco = "Rua A" }
-            }});
+            }
+            });
             var agora = await _service.MinhaJornada(3);
             Assert.Equal("Praça", Assert.Single(agora!.PontosColeta).Nome);
 
             // Depois do primeiro ponto coletado, a lista nao muda mais.
             await _service.AtualizarProgresso(op.Id, 3, 50);
             var rota = (await _rotas.Listar()).Single();
-            await _rotas.Atualizar(rota.Id, new RotaEntradaDTO { Nome = rota.Nome, Setor = rota.Setor, Pontos = new()
+            await _rotas.Atualizar(rota.Id, new RotaEntradaDTO
+            {
+                Nome = rota.Nome,
+                Setor = rota.Setor,
+                Pontos = new()
             {
                 new() { Nome = "Feira", Endereco = "Rua B" },
                 new() { Nome = "Mercado", Endereco = "Rua C" }
-            }});
+            }
+            });
             Assert.Equal("Praça", Assert.Single((await _service.MinhaJornada(3))!.PontosColeta).Nome);
         }
 
         [Fact]
         public async Task Checkin_traz_os_pontos_da_rota_do_setor()
         {
-            await _rotas.Criar(new RotaEntradaDTO { Nome = "Rota Boca da Mata", Setor = "boca da mata", Pontos = new()
+            await _rotas.Criar(new RotaEntradaDTO
+            {
+                Nome = "Rota Boca da Mata",
+                Setor = "boca da mata",
+                Pontos = new()
             {
                 new() { Nome = "Praça", Endereco = "Rua A" },
                 new() { Nome = "Feira", Endereco = "Rua B" }
-            }});
+            }
+            });
 
             var op = await _service.Checkin(3, Checkin());
 
@@ -131,22 +152,61 @@ namespace LUI.Tests
 
             var v = Assert.Single(await _service.MinhasViagens(3));
             Assert.Equal(370, v.PontosRanking);
+            Assert.Equal(8540.5m, v.PesoColetadoKg);   // peso do checklist de retorno vai para a viagem (e o PDF)
             Assert.Equal(new[] { "José Gomez", "Alejandro Sanz" }, v.Agentes);
             Assert.Single(v.Fotos);
             Assert.Contains(v.Checklist, s => s.Etapa == "ida" && s.Itens.Any(i => i.Pergunta == "Freios" && i.Resposta == "conforme"));
-            Assert.Empty(_veiculos.Registros);
+            Assert.Empty(await _service.ListarRequerimentos());
         }
 
         [Fact]
-        public async Task Finalizar_atrasado_com_defeito_novo_perde_pontos_e_abre_manutencao_grave()
+        public async Task Finalizar_atrasado_com_defeito_novo_perde_pontos_e_vira_requerimento_de_manutencao()
         {
             await _service.Checkin(3, Checkin());
             var r = await _service.Finalizar("o-1", 3, Fim(Agora.AddHours(8), defeitoRetorno: "freios"));   // 13:55
 
             Assert.Equal(new[] { "jornada-concluida", "saida-no-horario" }, r.Pontos.Select(p => p.Regra));
-            var m = Assert.Single(_veiculos.Registros);
-            Assert.Equal("ABC3134", m.Placa);
-            Assert.Equal(GravidadeDefeito.Grave, m.Gravidade);
+            var req = Assert.Single(await _service.ListarRequerimentos());
+            Assert.Equal("ABC-3134", req.Placa);
+            Assert.Contains(req.Checklist, s => s.Itens.Any(i => i.Pergunta == "Freios" && i.Resposta == "nao-conforme"));
+        }
+
+        [Fact]
+        public async Task Alertas_vao_para_as_notificacoes_e_so_acidente_vai_para_a_administracao()
+        {
+            await _service.Checkin(3, Checkin());
+            await _service.EnviarAlerta(3, AlertaOperacao.Atraso);
+            await _service.EnviarAlerta(3, AlertaOperacao.Atraso);   // reenvio: nao duplica
+            _relogio = Agora.AddMinutes(10);
+            await _service.EnviarAlerta(3, AlertaOperacao.Acidente);
+
+            var alertas = new AlertaService(_alertas);
+            var notificacoes = await alertas.Notificacoes();
+            Assert.Equal(2, notificacoes.Count);
+            Assert.All(notificacoes, n => Assert.False(n.Lida));
+            Assert.StartsWith("Acidente", notificacoes[0].Titulo);
+
+            var acidente = Assert.Single(await alertas.Acidentes());
+            Assert.Null(acidente.Gravidade);
+            Assert.True((await alertas.DefinirCiencia(int.Parse(acidente.Id), true)).Ciente);
+
+            await alertas.MarcarTodasLidas();
+            Assert.All(await alertas.Notificacoes(), n => Assert.True(n.Lida));
+        }
+
+        [Fact]
+        public async Task Jornada_concluida_na_noite_anterior_continua_no_quadro_de_manha()
+        {
+            _relogio = new DateTime(2026, 12, 17, 2, 0, 0, DateTimeKind.Utc);   // 16/12 23:00 em Brasilia
+            await _service.Checkin(3, Checkin());
+            _repositorio.Operacoes[0].IniciadaEm = _relogio;
+            await _service.Finalizar("o-1", 3, Fim(_relogio.AddMinutes(30)));
+
+            _relogio = new DateTime(2026, 12, 17, 4, 0, 0, DateTimeKind.Utc);   // 17/12 01:00 em Brasilia
+            Assert.Single(await _service.ListarOperacoes());
+
+            _relogio = new DateTime(2026, 12, 17, 16, 0, 0, DateTimeKind.Utc);  // 17/12 13:00: ja saiu
+            Assert.Empty(await _service.ListarOperacoes());
         }
 
         [Fact]

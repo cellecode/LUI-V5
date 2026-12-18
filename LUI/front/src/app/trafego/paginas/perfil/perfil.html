@@ -58,23 +58,27 @@
 
       <div class="mt-6 w-full rounded-xl border border-lui-line bg-white/[0.02] p-4 text-left">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black uppercase tracking-wider text-texto-3">Nível</span>
-          <lui-icone nome="TrendingUp" [tamanho]="18" class="text-neon" />
+          <span class="text-xs font-black uppercase tracking-wider text-texto-3"
+            >Posição no ranking do mês</span
+          >
+          <lui-icone nome="Trophy" [tamanho]="18" [style.color]="posicao().cor" />
         </div>
-        <p class="text-3xl font-black text-neon">{{ u.nivel }}</p>
-        <div
-          class="relative mt-2 h-2 overflow-hidden rounded-full bg-white/10"
-          role="progressbar"
-          [attr.aria-valuenow]="progressoXp()"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-label="Progresso para o próximo nível"
-        >
-          <div class="h-full rounded-full bg-neon" [style.width.%]="progressoXp()"></div>
-        </div>
-        <p class="mt-1.5 text-xs font-bold text-texto-3">
-          {{ u.xp | number }} / {{ u.xpProximoNivel | number }} XP
-        </p>
+        @if (ranking.estado().trafego === 'carregando' && !ranking.rankings().trafego) {
+          <lui-esqueleto altura="2.25rem" class="mt-1 w-16" />
+        } @else if (posicao().posicao; as lugar) {
+          <p class="text-3xl font-black" [style.color]="posicao().cor">{{ lugar }}º</p>
+          <p class="mt-1.5 text-xs font-bold text-texto-3">
+            {{ posicao().pontos | number }} pontos
+            @if (posicao().faixa) {
+              · {{ posicao().faixa }}
+            }
+          </p>
+        } @else {
+          <p class="text-lg font-black text-texto-2">Sem posição ainda</p>
+          <p class="mt-1.5 text-xs font-bold text-texto-3">
+            Ganhe pontos este mês para entrar no ranking.
+          </p>
+        }
       </div>
     </section>
 
@@ -161,8 +165,10 @@
               <lui-icone nome="User" [tamanho]="18" />
             </span>
             <span class="flex-1">
-              <span class="block text-base font-black">Alterar dados pessoais</span>
-              <span class="block text-xs font-bold text-texto-3">Nome de exibição e senha</span>
+              <span class="block text-base font-black">Alterar senha</span>
+              <span class="block text-xs font-bold text-texto-3"
+                >O nome é definido pela administração</span
+              >
             </span>
             <lui-icone
               nome="ChevronDown"
@@ -180,37 +186,7 @@
             aria-labelledby="t-dados"
             class="animate-entrar border-t border-lui-line px-5 pb-5 pt-4"
           >
-            <h3 class="rotulo-secao mb-3">Nome de exibição</h3>
-            <form
-              [formGroup]="formNome"
-              (ngSubmit)="salvarNome()"
-              novalidate
-              class="flex flex-col gap-3 sm:flex-row sm:items-start"
-            >
-              <div class="flex-1">
-                <label for="nome" class="campo-rotulo">Nome</label>
-                <input
-                  id="nome"
-                  class="campo"
-                  formControlName="nome"
-                  autocomplete="name"
-                  maxlength="80"
-                />
-                @if (formNome.controls.nome.invalid && formNome.controls.nome.touched) {
-                  <p class="campo-erro">O nome deve ter pelo menos 3 caracteres.</p>
-                }
-              </div>
-              <button
-                type="submit"
-                class="btn btn-primario sm:mt-[1.4rem]"
-                [disabled]="salvandoNome() || formNome.pristine"
-              >
-                <lui-icone nome="Save" [tamanho]="18" />
-                {{ salvandoNome() ? 'Salvando…' : 'Salvar' }}
-              </button>
-            </form>
-
-            <div class="mb-3 mt-6 flex items-center justify-between border-t border-lui-line pt-5">
+            <div class="mb-3 flex items-center justify-between">
               <h3 class="rotulo-secao">Senha</h3>
               <button
                 type="button"

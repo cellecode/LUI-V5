@@ -15,7 +15,9 @@ export class RotasService extends ColecaoStore<Rota> {
   async salvar(id: string | null, dados: DadosRota): Promise<Rota> {
     try {
       const rota = await firstValueFrom(
-        id ? this.http.put<Rota>(`${this.url}/${id}`, dados) : this.http.post<Rota>(this.url, dados),
+        id
+          ? this.http.put<Rota>(`${this.url}/${id}`, dados)
+          : this.http.post<Rota>(this.url, dados),
       );
       this.itens.update((lista) =>
         [...lista.filter((r) => String(r.id) !== String(rota.id)), rota].sort((a, b) =>

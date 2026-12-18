@@ -1,7 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { MAX_AGENTES, MAX_NOME_AGENTE } from '../../../../core/data/escala-motorista';
 import { JornadaService } from '../../../../core/data/jornada.service';
-import { IconeMotorista } from '../../../componentes/icone/icone.component';
+import { Icone } from '../../../../icones';
 
 /**
  * "Equipe da coleta", na etapa de check-in: o motorista digita o nome dos agentes que estão
@@ -10,7 +17,7 @@ import { IconeMotorista } from '../../../componentes/icone/icone.component';
 @Component({
   selector: 'lui-equipe-coleta',
   standalone: true,
-  imports: [IconeMotorista],
+  imports: [Icone],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './equipe-coleta.component.html',
   styleUrl: './equipe-coleta.component.scss',

@@ -1,0 +1,124 @@
+<lui-cabecalho-pagina
+  sobrelinha="Jornada do motorista"
+  titulo="Requerimentos de manutenção"
+  descricao="Defeitos informados pelos motoristas ao fim da jornada. Abra o documento ou baixe em PDF para encaminhar à manutenção."
+/>
+
+<div class="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
+  <div class="relative md:w-96">
+    <lui-icone
+      nome="Search"
+      [tamanho]="16"
+      class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-3"
+    />
+    <input
+      #campo1
+      type="search"
+      class="campo pl-10"
+      placeholder="Data, placa, motorista, rota ou defeito"
+      aria-label="Pesquisar requerimentos"
+      [value]="busca()"
+      (input)="busca.set(campo1.value)"
+    />
+  </div>
+  @if (servico.estado() === 'pronto') {
+    <p class="text-sm font-bold text-texto-3" aria-live="polite">
+      {{ filtrados().length }} de {{ requerimentos().length }} requerimento(s)
+    </p>
+  }
+</div>
+
+@switch (servico.estado()) {
+  @case ('erro') {
+    <div class="cartao">
+      <lui-estado-erro [mensagem]="servico.erro() ?? ''" (tentarNovamente)="servico.carregar()" />
+    </div>
+  }
+  @case ('pronto') {
+    @if (requerimentos().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="Wrench"
+          titulo="Nenhum requerimento de manutenção"
+          descricao="Quando um motorista apontar defeito no checklist ou preencher o requerimento ao fim da jornada, o documento aparece aqui."
+        />
+      </div>
+    } @else if (filtrados().length === 0) {
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="SearchX"
+          titulo="Nenhum requerimento encontrado"
+          descricao="Tente outro termo de busca."
+        >
+          <button type="button" class="btn btn-secundario" (click)="busca.set('')">
+            Limpar busca
+          </button>
+        </lui-estado-vazio>
+      </div>
+    } @else {
+      <ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        @for (r of filtrados(); track r.viagem.id) {
+          <li class="cartao flex min-w-0 flex-col transition-colors hover:border-lui-line-strong">
+            <a
+              [routerLink]="['/requerimentos', r.viagem.id]"
+              class="group flex flex-1 items-start gap-3 p-4"
+            >
+              <span
+                class="grid size-12 shrink-0 place-items-center rounded-xl border border-neon/30 bg-neon/10 text-neon"
+              >
+                <lui-icone nome="FileText" [tamanho]="22" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-black"
+                  >Requerimento · {{ r.viagem.fim | date: 'dd/MM/yyyy' }}</span
+                >
+                <span class="block text-xs font-bold text-texto-3">{{ numero(r.viagem) }}</span>
+                <span class="mt-1 block truncate text-sm font-semibold text-texto-2"
+                  >{{ r.viagem.placa }} · {{ r.viagem.motorista }}</span
+                >
+                <span class="block truncate text-xs font-bold text-texto-3"
+                  >Rota {{ r.viagem.rota }}</span
+                >
+                <span class="mt-2 flex flex-wrap gap-1.5">
+                  @for (t of r.tipos; track t) {
+                    <span class="selo">{{ t }}</span>
+                  }
+                  @if (r.itens.length) {
+                    <span class="selo">{{ r.itens.length }} item(ns) com defeito</span>
+                  }
+                </span>
+              </span>
+              <lui-icone
+                nome="ChevronRight"
+                [tamanho]="18"
+                class="mt-1 text-texto-3 transition-transform group-hover:translate-x-0.5"
+              />
+            </a>
+            <div class="flex justify-end border-t border-lui-line px-3 py-2">
+              <button
+                type="button"
+                class="btn btn-fantasma btn-sm"
+                [disabled]="baixandoId() === r.viagem.id"
+                [attr.aria-label]="'Baixar PDF do requerimento ' + numero(r.viagem)"
+                (click)="baixar(r.viagem)"
+              >
+                <lui-icone nome="Download" [tamanho]="16" /> Baixar PDF
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @default {
+    <div
+      class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+      aria-busy="true"
+      aria-label="Carregando requerimentos"
+    >
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <lui-esqueleto altura="9rem" />
+      }
+    </div>
+  }
+}

@@ -1,3 +1,4 @@
+import { Icone } from '../../../../icones';
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Anexo } from '../../../../shared/ui/anexo';
 import { redimensionar } from '../../../../shared/util/imagem';
@@ -9,7 +10,7 @@ import { PontoColeta } from '../../../../core/models';
 @Component({
   selector: 'app-step-coleta',
   standalone: true,
-  imports: [CommonModule, FormsModule, Anexo],
+  imports: [Icone, CommonModule, FormsModule, Anexo],
   templateUrl: './etapa-coleta.component.html',
   styleUrl: './etapa-coleta.component.scss',
 })

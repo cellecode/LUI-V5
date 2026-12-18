@@ -1,21 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { LucideBellRing, LucideCircleCheck, LucideTriangleAlert } from '@lucide/angular';
+import { Icone } from '../../../icones';
 import { AdministracaoService } from '../../administracao.service';
 import { CabecalhoSecao } from '../../ui/cabecalho-secao';
 import { LuiBadge, LuiButton } from '../../ui/ui';
 
 @Component({
   selector: 'lui-alertas',
-  imports: [
-    CabecalhoSecao,
-    DatePipe,
-    LuiBadge,
-    LuiButton,
-    LucideBellRing,
-    LucideCircleCheck,
-    LucideTriangleAlert,
-  ],
+  imports: [Icone, CabecalhoSecao, DatePipe, LuiBadge, LuiButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './alertas.html',
 })

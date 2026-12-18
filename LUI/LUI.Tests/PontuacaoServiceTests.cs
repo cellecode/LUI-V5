@@ -52,8 +52,15 @@ namespace LUI.Tests
         {
             await _service.Conceder(2, RegrasPontos.TarefaSetor, "tarefa:1");
             await _service.Conceder(2, RegrasPontos.TarefaGestor, "tarefa-adm:1");
-            _repositorio.Eventos.Add(new EventoPontos { UsuarioId = 2, Setor = "trafego", Regra = RegrasPontos.TarefaSetor,
-                Pontos = 100, Chave = "tarefa:velha", Em = new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc) });
+            _repositorio.Eventos.Add(new EventoPontos
+            {
+                UsuarioId = 2,
+                Setor = "trafego",
+                Regra = RegrasPontos.TarefaSetor,
+                Pontos = 100,
+                Chave = "tarefa:velha",
+                Em = new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc)
+            });
 
             var e = await _service.Estatisticas(2, Perfis.AgenteTrafego);
 

@@ -21,7 +21,7 @@ import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { Dialogo } from '../../../shared/ui/dialogo';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
 import { Autofoco } from '../../../shared/ui/autofoco';
-import { Icone, NomeIcone } from '../../../shared/ui/icone';
+import { Icone, NomeIcone } from '../../../icones';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { dataLocal, hojeISO, situacaoPrazo } from '../../../shared/util/datas';
 
@@ -74,24 +74,25 @@ export class InicioTrafego {
         icone: faixa.medalha ? 'Trophy' : 'Star',
         cor: faixa.medalha ? COR_MEDALHA[faixa.medalha] : azul,
       };
-    if (eu && eu.pontos > 0) return { rotulo: `${eu.posicao}º no ranking`, icone: 'Star', cor: azul };
+    if (eu && eu.pontos > 0)
+      return { rotulo: `${eu.posicao}º no ranking`, icone: 'Star', cor: azul };
     return { rotulo: 'Ranking do mês', icone: 'Star', cor: azul };
   });
 
   protected readonly colunas: ColunaTarefa[] = [
-    { status: 'pendente', titulo: 'Pendente', cor: '#94a3b8', fundo: 'rgb(148 163 184 / 0.06)' },
+    { status: 'pendente', titulo: 'Pendente', cor: '#facc15', fundo: 'rgb(250 204 21 / 0.06)' },
     {
       status: 'progresso',
-      titulo: 'Em progresso',
-      cor: '#fbbf24',
-      fundo: 'rgb(251 191 36 / 0.06)',
+      titulo: 'Em andamento',
+      cor: '#3b82f6',
+      fundo: 'rgb(59 130 246 / 0.06)',
     },
     { status: 'concluido', titulo: 'Concluído', cor: '#00c853', fundo: 'rgb(0 200 83 / 0.06)' },
   ];
   protected readonly niveis: { nivel: NivelPrioridade; titulo: string; cor: string }[] = [
     { nivel: 'imediato', titulo: 'Imediato', cor: '#ef4444' },
-    { nivel: 'urgente', titulo: 'Urgente', cor: '#fbbf24' },
-    { nivel: 'pouco-urgente', titulo: 'Pouco urgente', cor: '#3b82f6' },
+    { nivel: 'urgente', titulo: 'Urgente', cor: '#f97316' },
+    { nivel: 'secundario', titulo: 'Secundário', cor: '#22c7c7' },
   ];
 
   protected readonly porStatus = computed(() => {
@@ -176,15 +177,27 @@ export class InicioTrafego {
     cor: string;
     icone: NomeIcone;
   }[] = [
-    { valor: 'pendente', rotulo: 'Pendente', acao: 'Marcar como pendente', cor: '#94a3b8', icone: 'Clock' },
+    {
+      valor: 'pendente',
+      rotulo: 'Pendente',
+      acao: 'Marcar como pendente',
+      cor: '#9ca3af',
+      icone: 'Clock',
+    },
     {
       valor: 'em-andamento',
       rotulo: 'Em andamento',
       acao: 'Marcar como em andamento',
-      cor: '#60a5fa',
+      cor: '#3b82f6',
       icone: 'RefreshCw',
     },
-    { valor: 'concluido', rotulo: 'Concluído', acao: 'Marcar como concluído', cor: '#34d399', icone: 'CheckCircle' },
+    {
+      valor: 'concluido',
+      rotulo: 'Concluído',
+      acao: 'Marcar como concluído',
+      cor: '#00c853',
+      icone: 'CheckCircle',
+    },
   ];
 
   protected statusDe(p: Prioridade) {
@@ -208,7 +221,9 @@ export class InicioTrafego {
   protected definirStatus(p: Prioridade, novo: StatusEnvioPrioridade): void {
     if (novo === (p.statusEnvio ?? 'pendente')) return;
     if (novo === 'concluido' && !p.entregueVia) {
-      this.toast.erro(`Escolha em "Entregue via" (e-mail ou WhatsApp) antes de concluir “${p.titulo}”.`);
+      this.toast.erro(
+        `Escolha em "Entregue via" (e-mail ou WhatsApp) antes de concluir “${p.titulo}”.`,
+      );
       return;
     }
     void this.prioridades.definirStatusEnvio(p.id, novo).catch(() => undefined);

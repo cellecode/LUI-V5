@@ -1,10 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { AuthService } from '../../../core/auth/auth.service';
 import {
-  LucideGauge,
-  LucideTriangleAlert,
-  LucideTruck,
-} from '@lucide/angular';
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Icone, NomeIcone } from '../../../icones';
 import { numeroBr } from '../../dados-admin';
 import { Grafico } from '../../grafico/grafico';
 import { configProdutividade } from '../../grafico/configs';
@@ -13,19 +16,9 @@ import { CabecalhoSecao } from '../../ui/cabecalho-secao';
 import { NavegadorMes } from '../../ui/navegador-mes';
 import { LuiBadge } from '../../ui/ui';
 
-type IconeMetrica = 'truck' | 'alert' | 'gauge';
-
 @Component({
   selector: 'lui-visao-geral',
-  imports: [
-    CabecalhoSecao,
-    Grafico,
-    LuiBadge,
-    NavegadorMes,
-    LucideGauge,
-    LucideTriangleAlert,
-    LucideTruck,
-  ],
+  imports: [Icone, CabecalhoSecao, Grafico, LuiBadge, NavegadorMes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visao-geral.html',
 })
@@ -57,7 +50,7 @@ export class VisaoGeral {
   );
 
   protected readonly metricas = computed<
-    { rotulo: string; valor: string; detalhe: string; icone: IconeMetrica; cor: string }[]
+    { rotulo: string; valor: string; detalhe: string; icone: NomeIcone; cor: string }[]
   >(() => {
     const atual = this.selecionado();
     const anterior = this.dados()[this.indiceMes() - 1];
@@ -73,14 +66,16 @@ export class VisaoGeral {
           variacao === null
             ? 'Sem mês anterior para comparar'
             : `${variacao >= 0 ? '+' : ''}${variacao}% vs. mês anterior`,
-        icone: 'truck',
+        icone: 'Truck',
         cor: '#059669',
       },
       {
         rotulo: 'Avarias no mês',
         valor: atual ? String(atual.avarias) : '—',
-        detalhe: atual ? `R$ ${numeroBr(atual.custo)} em manutenção` : 'Registre em "Avarias e custos"',
-        icone: 'alert',
+        detalhe: atual
+          ? `R$ ${numeroBr(atual.custo)} em manutenção`
+          : 'Registre em "Avarias e custos"',
+        icone: 'AlertTriangle',
         cor: '#ef4444',
       },
       {
@@ -89,7 +84,7 @@ export class VisaoGeral {
         detalhe: atual
           ? `${atual.frotaTotal - atual.frotaAtiva} veículo(s) em manutenção`
           : 'Calculado a partir das viagens e da frota',
-        icone: 'gauge',
+        icone: 'Gauge',
         cor: '#39ff14',
       },
     ];

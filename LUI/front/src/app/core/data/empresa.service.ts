@@ -56,7 +56,10 @@ export class EmpresaService {
     return this.dados();
   }
 
-  async salvar(dados: Partial<DadosEmpresa>, sucesso = 'Dados da empresa salvos.'): Promise<DadosEmpresa> {
+  async salvar(
+    dados: Partial<DadosEmpresa>,
+    sucesso = 'Dados da empresa salvos.',
+  ): Promise<DadosEmpresa> {
     try {
       const e = await firstValueFrom(this.http.patch<DadosEmpresa>(this.url, dados));
       this.dados.set(e);

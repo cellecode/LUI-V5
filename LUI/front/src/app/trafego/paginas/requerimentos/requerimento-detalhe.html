@@ -1,0 +1,214 @@
+@if (requerimento(); as r) {
+  <lui-cabecalho-pagina
+    sobrelinha="Requerimento de manutenção"
+    [titulo]="r.viagem.placa + ' · ' + r.viagem.motorista"
+    [descricao]="numero(r.viagem) + ' · ' + (r.viagem.fim | date: 'dd/MM/yyyy')"
+    voltarPara="/requerimentos"
+  >
+    <button type="button" class="btn btn-primario" [disabled]="baixando()" (click)="baixar()">
+      <lui-icone nome="Download" [tamanho]="18" /> Baixar PDF
+    </button>
+  </lui-cabecalho-pagina>
+
+  <!-- Documento (mesmo conteúdo do PDF) -->
+  <section
+    class="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-[0_18px_40px_rgb(0_0_0/0.35)]"
+    aria-labelledby="titulo-doc"
+  >
+    <header
+      class="flex flex-col gap-4 border-b-4 border-[#00c853] px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-8"
+    >
+      <div>
+        @if (dadosEmpresa()?.nome) {
+          <div class="mb-2 flex items-center gap-3">
+            @if (dadosEmpresa()?.logo; as logo) {
+              <img
+                [src]="logo"
+                [alt]="'Logo ' + dadosEmpresa()?.nome"
+                class="max-h-12 max-w-[120px] object-contain"
+              />
+            }
+            <p class="text-base font-black text-[#047857]">{{ dadosEmpresa()?.nome }}</p>
+          </div>
+        } @else {
+          <p class="text-2xl font-black tracking-[0.2em] text-[#047857]">LUI</p>
+        }
+        <h2 id="titulo-doc" class="mt-1 text-xl font-black">Requerimento de manutenção</h2>
+        <p class="text-sm font-semibold text-slate-500">
+          {{ numero(r.viagem) }} · enviado pelo motorista ao fim da jornada
+        </p>
+      </div>
+      <div class="sm:text-right">
+        <p class="text-lg font-black">{{ r.viagem.placa }}</p>
+        <p class="text-sm font-semibold text-slate-500">{{ r.viagem.fim | date: 'dd/MM/yyyy' }}</p>
+      </div>
+    </header>
+
+    <div class="px-5 py-5 sm:px-8">
+      <dl
+        class="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-4"
+      >
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">Motorista</dt>
+          <dd class="font-bold">{{ r.viagem.motorista }}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">Matrícula</dt>
+          <dd class="font-bold">{{ r.viagem.matriculaMotorista || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">Veículo</dt>
+          <dd class="font-bold">{{ r.viagem.placa }} · {{ r.viagem.tipoVeiculo }}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">Rota</dt>
+          <dd class="font-bold">{{ r.viagem.rota }}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">
+            Início da jornada
+          </dt>
+          <dd class="font-bold">{{ r.viagem.inicio | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">
+            Fim da jornada
+          </dt>
+          <dd class="font-bold">{{ r.viagem.fim | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">Enviado em</dt>
+          <dd class="font-bold">{{ r.viagem.checklistEnviadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] font-black uppercase tracking-wider text-slate-500">
+            Itens com defeito
+          </dt>
+          <dd class="font-bold">{{ r.itens.length }}</dd>
+        </div>
+      </dl>
+
+      <h3
+        class="mb-2 mt-6 border-b border-slate-200 pb-1 text-xs font-black uppercase tracking-[0.12em] text-[#047857]"
+      >
+        Tipos de defeito informados
+      </h3>
+      @if (r.tipos.length) {
+        <p class="flex flex-wrap gap-1.5">
+          @for (t of r.tipos; track t) {
+            <span
+              class="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-sm font-extrabold text-red-800"
+              >{{ t }}</span
+            >
+          }
+        </p>
+      } @else {
+        <p class="text-sm font-semibold text-slate-500">O motorista não marcou tipos de defeito.</p>
+      }
+
+      <h3
+        class="mb-2 mt-6 border-b border-slate-200 pb-1 text-xs font-black uppercase tracking-[0.12em] text-[#047857]"
+      >
+        Descrição do motorista
+      </h3>
+      @if (r.descricao) {
+        <p
+          class="whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-semibold"
+        >
+          {{ r.descricao }}
+        </p>
+      } @else {
+        <p class="text-sm font-semibold text-slate-500">O motorista não escreveu descrição.</p>
+      }
+
+      <h3
+        class="mb-2 mt-6 border-b border-slate-200 pb-1 text-xs font-black uppercase tracking-[0.12em] text-[#047857]"
+      >
+        Itens com defeito no checklist ({{ r.itens.length }})
+      </h3>
+      @if (r.itens.length) {
+        <div
+          class="relative overflow-x-auto"
+          tabindex="0"
+          role="region"
+          aria-label="Itens não conformes do checklist"
+        >
+          <table class="w-full min-w-[480px] text-left text-sm">
+            <thead>
+              <tr
+                class="border-b border-slate-300 text-[10px] uppercase tracking-wider text-slate-500"
+              >
+                <th class="px-2 py-1.5">#</th>
+                <th class="px-2 py-1.5">Etapa</th>
+                <th class="px-2 py-1.5">Item</th>
+                <th class="px-2 py-1.5">Observação</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of r.itens; track i.numero + i.etapa) {
+                <tr class="border-b border-slate-100 bg-red-50/60 align-top">
+                  <td class="px-2 py-1.5 text-slate-500">{{ i.numero }}</td>
+                  <td class="px-2 py-1.5 font-extrabold">{{ i.etapa }}</td>
+                  <td class="px-2 py-1.5">
+                    <span class="font-bold">{{ i.pergunta }}</span>
+                    <span class="block text-xs text-slate-500">{{ i.secao }}</span>
+                  </td>
+                  <td class="px-2 py-1.5">{{ i.observacao }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="text-sm font-semibold text-slate-500">
+          Nenhum item do checklist foi marcado como defeito.
+        </p>
+      }
+
+      @if (r.observacaoSaida) {
+        <h3
+          class="mb-2 mt-6 border-b border-slate-200 pb-1 text-xs font-black uppercase tracking-[0.12em] text-[#047857]"
+        >
+          Observação do motorista na saída
+        </h3>
+        <p
+          class="whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-semibold"
+        >
+          {{ r.observacaoSaida }}
+        </p>
+      }
+
+      <p class="mt-8 border-t border-slate-200 pt-2 text-xs font-semibold text-slate-500">
+        Requerimento enviado por {{ r.viagem.motorista }} pelo app LUI em
+        {{ r.viagem.checklistEnviadoEm | date: 'dd/MM/yyyy HH:mm' }}.
+      </p>
+    </div>
+  </section>
+} @else {
+  @switch (servico.estado()) {
+    @case ('erro') {
+      <lui-cabecalho-pagina titulo="Requerimento de manutenção" voltarPara="/requerimentos" />
+      <div class="cartao">
+        <lui-estado-erro [mensagem]="servico.erro() ?? ''" (tentarNovamente)="servico.carregar()" />
+      </div>
+    }
+    @case ('pronto') {
+      <lui-cabecalho-pagina titulo="Requerimento não encontrado" voltarPara="/requerimentos" />
+      <div class="cartao">
+        <lui-estado-vazio
+          icone="SearchX"
+          titulo="Este requerimento não existe"
+          descricao="Confira o link ou volte para a lista."
+        >
+          <a routerLink="/requerimentos" class="btn btn-secundario">Ver requerimentos</a>
+        </lui-estado-vazio>
+      </div>
+    }
+    @default {
+      <div aria-busy="true" aria-label="Carregando requerimento" class="flex flex-col gap-4">
+        <lui-esqueleto altura="3.5rem" class="max-w-md" />
+        <lui-esqueleto altura="24rem" />
+      </div>
+    }
+  }
+}

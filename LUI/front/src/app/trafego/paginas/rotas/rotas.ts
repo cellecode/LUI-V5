@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { RotasService } from '../../../core/data/rotas.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { normalizar } from '../../../shared/util/datas';
 
 /** Lista de rotas de coleta (rota /rotas). */
@@ -25,9 +25,9 @@ export class Rotas {
       .filter(
         (r) =>
           !termo ||
-          normalizar(`${r.nome} ${r.setor} ${r.pontos.map((p) => `${p.nome} ${p.endereco}`).join(' ')}`).includes(
-            termo,
-          ),
+          normalizar(
+            `${r.nome} ${r.setor} ${r.pontos.map((p) => `${p.nome} ${p.endereco}`).join(' ')}`,
+          ).includes(termo),
       );
   });
 

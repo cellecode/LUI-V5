@@ -1,7 +1,9 @@
 <lui-cabecalho-secao
   eyebrow="Administração · produtividade operacional"
   [titulo]="'Olá, ' + nome()"
-  [texto]="cargo() + ' · acompanhe o desempenho consolidado e navegue pelo histórico mensal da operação.'"
+  [texto]="
+    cargo() + ' · acompanhe o desempenho consolidado e navegue pelo histórico mensal da operação.'
+  "
 >
   <lui-navegador-mes
     [rotulo]="rotuloMes()"
@@ -16,17 +18,7 @@
   @for (metrica of metricas(); track metrica.rotulo) {
     <div class="admin-metric" [style.--metric-color]="metrica.cor">
       <div class="admin-metric-icon">
-        @switch (metrica.icone) {
-          @case ('truck') {
-            <svg lucideTruck [size]="21"></svg>
-          }
-          @case ('alert') {
-            <svg lucideTriangleAlert [size]="21"></svg>
-          }
-          @default {
-            <svg lucideGauge [size]="21"></svg>
-          }
-        }
+        <lui-icone [nome]="metrica.icone" [tamanho]="21" />
       </div>
       <p class="admin-metric-value">{{ metrica.valor }}</p>
       <p class="admin-metric-label">{{ metrica.rotulo }}</p>
@@ -60,7 +52,10 @@
         </p>
       } @else {
         <div class="admin-chart">
-          <lui-grafico [config]="config()" descricao="Toneladas coletadas e horas trabalhadas por mês" />
+          <lui-grafico
+            [config]="config()"
+            descricao="Toneladas coletadas e horas trabalhadas por mês"
+          />
         </div>
       }
     }

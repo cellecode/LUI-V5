@@ -28,7 +28,7 @@
         @for (acidente of admin.acidentes(); track acidente.id) {
           <div class="admin-alert">
             <div class="admin-alert-icon">
-              <svg lucideTriangleAlert></svg>
+              <lui-icone nome="AlertTriangle" [tamanho]="24" />
             </div>
             <div>
               <p class="admin-alert-title">{{ acidente.placa }} · {{ acidente.motorista }}</p>
@@ -47,17 +47,17 @@
               (click)="admin.alternarCiencia(acidente.id)"
             >
               @if (acidente.ciente) {
-                <svg lucideCircleCheck></svg>
+                <lui-icone nome="CheckCircle" [tamanho]="24" />
               } @else {
-                <svg lucideBellRing></svg>
+                <lui-icone nome="BellRing" [tamanho]="24" />
               }
               {{ acidente.ciente ? 'Confirmado' : 'Confirmar ciência' }}
             </button>
           </div>
         } @empty {
           <p class="admin-card-copy">
-            Nenhum acidente registrado. Quando um motorista usar o botão "Acidente" no app,
-            a ocorrência aparece aqui.
+            Nenhum acidente registrado. Quando um motorista usar o botão "Acidente" no app, a
+            ocorrência aparece aqui.
           </p>
         }
       }

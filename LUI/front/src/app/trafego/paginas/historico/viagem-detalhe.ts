@@ -15,7 +15,7 @@ import { ViagensService } from '../../../core/data/viagens.service';
 import { Viagem } from '../../../core/models';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { AcoesViagem } from '../../../shared/viagem/acoes-viagem';
 import { DocumentoChecklist } from '../../../shared/viagem/documento-checklist';
 import { duracaoViagem } from '../../../shared/viagem/relatorio';

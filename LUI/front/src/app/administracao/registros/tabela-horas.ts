@@ -1,5 +1,5 @@
+import { Icone } from '../../icones';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideCircleCheck, LucidePencil, LucidePlus, LucideTrash2, LucideX } from '@lucide/angular';
 import { ConfirmacaoService } from '../../core/ui/confirmacao.service';
 import { ToastService } from '../../core/ui/toast.service';
 import { numeroBr } from '../dados-admin';
@@ -11,7 +11,7 @@ import { MESES, lerNumero } from './comum';
 /** Tabela de registro mensal de horas extras por setor (alimenta o gráfico acima dela). */
 @Component({
   selector: 'lui-tabela-horas',
-  imports: [NavegadorMes, LuiButton, LuiInput, LuiLabel, LucideCircleCheck, LucidePencil, LucidePlus, LucideTrash2, LucideX],
+  imports: [Icone, NavegadorMes, LuiButton, LuiInput, LuiLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tabela-horas.html',
 })
@@ -88,7 +88,10 @@ export class TabelaHoras {
     this.formHoras.set({
       mes: alvo,
       valores: Object.fromEntries(
-        setores.map((s) => [s, r?.setores[s] !== undefined ? String(r.setores[s]).replace('.', ',') : '']),
+        setores.map((s) => [
+          s,
+          r?.setores[s] !== undefined ? String(r.setores[s]).replace('.', ',') : '',
+        ]),
       ),
     });
     this.novoSetor.set('');

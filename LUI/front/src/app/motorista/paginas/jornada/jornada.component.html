@@ -6,19 +6,15 @@
   <div class="topbar">
     @if (podeVoltar()) {
       <button type="button" class="back-btn" (click)="handleBack()" aria-label="Voltar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
       </button>
     }
     <div class="topbar-text">
       <p class="eyebrow">Etapa {{ step() + 1 }} de {{ steps.length }}</p>
-      <h2 class="title">{{ steps[step()].label }}</h2>
+      <h1 class="title">{{ steps[step()].label }}</h1>
     </div>
     <button type="button" class="home-btn" (click)="irParaInicio()" aria-label="Ir para o início">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5" stroke="#39ff14" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+      <lui-icone nome="Home" [tamanho]="18" cor="#39ff14" [espessura]="1.8" />
       <span>Início</span>
     </button>
   </div>
@@ -28,15 +24,9 @@
     <div class="stepper-row">
       @for (s of steps; track s.id; let i = $index; let last = $last) {
         <div class="stepper-item" [class.last]="last">
-          <div
-            class="stepper-dot"
-            [class.done]="isDone(i)"
-            [class.active]="isActive(i)"
-          >
+          <div class="stepper-dot" [class.done]="isDone(i)" [class.active]="isActive(i)">
             @if (isDone(i)) {
-              <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
-                <path d="M1 5L4.5 8.5L11 1" stroke="#050f0a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+              <lui-icone nome="Check" [tamanho]="12" cor="#050f0a" [espessura]="3" />
             } @else {
               {{ s.short }}
             }
@@ -57,10 +47,7 @@
   <div class="step-content">
     @switch (step()) {
       @case (0) {
-        <app-step-checkin
-          [checkedIn]="checkedIn()"
-          (checkedInChange)="onCheckedInChange($event)"
-        />
+        <app-step-checkin [checkedIn]="checkedIn()" (checkedInChange)="onCheckedInChange($event)" />
       }
       @case (1) {
         <app-step-bafometro
@@ -92,6 +79,8 @@
         <app-step-checklist-retorno
           [checklist]="checklistRetorno()"
           (checklistChange)="onChecklistRetornoChange($event)"
+          [pesoColetadoKg]="pesoColetadoKg()"
+          (pesoColetadoKgChange)="onPesoColetadoChange($event)"
         />
       }
       @case (5) {
@@ -122,9 +111,7 @@
         Finalizar Jornada
       } @else {
         Próximo
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <lui-icone nome="ChevronRight" [tamanho]="16" />
       }
     </button>
   </div>

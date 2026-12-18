@@ -17,6 +17,7 @@ namespace LUI.API.Services
         Task<List<OperacaoDTO>> ListarOperacoes();
         Task<OperacaoDTO> AtenderChamado(string id, int usuarioId, OperacaoParcialDTO dto);
         Task<List<ViagemDTO>> ListarViagens();
+        Task<List<ViagemDTO>> ListarRequerimentos();
         Task<ViagemDTO> ObterViagem(string id);
     }
 }

@@ -25,7 +25,10 @@ namespace LUI.Tests
 
         private Task<TarefaAdministracaoDTO> CriarTarefa() => _service.Criar(new NovaTarefaAdministracaoDTO
         {
-            Nome = "Relatório de coleta", Observacao = "Enviar por e-mail", Prazo = "20/12/2026", Prioridade = PrioridadeTarefaAdministracao.PoucoUrgente
+            Nome = "Relatório de coleta",
+            Observacao = "Enviar por e-mail",
+            Prazo = "20/12/2026",
+            Prioridade = PrioridadeTarefaAdministracao.Secundaria
         });
 
         [Fact]
@@ -37,7 +40,7 @@ namespace LUI.Tests
             Assert.Equal("Relatório de coleta", p.Titulo);
             Assert.Equal("2026-12-20", p.Prazo);
             Assert.Equal("Enviar por e-mail", p.Observacao);
-            Assert.Equal("pouco-urgente", p.Nivel);
+            Assert.Equal("secundario", p.Nivel);
             Assert.Equal("pendente", p.StatusEnvio);
             Assert.Null(p.EntregueVia);
         }

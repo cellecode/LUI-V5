@@ -75,7 +75,9 @@ export class AdministracaoService {
   /** Cadastra o funcionário na API. Devolve `true` se deu certo. */
   async adicionarFuncionario(dados: NovoFuncionario): Promise<boolean> {
     try {
-      const novo = await firstValueFrom(this.http.post<Funcionario>(`${this.url}/funcionarios`, dados));
+      const novo = await firstValueFrom(
+        this.http.post<Funcionario>(`${this.url}/funcionarios`, dados),
+      );
       this.funcionarios.update((itens) => [...itens, novo]);
       this.toast.sucesso(`${novo.nome} cadastrado(a).`);
       return true;

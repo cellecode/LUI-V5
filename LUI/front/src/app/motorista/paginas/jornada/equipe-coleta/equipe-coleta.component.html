@@ -1,7 +1,7 @@
 <section class="equipe" [attr.aria-labelledby]="idCampo + '-titulo'">
   <div class="equipe__head">
     <div class="equipe__titulo" [id]="idCampo + '-titulo'">
-      <lui-icon name="user" [size]="14" color="#39ff14"></lui-icon>
+      <lui-icone nome="User" [tamanho]="14" cor="#39ff14" />
       <span>Equipe da coleta</span>
     </div>
     <span class="equipe__contador">{{ agentes().length }}/{{ max }}</span>
@@ -23,7 +23,7 @@
             [attr.aria-label]="'Remover ' + a"
             (click)="remover(i)"
           >
-            <lui-icon name="x" [size]="14" color="#ff4d4d"></lui-icon>
+            <lui-icone nome="X" [tamanho]="14" cor="#ff4d4d" />
           </button>
         </li>
       }

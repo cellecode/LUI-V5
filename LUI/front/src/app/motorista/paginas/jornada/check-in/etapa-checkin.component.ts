@@ -1,3 +1,4 @@
+import { Icone } from '../../../../icones';
 import { Component, EventEmitter, Input, Output, computed, inject } from '@angular/core';
 import { JornadaService } from '../../../../core/data/jornada.service';
 import { MinhaEscalaService } from '../../../../core/data/minha-escala.service';
@@ -13,7 +14,7 @@ interface ResumoItem {
 @Component({
   selector: 'app-step-checkin',
   standalone: true,
-  imports: [CommonModule, EquipeColeta],
+  imports: [Icone, CommonModule, EquipeColeta],
   templateUrl: './etapa-checkin.component.html',
   styleUrl: './etapa-checkin.component.scss',
 })
@@ -35,7 +36,11 @@ export class EtapaCheckin {
     return [
       { icon: 'truck', label: 'Veículo', value: m?.veiculo ?? vazio },
       { icon: 'route', label: 'Rota', value: m?.rota ?? vazio },
-      { icon: 'users', label: 'Equipe', value: n ? `${n} agente${n > 1 ? 's' : ''}` : 'Não informada' },
+      {
+        icon: 'users',
+        label: 'Equipe',
+        value: n ? `${n} agente${n > 1 ? 's' : ''}` : 'Não informada',
+      },
       { icon: 'clock', label: 'Turno', value: m ? `${m.turno} · ${m.horario}` : vazio },
     ];
   });

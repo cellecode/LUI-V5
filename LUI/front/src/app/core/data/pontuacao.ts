@@ -171,9 +171,7 @@ export function montarRanking(
   agora = new Date(),
 ): PosicaoRanking[] {
   const hoje = diaDe(agora);
-  const doMes = eventos
-    .filter((e) => mesDe(e.em) === mes)
-    .sort((a, b) => a.em.localeCompare(b.em));
+  const doMes = eventos.filter((e) => mesDe(e.em) === mes).sort((a, b) => a.em.localeCompare(b.em));
   const linhas = participantes.map((p) => {
     const meus = doMes.filter((e) => e.matricula === p.matricula);
     return {
@@ -220,8 +218,18 @@ export const COR_MEDALHA: Record<Medalha, string> = {
 };
 
 const MESES = [
-  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
 ];
 
 /** "2026-12" → "dezembro de 2026". */

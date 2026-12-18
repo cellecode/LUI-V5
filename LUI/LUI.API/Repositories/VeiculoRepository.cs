@@ -13,7 +13,7 @@ namespace LUI.API.Repositories
             _context = context;
         }
 
-        public async Task<List<VeiculoManutencao>> Listar(string? busca, string? gravidade, string? status)
+        public async Task<List<VeiculoManutencao>> Listar(string? busca, string? status)
         {
             var consulta = _context.Veiculos.AsNoTracking().AsQueryable();
 
@@ -24,7 +24,6 @@ namespace LUI.API.Repositories
                                             || v.Equipamento.Contains(termo)
                                             || v.Defeito.Contains(termo));
             }
-            if (!string.IsNullOrWhiteSpace(gravidade)) consulta = consulta.Where(v => v.Gravidade == gravidade);
             if (!string.IsNullOrWhiteSpace(status)) consulta = consulta.Where(v => v.Status == status);
 
             return await consulta.OrderByDescending(v => v.RegistradoEm).ThenByDescending(v => v.Id).ToListAsync();

@@ -13,7 +13,7 @@ namespace LUI.API.DTOs
         public string Id { get; set; } = string.Empty;
         public string Titulo { get; set; } = string.Empty;
         public string Descricao { get; set; } = string.Empty;
-        public string Icone { get; set; } = string.Empty;   // nome de icone do front (shared/ui/icone.ts)
+        public string Icone { get; set; } = string.Empty;   // nome de icone do catalogo do front (src/app/icones/catalogo.ts)
         public string Cor { get; set; } = string.Empty;
     }
 

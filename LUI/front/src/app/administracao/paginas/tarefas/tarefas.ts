@@ -1,12 +1,5 @@
+import { Icone } from '../../../icones';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import {
-  LucideArrowDownToLine,
-  LucideArrowUpRight,
-  LucideCalendarDays,
-  LucidePlus,
-  LucideSend,
-  LucideX,
-} from '@lucide/angular';
 import { TarefasAdministracaoService } from '../../../core/data/tarefas-administracao.service';
 import { CanalEnvio } from '../../../core/models';
 import {
@@ -22,19 +15,7 @@ import { LuiButton, LuiInput, LuiLabel, LuiTextarea } from '../../ui/ui';
 
 @Component({
   selector: 'lui-tarefas',
-  imports: [
-    CabecalhoSecao,
-    LuiButton,
-    LuiInput,
-    LuiLabel,
-    LuiTextarea,
-    LucideArrowDownToLine,
-    LucideArrowUpRight,
-    LucideCalendarDays,
-    LucidePlus,
-    LucideSend,
-    LucideX,
-  ],
+  imports: [Icone, CabecalhoSecao, LuiButton, LuiInput, LuiLabel, LuiTextarea],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tarefas.html',
 })
@@ -65,9 +46,9 @@ export class Tarefas {
   protected readonly cor = COR_PRIORIDADE;
   /** Mesmas cores do status nas "Prioridades do gestor": cinza, azul e verde. */
   protected readonly corStatus: Record<StatusTarefaRecebida, string> = {
-    Solicitadas: '#94a3b8',
-    'Em andamento': '#60a5fa',
-    Concluídas: '#34d399',
+    Solicitadas: '#9ca3af',
+    'Em andamento': '#3b82f6',
+    Concluídas: '#00c853',
   };
 
   protected readonly mostrarForm = signal(false);

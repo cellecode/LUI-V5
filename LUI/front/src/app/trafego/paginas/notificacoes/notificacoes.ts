@@ -5,7 +5,7 @@ import { NotificacoesService } from '../../../core/data/notificacoes.service';
 import { Notificacao, TipoNotificacao } from '../../../core/models';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 
 @Component({
   selector: 'lui-notificacoes',

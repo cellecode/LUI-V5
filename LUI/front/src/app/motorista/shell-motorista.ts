@@ -16,7 +16,7 @@ import { JornadaService } from '../core/data/jornada.service';
     style:
       "display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
   },
-  template: '<router-outlet />',
+  template: '<main><router-outlet /></main>',
 })
 export class ShellMotorista {
   private readonly jornada = inject(JornadaService);

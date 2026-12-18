@@ -90,7 +90,9 @@ export abstract class ColecaoStore<T extends { id: string }> {
         descricao: 'Alteração feita sem internet',
       });
       if (!r.enviado) {
-        this.toast.info('Sem internet: alteração salva no aparelho e enviada quando a conexão voltar.');
+        this.toast.info(
+          'Sem internet: alteração salva no aparelho e enviada quando a conexão voltar.',
+        );
         return this.itens().find((x) => x.id === id)!;
       }
       const salvo = r.resposta;
@@ -115,7 +117,9 @@ export abstract class ColecaoStore<T extends { id: string }> {
         descricao: 'Exclusão feita sem internet',
       });
       if (!r.enviado)
-        this.toast.info('Sem internet: exclusão salva no aparelho e enviada quando a conexão voltar.');
+        this.toast.info(
+          'Sem internet: exclusão salva no aparelho e enviada quando a conexão voltar.',
+        );
       else if (sucesso) this.toast.sucesso(sucesso);
     } catch (e) {
       this.itens.set(anterior);

@@ -2,15 +2,13 @@
   @if (!hasDefeitos) {
     <div class="ok-state">
       <div class="ok-icon">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-          <path d="M20 6L9 17l-5-5" stroke="#39ff14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <lui-icone nome="Check" [tamanho]="40" cor="#39ff14" />
       </div>
       <div class="ok-text">
         <h3 class="ok-title">Veículo em Ordem!</h3>
         <p class="ok-subtitle">
-          Nenhum defeito foi registrado nos checklists de entrada e retorno.
-          O veículo está apto para operação.
+          Nenhum defeito foi registrado nos checklists de entrada e retorno. O veículo está apto
+          para operação.
         </p>
       </div>
       <div class="ok-hint">
@@ -20,21 +18,20 @@
   } @else {
     <div class="defeitos-card">
       <div class="defeitos-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#ff4d4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M12 9v4M12 17h.01" stroke="#ff4d4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <lui-icone nome="AlertTriangle" [tamanho]="16" cor="#ff4d4d" [espessura]="1.6" />
         <p class="defeitos-count">
-          {{ defeitos.length }} defeito{{ defeitos.length > 1 ? 's' : '' }} registrado{{ defeitos.length > 1 ? 's' : '' }}
+          {{ defeitos.length }} defeito{{ defeitos.length > 1 ? 's' : '' }} registrado{{
+            defeitos.length > 1 ? 's' : ''
+          }}
         </p>
       </div>
       @for (d of defeitos; track d.id) {
         <div class="defeito-row">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-            <path d="M18 6L6 18M6 6l12 12" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <lui-icone nome="X" [tamanho]="12" cor="#ff4d4d" />
           <span class="defeito-label">{{ d.label }}</span>
-          <span class="defeito-origem">{{ d.origem === 'entrada' ? 'Checklist de entrada' : 'Checklist de retorno' }}</span>
+          <span class="defeito-origem">{{
+            d.origem === 'entrada' ? 'Checklist de entrada' : 'Checklist de retorno'
+          }}</span>
         </div>
       }
     </div>

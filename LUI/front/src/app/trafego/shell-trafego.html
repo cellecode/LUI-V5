@@ -40,11 +40,7 @@
     >
       <lui-icone nome="Menu" [tamanho]="24" />
     </button>
-    <a
-      routerLink="/dashboard"
-      class="text-2xl font-black tracking-[0.2em] text-neon"
-      >LUI</a
-    >
+    <a routerLink="/dashboard" class="text-2xl font-black tracking-[0.2em] text-neon">LUI</a>
     <div class="flex-1"></div>
     <a
       routerLink="/notificacoes"
@@ -59,12 +55,14 @@
         >
       }
     </a>
-    <a routerLink="/perfil" class="grid size-11 place-items-center" aria-label="Meu perfil">
+    <a routerLink="/perfil" class="relative grid size-11 place-items-center" title="Meu perfil">
       <lui-avatar
         [nome]="auth.usuario()?.nome ?? ''"
         [foto]="auth.usuario()?.foto ?? null"
         [tamanho]="34"
+        aria-hidden="true"
       />
+      <span class="sr-only">Meu perfil</span>
     </a>
   </header>
 
@@ -170,10 +168,7 @@
 <ng-template #conteudoMenu>
   <div class="flex h-20 items-center justify-between px-6">
     <a routerLink="/dashboard" class="leading-none">
-      <span
-        class="block text-3xl font-black tracking-[0.22em] text-neon"
-        >LUI</span
-      >
+      <span class="block text-3xl font-black tracking-[0.22em] text-neon">LUI</span>
       <span class="mt-1 block text-[9px] font-extrabold tracking-[0.2em] text-mint/60"
         >LIMPEZA URBANA INTELIGENTE</span
       >

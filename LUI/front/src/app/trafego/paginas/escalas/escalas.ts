@@ -5,7 +5,7 @@ import { EscalasService } from '../../../core/data/escalas.service';
 import { StatusEscala } from '../../../core/models';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
 import { EstadoErro, EstadoVazio, Esqueleto } from '../../../shared/ui/estados';
-import { Icone } from '../../../shared/ui/icone';
+import { Icone } from '../../../icones';
 import { dataLocal, normalizar } from '../../../shared/util/datas';
 import { COR_TURNO, ROTULO_STATUS, fiscaisDa } from './escala-util';
 

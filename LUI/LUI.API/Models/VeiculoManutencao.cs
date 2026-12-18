@@ -7,8 +7,7 @@ namespace LUI.API.Models
         public string Placa { get; set; } = string.Empty;        // sempre em maiusculas, sem hifen
         public string Equipamento { get; set; } = string.Empty;
         public string Defeito { get; set; } = string.Empty;
-        public string Gravidade { get; set; } = GravidadeDefeito.Simples;
-        public string Status { get; set; } = StatusManutencao.Pendente;
+        public string Status { get; set; } = StatusManutencao.Parado;
         public DateOnly RegistradoEm { get; set; }
     }
 }

@@ -7,7 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { Icone } from './icone';
+import { Icone } from '../../icones';
 
 /**
  * Diálogo modal acessível baseado em <dialog> nativo
