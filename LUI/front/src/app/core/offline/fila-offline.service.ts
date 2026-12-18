@@ -128,7 +128,7 @@ export class FilaOfflineService {
           }
           // A API recusou (ex.: dado inválido): não adianta tentar de novo.
           this.remover(pedido.id);
-          this.toast.erro(`${pedido.descricao}: ${mensagemDeErro(e, 'não foi possível enviar.')}`);
+          this.toast.erro(`${pedido.descricao}: ${mensagemDeErro(e, 'dado inválido: não foi possível enviar.')}`);
         }
       }
     } finally {
