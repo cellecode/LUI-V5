@@ -1445,10 +1445,6 @@
 }
 
 /* ─── Tema claro: detalhes do modelo do Figma ───────────────────────── */
-.admin-section-folhagem {
-  display: none;
-}
-
 :root[data-tema='claro'] {
   /* Barra lateral com o degradê suave do modelo */
   & .admin-sidebar,
@@ -1477,7 +1473,7 @@
     box-shadow: none;
   }
 
-  /* Cabeçalho de cada tela: painel com degradê e folhagem */
+  /* Cabeçalho de cada tela: painel com degradê */
   & .admin-section-head {
     position: relative;
     isolation: isolate;
@@ -1487,22 +1483,6 @@
     border: 1px solid #bfcea7;
     border-radius: 22px;
     background: linear-gradient(to bottom right, #edf2d9, #e1ebcd, #b7c99b);
-  }
-
-  & .admin-section-head > :not(.admin-section-folhagem) {
-    position: relative;
-  }
-
-  & .admin-section-folhagem {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: -1;
-    display: block;
-    width: 47%;
-    height: 100%;
-    color: #677d51;
-    pointer-events: none;
   }
 
   & .admin-section-head .admin-eyebrow {
@@ -1562,9 +1542,5 @@
 @media (max-width: 640px) {
   :root[data-tema='claro'] .admin-section-head {
     padding: 1.5rem 1.25rem;
-  }
-
-  :root[data-tema='claro'] .admin-section-folhagem {
-    display: none;
   }
 }
