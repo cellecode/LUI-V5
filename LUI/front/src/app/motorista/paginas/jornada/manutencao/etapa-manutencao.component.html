@@ -2,7 +2,7 @@
   @if (!hasDefeitos) {
     <div class="ok-state">
       <div class="ok-icon">
-        <lui-icone nome="Check" [tamanho]="40" cor="#39ff14" />
+        <lui-icone nome="Check" [tamanho]="40" cor="var(--tm-neon)" />
       </div>
       <div class="ok-text">
         <h3 class="ok-title">Veículo em Ordem!</h3>
@@ -18,7 +18,7 @@
   } @else {
     <div class="defeitos-card">
       <div class="defeitos-header">
-        <lui-icone nome="AlertTriangle" [tamanho]="16" cor="#ff4d4d" [espessura]="1.6" />
+        <lui-icone nome="AlertTriangle" [tamanho]="16" cor="var(--tm-perigo-m)" [espessura]="1.6" />
         <p class="defeitos-count">
           {{ defeitos.length }} defeito{{ defeitos.length > 1 ? 's' : '' }} registrado{{
             defeitos.length > 1 ? 's' : ''
@@ -27,7 +27,7 @@
       </div>
       @for (d of defeitos; track d.id) {
         <div class="defeito-row">
-          <lui-icone nome="X" [tamanho]="12" cor="#ff4d4d" />
+          <lui-icone nome="X" [tamanho]="12" cor="var(--tm-perigo-m)" />
           <span class="defeito-label">{{ d.label }}</span>
           <span class="defeito-origem">{{
             d.origem === 'entrada' ? 'Checklist de entrada' : 'Checklist de retorno'

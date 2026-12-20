@@ -108,7 +108,7 @@
       <div class="relative cartao hidden overflow-hidden md:block">
         <table class="w-full text-left text-sm">
           <thead
-            class="border-b border-lui-line bg-white/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
+            class="border-b border-lui-line bg-tinta/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
           >
             <tr>
               <th scope="col" class="px-4 py-3">Motorista</th>
@@ -121,7 +121,7 @@
           </thead>
           <tbody>
             @for (v of filtradas(); track v.id) {
-              <tr class="border-b border-lui-line/60 last:border-0 hover:bg-white/[0.02]">
+              <tr class="border-b border-lui-line/60 last:border-0 hover:bg-tinta/[0.02]">
                 <td class="px-4 py-3">
                   <a [routerLink]="['/historico', v.id]" class="font-black hover:text-neon">{{
                     v.motorista

@@ -7,8 +7,8 @@
     routerLink="/ranking"
     class="selo py-1 transition-opacity hover:opacity-80"
     [style.color]="selo().cor"
-    [style.border-color]="selo().cor + '99'"
-    [style.background]="selo().cor + '1a'"
+    [style.border-color]="'color-mix(in srgb, ' + selo().cor + ' 60%, transparent)'"
+    [style.background]="'color-mix(in srgb, ' + selo().cor + ' 10%, transparent)'"
     [attr.aria-label]="selo().rotulo + ' no ranking do mês. Ver ranking'"
   >
     <lui-icone [nome]="selo().icone" [tamanho]="12" [preenchido]="true" /> {{ selo().rotulo }}
@@ -20,7 +20,7 @@
   @for (a of atalhos; track a.rota) {
     <a
       [routerLink]="a.rota"
-      class="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-lui-line bg-white/[0.025] px-2 text-center text-xs font-extrabold text-texto-2 transition-colors hover:border-neon/50 hover:bg-neon/10 hover:text-neon sm:flex-row sm:text-sm"
+      class="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-lui-line bg-tinta/[0.025] px-2 text-center text-xs font-extrabold text-texto-2 transition-colors hover:border-neon/50 hover:bg-neon/10 hover:text-neon sm:flex-row sm:text-sm"
     >
       <lui-icone [nome]="a.icone" [tamanho]="18" />
       {{ a.rotulo }}
@@ -219,7 +219,7 @@
                     <ul class="flex flex-col gap-2">
                       @for (p of prioridadesDo(n.nivel); track p.id) {
                         <li
-                          class="rounded-xl border-l-2 bg-white/[0.03] px-3 py-2.5"
+                          class="rounded-xl border-l-2 bg-tinta/[0.03] px-3 py-2.5"
                           [style.border-color]="n.cor"
                         >
                           <p class="text-sm font-extrabold">{{ p.titulo }}</p>
@@ -272,7 +272,7 @@
                             >
                               <button
                                 type="button"
-                                class="-mx-1 inline-flex min-h-8 items-center gap-1 rounded-lg px-1 text-mint hover:bg-white/5"
+                                class="-mx-1 inline-flex min-h-8 items-center gap-1 rounded-lg px-1 text-mint hover:bg-tinta/5"
                                 [attr.aria-label]="
                                   (p.responsavel || 'Definir responsável') +
                                   ': alterar responsável por ' +
@@ -313,8 +313,12 @@
                               type="button"
                               class="selo min-h-9 cursor-pointer gap-1.5 px-3 transition-[filter] hover:brightness-125"
                               [style.color]="st.cor"
-                              [style.border-color]="st.cor + '80'"
-                              [style.background]="st.cor + '1a'"
+                              [style.border-color]="
+                                'color-mix(in srgb, ' + st.cor + ' 50%, transparent)'
+                              "
+                              [style.background]="
+                                'color-mix(in srgb, ' + st.cor + ' 10%, transparent)'
+                              "
                               [cdkMenuTriggerFor]="menuStatus"
                               [cdkMenuTriggerData]="{ $implicit: p }"
                               [attr.aria-label]="
@@ -365,7 +369,7 @@
         <button
           cdkMenuItem
           type="button"
-          class="flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-sm font-extrabold outline-none hover:bg-white/5 focus:bg-white/5"
+          class="flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-sm font-extrabold outline-none hover:bg-tinta/5 focus:bg-tinta/5"
           [style.color]="s.cor"
           (cdkMenuItemTriggered)="definirStatus(p, s.valor)"
         >

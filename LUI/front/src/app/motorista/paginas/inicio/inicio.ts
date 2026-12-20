@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { JornadaService } from '../../../core/data/jornada.service';
 import { MinhaEscalaService } from '../../../core/data/minha-escala.service';
 import { COR_MEDALHA, faixaTop } from '../../../core/data/pontuacao';
+import { BotaoTema } from '../../../shared/ui/botao-tema';
 import { RankingService } from '../../../core/data/ranking.service';
 
 // Componentes compartilhados (reutilizáveis em outras páginas)
@@ -31,6 +32,7 @@ import { EscalaModal } from './escala-modal/escala-modal.component';
     CartaoRapido,
     CarrosselRanking,
     EscalaModal,
+    BotaoTema,
   ],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
@@ -62,7 +64,7 @@ export class InicioMotorista {
   readonly selo = computed(() => {
     const eu = this.ranking.rankings().motoristas?.itens.find((i) => i.eu);
     const faixa = faixaTop(eu?.posicao ?? null, eu?.pontos ?? 0);
-    const azul = '#3b9cff';
+    const azul = 'var(--tm-info-m)';
     if (faixa)
       return {
         rotulo: faixa.rotulo,

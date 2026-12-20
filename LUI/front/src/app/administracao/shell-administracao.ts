@@ -18,11 +18,12 @@ import { AuthService } from '../core/auth/auth.service';
 import { AdministracaoService } from './administracao.service';
 import { ICONE_PAGINA, ITENS_MENU, PaginaAdmin } from './dados-admin';
 import { LuiBadge, LuiButton } from './ui/ui';
+import { BotaoTema } from '../shared/ui/botao-tema';
 
 /** Casca da área de administração: barra superior, menu lateral e menu mobile. */
 @Component({
   selector: 'lui-shell-admin',
-  imports: [Icone, RouterOutlet, RouterLink, RouterLinkActive, LuiBadge, LuiButton],
+  imports: [BotaoTema, Icone, RouterOutlet, RouterLink, RouterLinkActive, LuiBadge, LuiButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell-administracao.html',
   host: { style: 'display: block' },

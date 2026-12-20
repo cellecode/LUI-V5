@@ -6,7 +6,7 @@
   gap: 0.5rem;
   cursor: pointer;
   transition: transform 0.15s ease;
-  background: rgba(10, 26, 16, 0.8);
+  background: color-mix(in srgb, var(--tm-superficie-m) 80%, transparent);
 
   &:active {
     transform: scale(0.95);
@@ -16,13 +16,13 @@
 .quick-card__title {
   font-size: 0.875rem;
   font-weight: 700;
-  color: var(--foreground, #e8f5ec);
+  color: var(--foreground, var(--tm-texto-m));
 }
 
 .quick-card__subtitle {
   font-size: 0.75rem;
   line-height: 1.6;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
 }
 
 .quick-card__chevron {

@@ -25,7 +25,7 @@ function gerarParticulas(qtd: number): Particle[] {
     id: i,
     x: Math.random() * 100,
     y: Math.random() * 100,
-    color: i % 3 === 0 ? '#39ff14' : i % 3 === 1 ? '#f0c020' : '#ffffff',
+    color: i % 3 === 0 ? 'var(--tm-neon)' : i % 3 === 1 ? 'var(--tm-ouro-m)' : 'var(--tm-texto)',
     delay: Math.random() * 2,
     duration: 2 + Math.random() * 2,
   }));
@@ -66,13 +66,13 @@ export class MissaoConcluida implements OnInit {
       {
         label: 'Pontos Coletados',
         value: `${r?.pontos ?? 0}/${r?.totalPontos ?? 0}`,
-        color: '#39ff14',
+        color: 'var(--tm-neon)',
       },
-      { label: 'Tempo de Jornada', value: r?.duracao ?? '—', color: '#f0c020' },
+      { label: 'Tempo de Jornada', value: r?.duracao ?? '—', color: 'var(--tm-ouro-m)' },
       {
         label: 'Defeitos Registrados',
         value: String(r?.defeitos ?? 0),
-        color: r?.defeitos ? '#ff4d4d' : '#39ff14',
+        color: r?.defeitos ? 'var(--tm-perigo-m)' : 'var(--tm-neon)',
       },
     ];
   });

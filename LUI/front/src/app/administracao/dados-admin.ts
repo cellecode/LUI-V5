@@ -65,9 +65,9 @@ export const ROTULO_SETOR: Record<SetorFuncionario, string> = {
 export const ORDEM_PRIORIDADE: Prioridade[] = ['Imediata', 'Urgente', 'Secundária'];
 
 export const COR_PRIORIDADE: Record<Prioridade, string> = {
-  Imediata: '#ef4444',
-  Urgente: '#f97316',
-  Secundária: '#22c7c7',
+  Imediata: 'var(--tm-perigo)',
+  Urgente: 'var(--tm-laranja)',
+  Secundária: 'var(--tm-ciano)',
 };
 
 export const COLUNAS_RECEBIDAS: StatusTarefaRecebida[] = [

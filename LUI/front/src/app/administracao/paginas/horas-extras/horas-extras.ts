@@ -82,18 +82,18 @@ export class HorasExtras {
       ? Math.round(((totalAtual - totalAnterior) / totalAnterior) * 100)
       : null;
     return [
-      { rotulo: 'Total neste mês', valor: `${numeroBr(totalAtual)}h`, cor: '#059669' },
+      { rotulo: 'Total neste mês', valor: `${numeroBr(totalAtual)}h`, cor: 'var(--tm-esmeralda)' },
       {
         rotulo: 'Mês anterior',
         valor: this.anterior()?.registro ? `${numeroBr(totalAnterior)}h` : '—',
-        cor: '#3b82f6',
+        cor: 'var(--tm-info)',
       },
       {
         rotulo: 'Variação',
         valor: variacao === null ? '—' : `${variacao >= 0 ? '+' : ''}${variacao}%`,
-        cor: '#f59e0b',
+        cor: 'var(--tm-ambar-3)',
       },
-      { rotulo: 'Maior demanda', valor: maior?.atual ? maior.setor : '—', cor: '#ef4444' },
+      { rotulo: 'Maior demanda', valor: maior?.atual ? maior.setor : '—', cor: 'var(--tm-perigo)' },
     ];
   });
 

@@ -46,9 +46,9 @@ export class Frota {
     'Varredeira mecânica',
   ];
   protected readonly colunas: { status: StatusManutencao; titulo: string; cor: string }[] = [
-    { status: 'parado', titulo: 'Parado', cor: '#ef4444' },
-    { status: 'manutencao', titulo: 'Em manutenção', cor: '#facc15' },
-    { status: 'resolvido', titulo: 'Resolvido', cor: '#00c853' },
+    { status: 'parado', titulo: 'Parado', cor: 'var(--tm-perigo)' },
+    { status: 'manutencao', titulo: 'Em manutenção', cor: 'var(--tm-ambar-2)' },
+    { status: 'resolvido', titulo: 'Resolvido', cor: 'var(--tm-verde)' },
   ];
 
   protected readonly busca = signal('');

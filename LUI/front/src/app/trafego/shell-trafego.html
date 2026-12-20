@@ -1,6 +1,6 @@
 <a
   href="#conteudo"
-  class="sr-only z-[70] rounded-lg bg-neon px-4 py-2 font-black text-[#021108] focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+  class="sr-only z-[70] rounded-lg bg-neon px-4 py-2 font-black text-[var(--tm-sobre-neon)] focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
   >Pular para o conteúdo</a
 >
 
@@ -12,7 +12,7 @@
     aria-label="Carregando página"
   >
     <div
-      class="h-full w-1/3 animate-[shimmer_1s_linear_infinite] bg-neon shadow-[0_0_12px_#39ff14]"
+      class="h-full w-1/3 animate-[shimmer_1s_linear_infinite] bg-neon shadow-[0_0_12px_var(--tm-neon)]"
     ></div>
   </div>
 }
@@ -42,6 +42,7 @@
     </button>
     <a routerLink="/dashboard" class="text-2xl font-black tracking-[0.2em] text-neon">LUI</a>
     <div class="flex-1"></div>
+    <lui-botao-tema [tamanho]="22" />
     <a
       routerLink="/notificacoes"
       class="btn btn-fantasma btn-icone relative"
@@ -75,6 +76,7 @@
       {{ hoje | date: "EEEE, d 'de' MMMM" }}
     </p>
     <div class="flex-1"></div>
+    <lui-botao-tema />
     <a
       routerLink="/notificacoes"
       class="btn btn-fantasma btn-icone relative"
@@ -88,7 +90,7 @@
         >
       }
     </a>
-    <a routerLink="/perfil" class="flex items-center gap-3 rounded-xl px-2 py-1 hover:bg-white/5">
+    <a routerLink="/perfil" class="flex items-center gap-3 rounded-xl px-2 py-1 hover:bg-tinta/5">
       <lui-avatar
         [nome]="auth.usuario()?.nome ?? ''"
         [foto]="auth.usuario()?.foto ?? null"
@@ -192,7 +194,7 @@
             routerLinkActive="!border-neon/40 !bg-neon/10 !text-neon"
             #rla="routerLinkActive"
             [attr.aria-current]="rla.isActive ? 'page' : null"
-            class="flex min-h-12 items-center gap-3 rounded-xl border border-transparent px-3 text-sm font-extrabold text-texto-2 transition-colors hover:bg-white/5 hover:text-texto"
+            class="flex min-h-12 items-center gap-3 rounded-xl border border-transparent px-3 text-sm font-extrabold text-texto-2 transition-colors hover:bg-tinta/5 hover:text-texto"
           >
             <lui-icone [nome]="item.icone" />
             <span class="flex-1">{{ item.rotulo }}</span>
@@ -209,7 +211,7 @@
   </nav>
 
   <div class="border-t border-lui-line p-4">
-    <a routerLink="/perfil" class="flex items-center gap-3 rounded-xl p-2 hover:bg-white/5">
+    <a routerLink="/perfil" class="flex items-center gap-3 rounded-xl p-2 hover:bg-tinta/5">
       <lui-avatar
         [nome]="auth.usuario()?.nome ?? ''"
         [foto]="auth.usuario()?.foto ?? null"

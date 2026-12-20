@@ -22,8 +22,9 @@
     </div>
 
     <div class="home__header-actions">
+      <lui-botao-tema classe="home__tema-btn" [tamanho]="16" />
       <button (click)="onLogout()" aria-label="Sair" class="home__logout-btn">
-        <lui-icone nome="LogOut" [tamanho]="16" cor="#ff4d4d" />
+        <lui-icone nome="LogOut" [tamanho]="16" cor="var(--tm-perigo-m)" />
       </button>
 
       <div class="home__avatar">

@@ -46,9 +46,9 @@ export class Tarefas {
   protected readonly cor = COR_PRIORIDADE;
   /** Mesmas cores do status nas "Prioridades do gestor": cinza, azul e verde. */
   protected readonly corStatus: Record<StatusTarefaRecebida, string> = {
-    Solicitadas: '#9ca3af',
-    'Em andamento': '#3b82f6',
-    Concluídas: '#00c853',
+    Solicitadas: 'var(--tm-cinza)',
+    'Em andamento': 'var(--tm-info)',
+    Concluídas: 'var(--tm-verde)',
   };
 
   protected readonly mostrarForm = signal(false);

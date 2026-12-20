@@ -57,8 +57,10 @@
           <li>
             <button
               type="button"
-              class="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-white/[0.03]"
-              [style.background]="n.lida ? null : 'rgb(57 255 20 / 0.03)'"
+              class="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-tinta/[0.03]"
+              [style.background]="
+                n.lida ? null : 'color-mix(in srgb, var(--tm-neon) 3%, transparent)'
+              "
               (click)="abrir(n)"
             >
               <span

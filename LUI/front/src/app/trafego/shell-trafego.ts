@@ -25,6 +25,7 @@ import { NotificacoesService } from '../core/data/notificacoes.service';
 import { ConfirmacaoService } from '../core/ui/confirmacao.service';
 import { Avatar } from '../shared/ui/avatar';
 import { Icone } from '../icones';
+import { BotaoTema } from '../shared/ui/botao-tema';
 
 interface ItemMenu {
   rota: string;
@@ -36,7 +37,16 @@ interface ItemMenu {
 /** Estrutura das páginas autenticadas: menu lateral (desktop), gaveta + barra inferior (mobile). */
 @Component({
   selector: 'lui-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icone, Avatar, DatePipe],
+  imports: [
+    BotaoTema,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NgTemplateOutlet,
+    Icone,
+    Avatar,
+    DatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell-trafego.html',
   host: { '(document:keydown.escape)': 'fecharGaveta()' },

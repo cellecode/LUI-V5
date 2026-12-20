@@ -28,7 +28,7 @@
     <!-- troféu -->
     <div class="trophy-wrap" [class.celebrate]="visible()" [class.hidden-start]="!visible()">
       <div class="trophy-circle">
-        <lui-icone nome="Trophy" [tamanho]="36" cor="#f0c020" preenchido />
+        <lui-icone nome="Trophy" [tamanho]="36" cor="var(--tm-ouro-m)" preenchido />
       </div>
     </div>
 
@@ -59,7 +59,7 @@
       <div class="stats-wrap fade-in">
         <div class="xp-card">
           <div class="xp-left">
-            <lui-icone nome="Zap" [tamanho]="18" cor="#f0c020" preenchido />
+            <lui-icone nome="Zap" [tamanho]="18" cor="var(--tm-ouro-m)" preenchido />
             <div>
               <p class="xp-label">Pontos ganhos</p>
               <p class="xp-value">+ {{ xpGanho() }} pts</p>
@@ -103,7 +103,7 @@
             <lui-icone
               nome="Star"
               [tamanho]="24"
-              cor="#f0c020"
+              cor="var(--tm-ouro-m)"
               [espessura]="1.5"
               [preenchido]="i <= avaliacao"
             />

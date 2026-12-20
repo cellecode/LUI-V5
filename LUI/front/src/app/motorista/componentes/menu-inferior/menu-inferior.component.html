@@ -3,9 +3,13 @@
     <button
       (click)="onChange.emit(item.id)"
       class="bottom-nav__item"
-      [style.background]="active === item.id ? 'rgba(57,255,20,0.08)' : 'transparent'"
+      [style.background]="
+        active === item.id ? 'color-mix(in srgb, var(--tm-neon) 8%, transparent)' : 'transparent'
+      "
       [style.border]="
-        active === item.id ? '1px solid rgba(57,255,20,0.2)' : '1px solid transparent'
+        active === item.id
+          ? '1px solid color-mix(in srgb, var(--tm-neon) 20%, transparent)'
+          : '1px solid transparent'
       "
     >
       <lui-icone

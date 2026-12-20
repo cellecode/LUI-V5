@@ -2,7 +2,7 @@
   <!-- Header -->
   <div class="chat__header">
     <button type="button" (click)="onBack()" class="chat__back-btn" aria-label="Voltar">
-      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
+      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="var(--tm-neon)" />
     </button>
     <div class="chat__header-info">
       <h1 class="chat__title">Setor de Tráfego</h1>
@@ -52,7 +52,11 @@
         aria-label="Enviar mensagem"
         [class.chat__send-btn--active]="hasInput()"
       >
-        <lui-icone nome="Send" [tamanho]="16" [cor]="hasInput() ? '#050f0a' : '#86b896'" />
+        <lui-icone
+          nome="Send"
+          [tamanho]="16"
+          [cor]="hasInput() ? 'var(--tm-fundo)' : 'var(--tm-texto-m-suave)'"
+        />
       </button>
     </div>
   </div>

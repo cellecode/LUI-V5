@@ -32,8 +32,8 @@ export class MenuInferior {
   iconColor(item: NavItem): string {
     const isActive = this.active === item.id;
     const isDanger = item.id === 'acidente';
-    if (isActive) return '#39ff14';
-    if (isDanger) return '#ff4d4d';
-    return '#86b896';
+    if (isActive) return 'var(--tm-neon)';
+    if (isDanger) return 'var(--tm-perigo-m)';
+    return 'var(--tm-texto-m-suave)';
   }
 }

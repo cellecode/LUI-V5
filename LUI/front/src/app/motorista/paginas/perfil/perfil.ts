@@ -18,6 +18,7 @@ import { Anexo } from '../../../shared/ui/anexo';
 import { redimensionar } from '../../../shared/util/imagem';
 import { Icone } from '../../../icones';
 import { signal } from '@angular/core';
+import { BotaoTema } from '../../../shared/ui/botao-tema';
 
 interface Badge {
   id: string;
@@ -46,7 +47,7 @@ const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'O
 @Component({
   selector: 'lui-perfil',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, Icone, Anexo],
+  imports: [CommonModule, ReactiveFormsModule, Icone, Anexo, BotaoTema],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
@@ -127,7 +128,7 @@ export class PerfilMotorista {
       posicao: eu && eu.pontos > 0 ? eu.posicao : null,
       pontos: eu?.pontos ?? 0,
       faixa: faixa?.rotulo ?? null,
-      cor: faixa?.medalha ? COR_MEDALHA[faixa.medalha] : '#39ff14',
+      cor: faixa?.medalha ? COR_MEDALHA[faixa.medalha] : 'var(--tm-neon)',
     };
   });
 

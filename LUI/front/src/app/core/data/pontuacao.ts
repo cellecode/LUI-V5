@@ -212,9 +212,10 @@ export function faixaTop(posicao: number | null, pontos: number): FaixaTop | nul
 }
 
 export const COR_MEDALHA: Record<Medalha, string> = {
-  ouro: '#f0c020',
-  prata: '#c0c0c0',
-  bronze: '#cd7f32',
+  // Variáveis de src/styles/tema.css: ficam mais escuras no tema claro.
+  ouro: 'var(--tm-ouro-m)',
+  prata: 'var(--tm-prata)',
+  bronze: 'var(--tm-bronze)',
 };
 
 const MESES = [

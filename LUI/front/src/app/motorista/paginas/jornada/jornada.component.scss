@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: #050f0a;
+  background: var(--tm-fundo);
 }
 
 .bg-grid {
@@ -17,8 +17,8 @@
   pointer-events: none;
   opacity: 0.05;
   background-image:
-    linear-gradient(rgba(57, 255, 20, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(57, 255, 20, 0.4) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 12px;
   padding: 40px 16px 16px;
-  border-bottom: 1px solid rgba(57, 255, 20, 0.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--tm-neon) 15%, transparent);
 }
 
 .back-btn {
@@ -40,8 +40,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0f2418;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  border: 1px solid var(--tm-borda-m);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -60,9 +60,9 @@
   height: 36px;
   padding: 0 12px;
   border-radius: 9999px;
-  background: #0f2418;
-  border: 1px solid #1a3d26;
-  color: #39ff14;
+  background: var(--tm-campo-m);
+  border: 1px solid var(--tm-borda-m);
+  color: var(--tm-neon);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -80,14 +80,14 @@
   font-size: 12px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .title {
   margin: 2px 0 0;
   font-size: 18px;
   font-weight: 700;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
 }
 
 /* Stepper */
@@ -123,31 +123,31 @@
   font-weight: 700;
   flex-shrink: 0;
   transition: all 0.3s ease;
-  background: #0f2418;
-  color: #86b896;
-  border: 1.5px solid #1a3d26;
+  background: var(--tm-campo-m);
+  color: var(--tm-texto-m-suave);
+  border: 1.5px solid var(--tm-borda-m);
 }
 .stepper-dot.done {
-  background: #39ff14;
-  color: #050f0a;
-  border-color: #39ff14;
+  background: var(--tm-neon);
+  color: var(--tm-fundo);
+  border-color: var(--tm-neon);
 }
 .stepper-dot.active {
-  background: #39ff14;
-  color: #050f0a;
-  border-color: #39ff14;
-  box-shadow: 0 0 12px rgba(57, 255, 20, 0.5);
+  background: var(--tm-neon);
+  color: var(--tm-fundo);
+  border-color: var(--tm-neon);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tm-neon) 50%, transparent);
 }
 
 .stepper-line {
   flex: 1;
   height: 1px;
   margin: 0 4px;
-  background: #1a3d26;
+  background: var(--tm-borda-m);
   transition: background 0.5s ease;
 }
 .stepper-line.filled {
-  background: #39ff14;
+  background: var(--tm-neon);
 }
 
 .progress-track {
@@ -155,14 +155,14 @@
   height: 4px;
   border-radius: 9999px;
   overflow: hidden;
-  background: #0f2418;
+  background: var(--tm-campo-m);
 }
 
 .progress-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #25cc0d, #39ff14);
-  box-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+  background: linear-gradient(90deg, var(--tm-neon-escuro), var(--tm-neon));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--tm-neon) 50%, transparent);
   transition: width 0.5s ease;
 }
 
@@ -178,7 +178,7 @@
 .placeholder {
   padding-top: 40px;
   text-align: center;
-  color: #86b896;
+  color: var(--tm-texto-m-suave);
   font-size: 14px;
 }
 
@@ -187,8 +187,8 @@
   position: relative;
   z-index: 10;
   padding: 16px;
-  border-top: 1px solid rgba(57, 255, 20, 0.15);
-  background: rgba(5, 15, 10, 0.9);
+  border-top: 1px solid color-mix(in srgb, var(--tm-neon) 15%, transparent);
+  background: color-mix(in srgb, var(--tm-fundo) 90%, transparent);
   backdrop-filter: blur(12px);
 }
 
@@ -206,14 +206,14 @@
   gap: 8px;
   border: none;
   cursor: not-allowed;
-  background: #1a3d26;
-  color: #86b896;
+  background: var(--tm-borda-m);
+  color: var(--tm-texto-m-suave);
   transition: all 0.2s ease;
 }
 .cta-btn.enabled {
-  background: #39ff14;
-  color: #050f0a;
-  box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+  background: var(--tm-neon);
+  color: var(--tm-fundo);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--tm-neon) 30%, transparent);
   cursor: pointer;
 }
 .cta-btn.enabled:active {

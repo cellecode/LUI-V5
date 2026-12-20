@@ -8,7 +8,7 @@
       (click)="voltar()"
       aria-label="Voltar ao início"
     >
-      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
+      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="var(--tm-neon)" />
     </button>
     <div>
       <p class="ranking__eyebrow">Melhores do mês</p>
@@ -45,7 +45,7 @@
 
     <section class="ranking__card" aria-labelledby="titulo-regras">
       <h2 id="titulo-regras" class="ranking__section-title">
-        <lui-icone nome="Zap" [tamanho]="14" cor="#f0c020" />
+        <lui-icone nome="Zap" [tamanho]="14" cor="var(--tm-ouro-m)" />
         Como ganhar pontos
       </h2>
       <ul class="ranking__regras">
@@ -67,7 +67,7 @@
 
     <section class="ranking__card" aria-labelledby="titulo-lista">
       <h2 id="titulo-lista" class="ranking__section-title">
-        <lui-icone nome="Trophy" [tamanho]="14" cor="#3b9cff" />
+        <lui-icone nome="Trophy" [tamanho]="14" cor="var(--tm-info-m)" />
         Classificação · {{ mes() }}
       </h2>
 

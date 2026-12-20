@@ -57,6 +57,6 @@ export class Destaques {
 
   protected cor(p: PosicaoRanking): string {
     const f = this.faixa(p);
-    return f?.medalha ? COR_MEDALHA[f.medalha] : '#60a5fa';
+    return f?.medalha ? COR_MEDALHA[f.medalha] : 'var(--tm-info-2)';
   }
 }

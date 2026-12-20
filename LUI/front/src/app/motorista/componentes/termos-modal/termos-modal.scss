@@ -5,17 +5,17 @@
 }
 
 .modal-root {
-  color: #e6f5ea;
+  color: var(--tm-texto-m-3);
 }
 
 .backdrop {
-  background: rgba(2, 8, 5, 0.85);
+  background: color-mix(in srgb, var(--tm-fundo-5) 85%, transparent);
   backdrop-filter: blur(6px);
 }
 
 .modal-card {
   max-height: 88dvh;
-  background: rgba(10, 26, 16, 0.98);
+  background: color-mix(in srgb, var(--tm-superficie-m) 98%, transparent);
   border: 1px solid rgba(var(--neon-rgb), 0.35);
   box-shadow:
     0 0 40px rgba(var(--neon-rgb), 0.15),
@@ -43,7 +43,7 @@
 .close-btn {
   background: var(--bg-input);
   border: 1px solid var(--border-idle);
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
   transition: transform 0.15s ease;
 
   &:active {
@@ -60,11 +60,11 @@
 
 .section-title .section-number {
   background: var(--neon);
-  color: #050f0a;
+  color: var(--tm-fundo);
 }
 
 .sub-title {
-  color: #c9f5d4;
+  color: var(--tm-texto-m-6);
 }
 
 .list-item .dot {
@@ -94,7 +94,7 @@
 
 .accept-btn {
   background: var(--neon);
-  color: #050f0a;
+  color: var(--tm-fundo);
   border: none;
   box-shadow: 0 0 16px rgba(var(--neon-rgb), 0.3);
   cursor: pointer;

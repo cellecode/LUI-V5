@@ -51,12 +51,12 @@ export class Custos {
     const variacao =
       atual && anterior?.custo ? ((atual.custo - anterior.custo) / anterior.custo) * 100 : null;
     return [
-      { rotulo: 'Custo acumulado', valor: `R$ ${numeroBr(custoTotal)}`, cor: '#ef4444' },
-      { rotulo: 'Total de avarias', valor: String(totalAvarias), cor: '#f59e0b' },
+      { rotulo: 'Custo acumulado', valor: `R$ ${numeroBr(custoTotal)}`, cor: 'var(--tm-perigo)' },
+      { rotulo: 'Total de avarias', valor: String(totalAvarias), cor: 'var(--tm-ambar-3)' },
       {
         rotulo: 'Custo médio / avaria',
         valor: totalAvarias ? `R$ ${numeroBr(Math.round(custoTotal / totalAvarias))}` : '—',
-        cor: '#059669',
+        cor: 'var(--tm-esmeralda)',
       },
       {
         rotulo: 'Variação mensal',
@@ -64,7 +64,7 @@ export class Custos {
           variacao === null
             ? '—'
             : `${variacao >= 0 ? '+' : ''}${variacao.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`,
-        cor: '#3b82f6',
+        cor: 'var(--tm-info)',
       },
     ];
   });
