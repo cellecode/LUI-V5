@@ -43,7 +43,7 @@ O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF C
 | Banco | MySQL 8 |
 | Front | Angular 22 (componentes standalone, signals, sem zone.js), Angular CDK (arrastar e soltar, menus), Tailwind CSS 4, Chart.js, ícones Lucide |
 | Testes | xUnit (API), Vitest (Angular) |
-| Entrega | Docker (multi-stage), Render |
+| Hospedagem | Vercel (front), Render com Docker (API), MySQL hospedado (ex.: Aiven) |
 
 ## Estrutura do repositório
 
@@ -74,6 +74,8 @@ LUI/
 ├── Dockerfile                   3 estágios: Angular, API, imagem final
 ├── docker-compose.yml           API + MySQL para teste local
 └── LUI.sln
+
+Na raiz do repositório, `render.yaml` cria a API no Render, e `LUI/front/vercel.json` configura a Vercel.
 ```
 
 ## Rodar localmente
@@ -318,7 +320,50 @@ uma imagem final só com o runtime. Em produção, a própria API serve o app An
 
 ## Deploy (produção)
 
-Pensado para o **Render** (ou qualquer serviço que rode a imagem Docker).
+Em produção o LUI fica em três serviços:
+
+```
+Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docker) ──> MySQL hospedado (ex.: Aiven)
+```
+
+A Vercel serve as telas e repassa toda chamada `/api/...` para a API no Render (`LUI/front/vercel.json`).
+Para o navegador, tudo fica na mesma origem, então não é preciso liberar CORS.
+
+### 1. Banco MySQL (ex.: Aiven, plano gratuito)
+
+1. Crie um serviço **MySQL** em https://console.aiven.io.
+2. Copie host, porta, usuário (`avnadmin`), senha e banco (`defaultdb`).
+3. Monte a connection string (o Aiven exige SSL):
+
+   ```
+   Server=HOST;Port=PORTA;Database=defaultdb;Uid=avnadmin;Pwd=SENHA;SslMode=Required;
+   ```
+
+As tabelas são criadas sozinhas pela API no primeiro start (migrations).
+
+### 2. API no Render
+
+1. Em https://dashboard.render.com, clique em **New > Blueprint** e escolha este repositório.
+   O Render lê o `render.yaml` da raiz e cria o serviço `lui-api` (Docker, com o `LUI/Dockerfile`).
+2. Preencha as variáveis pedidas:
+   - `ConnectionStrings__ConexaoBanco`: a connection string do passo 1;
+   - `Admin__SenhaInicial`: a senha do administrador `admin` (use uma senha forte).
+   O `Jwt__Key` é gerado pelo próprio Render.
+3. Espere o deploy e abra `https://lui-api.onrender.com/health`. Deve responder `"status": "online"`.
+
+Se o Render der outro endereço (por exemplo, quando o nome `lui-api` já estiver em uso), troque
+`https://lui-api.onrender.com` pelo endereço certo em `LUI/front/vercel.json`.
+
+### 3. Front na Vercel
+
+1. Em https://vercel.com/new, importe este repositório.
+2. Em **Root Directory**, escolha `LUI/front`. O resto vem do `vercel.json`
+   (build `npm run build`, saída `dist/lui-angular/browser`).
+3. Clique em **Deploy** e abra o endereço que a Vercel mostrar. Entre com `admin` e a senha do passo 2.
+
+A cada push na `main`, a Vercel e o Render publicam a versão nova sozinhos.
+
+### Variáveis de ambiente da API
 
 | Variável | Para quê |
 | --- | --- |
@@ -328,7 +373,14 @@ Pensado para o **Render** (ou qualquer serviço que rode a imagem Docker).
 | `PORT` | Porta (o Render informa sozinho) |
 | `Swagger__Habilitado` | Opcional. `true` liga o Swagger em produção |
 
-Use `GET /health` como verificação de saúde. Nenhum segredo de produção vai para o repositório.
+Nenhum segredo de produção vai para o repositório.
+
+### Observações do plano gratuito
+
+- O Render gratuito **desliga a API depois de 15 minutos sem uso**. O primeiro acesso depois disso demora
+  cerca de 1 minuto. Se a primeira tentativa de login falhar nesse momento, espere e tente de novo.
+- A API também serve o Angular no endereço do Render, porque o Dockerfile inclui o build. O endereço da Vercel
+  é o que deve ser usado pelos usuários.
 
 ## Problemas comuns
 
@@ -336,7 +388,7 @@ Use `GET /health` como verificação de saúde. Nenhum segredo de produção vai
 | --- | --- |
 | Abre uma tela diferente ao rodar `npm start` | O comando foi rodado fora de `front/`, e o npm achou outro `package.json` numa pasta acima. Rode dentro de `front/`. |
 | `dotnet run` reclama da versão do .NET | O projeto precisa do SDK do .NET 10 (`dotnet --list-sdks`). |
-| Tela com "Sem conexão com o servidor" | A API não está no ar ou a porta do `proxy.conf.json` está diferente da porta da API. |
+| Tela com "Sem conexão com o servidor" | Local: a API não está no ar ou a porta do `proxy.conf.json` está diferente da porta da API. Produção: a API no Render está acordando (aguarde 1 minuto) ou o endereço em `vercel.json` está errado. |
 | Aviso de certificado no Swagger | O certificado HTTPS de desenvolvimento não é confiável. Rode `dotnet dev-certs https --trust` ou aceite o aviso. |
 | "Muitas tentativas de login" | Limite de 10 tentativas por minuto por IP. Aguarde um minuto. |
 | Motorista sem missão no início | Ele não está em nenhuma escala publicada de hoje em diante. O tráfego precisa publicar a escala com ele como condutor. |

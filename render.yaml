@@ -1,0 +1,22 @@
+# Blueprint do Render: cria a API do LUI a partir do Dockerfile em LUI/.
+# No painel do Render: New > Blueprint > escolha este repositorio.
+# O front fica na Vercel (LUI/front/vercel.json), que repassa /api para este servico.
+services:
+  - type: web
+    name: lui-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./LUI/Dockerfile
+    dockerContext: ./LUI
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # MySQL hospedado (ex.: Aiven). O Render pede o valor na criacao.
+      - key: ConnectionStrings__ConexaoBanco
+        sync: false
+      # Senha do primeiro administrador (matricula admin).
+      - key: Admin__SenhaInicial
+        sync: false
+      # Chave do token JWT: o Render gera uma aleatoria.
+      - key: Jwt__Key
+        generateValue: true
