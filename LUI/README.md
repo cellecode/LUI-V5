@@ -9,12 +9,9 @@ Com isso, o sistema promove:
 - **eficiência operacional**, com escalas, rotas e jornadas planejadas e acompanhadas no mesmo lugar;
 - **comunicação facilitada** entre quem está na rua e quem coordena;
 - **confiabilidade, integridade e disponibilidade** das informações registradas;
-- **redução de erros humanos**, com regras validadas pelo próprio sistema (por exemplo, o veículo e os horários
-  da jornada vêm da escala publicada, e não de digitação);
-- **identificação antecipada de problemas**, com defeitos apontados nos checklists, requerimentos de
-  manutenção, alertas de atraso e acidente e indicadores que ajudam a agir antes que a falha se repita ou piore;
-- **menos tempo gasto em tarefas administrativas**, com escalas, relatórios em PDF, históricos e indicadores
-  gerados pelo próprio sistema, sem planilhas nem papel.
+- **redução de erros humanos**, com regras validadas pelo próprio sistema 
+- **identificação antecipada de problemas**, com defeitos apontados nos checklists, requerimentos de manutenção, alertas de atraso e acidente e indicadores que ajudam a agir antes que a falha se repita ou piore;
+- **menos tempo gasto em tarefas administrativas**, com relatórios em PDF, históricos e indicadores gerados pelo próprio sistema.
 
 Os três setores, e o que cada um faz no sistema:
 
