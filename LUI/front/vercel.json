@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:caminho*",
-      "destination": "https://lui-api.onrender.com/api/:caminho*"
+      "destination": "https://lui-api-cok2.onrender.com/api/:caminho*"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
