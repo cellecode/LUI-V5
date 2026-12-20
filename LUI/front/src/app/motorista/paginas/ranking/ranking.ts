@@ -36,7 +36,7 @@ export class RankingMotorista {
 
   protected corDe(p: PosicaoRanking): string {
     const f = this.faixa(p);
-    return f?.medalha ? COR_MEDALHA[f.medalha] : '#3b9cff';
+    return f?.medalha ? COR_MEDALHA[f.medalha] : 'var(--tm-info-m)';
   }
 
   protected iniciais(nome: string): string {

@@ -1,5 +1,6 @@
 import { Chart, ChartConfiguration, ChartOptions, Plugin, TooltipItem } from 'chart.js';
 import { numeroBr } from '../dados-admin';
+import { corDoTema } from './cores';
 
 /** Um ponto do gráfico de produtividade (rótulo do mês, toneladas e horas). */
 export interface PontoProdutividade {
@@ -9,7 +10,11 @@ export interface PontoProdutividade {
 }
 
 const FONTE = 'Nunito, sans-serif';
-const COR_GRADE = 'rgba(5,150,105,.1)';
+// Cores do tema (src/styles/tema.css); o componente Grafico as resolve antes de desenhar.
+const COR_GRADE = 'color-mix(in srgb, var(--tm-esmeralda) 10%, transparent)';
+/** Texto da legenda e do tooltip: a cor da série no escuro, a tinta do texto no claro. */
+const textoDaSerie = (canvas: HTMLCanvasElement, cor: string) =>
+  corDoTema(canvas, `var(--tm-g-legenda, ${cor})`);
 
 /** Fundo claro atrás da coluna sob o cursor (o `cursor` do Tooltip do Recharts). */
 const cursorColuna: Plugin = {
@@ -22,7 +27,7 @@ const cursorColuna: Plugin = {
     const centro = ativos[0].element.x;
     const { ctx, chartArea } = chart;
     ctx.save();
-    ctx.fillStyle = 'rgba(110,231,183,.06)';
+    ctx.fillStyle = corDoTema(chart.canvas, 'color-mix(in srgb, var(--tm-mint) 6%, transparent)');
     ctx.fillRect(centro - largura / 2, chartArea.top, largura, chartArea.bottom - chartArea.top);
     ctx.restore();
   },
@@ -52,7 +57,7 @@ function opcoesBase(
     grid: posicao === 'left' ? { color: COR_GRADE, lineWidth: 1 } : { drawOnChartArea: false },
     ticks: {
       stepSize: escalaBonita(posicao === 'left' ? maximos.y : (maximos.y1 ?? 0)).stepSize,
-      color: '#9ca3af',
+      color: 'var(--tm-cinza)',
       font: { family: FONTE, size: 11 },
       padding: 8,
       callback: (valor: string | number) => String(valor),
@@ -73,7 +78,11 @@ function opcoesBase(
       x: {
         border: { display: false },
         grid: { display: false },
-        ticks: { color: '#6b7280', font: { family: FONTE, size: 12, weight: 700 }, padding: 0 },
+        ticks: {
+          color: 'var(--tm-cinza-2)',
+          font: { family: FONTE, size: 12, weight: 700 },
+          padding: 0,
+        },
       },
       y: eixoY('left'),
       ...(duplo ? { y1: eixoY('right') } : {}),
@@ -94,7 +103,7 @@ function opcoesBase(
                 text: conjunto.label ?? '',
                 fillStyle: cor,
                 strokeStyle: cor,
-                fontColor: cor,
+                fontColor: textoDaSerie(grafico.canvas, cor),
                 lineWidth: conjunto.type === 'line' ? 3 : 0,
                 pointStyle: conjunto.type === 'line' ? 'line' : 'rect',
                 datasetIndex: i,
@@ -108,18 +117,22 @@ function opcoesBase(
         mode: 'index',
         intersect: false,
         displayColors: false,
-        backgroundColor: '#07170e',
-        borderColor: 'rgba(5,150,105,.18)',
+        backgroundColor: 'var(--tm-superficie-b)',
+        borderColor: 'color-mix(in srgb, var(--tm-esmeralda) 18%, transparent)',
         borderWidth: 1,
         cornerRadius: 12,
         padding: 10,
-        titleColor: '#ffffff',
+        titleColor: 'var(--tm-texto)',
         titleFont: { family: FONTE, size: 14, weight: 700 },
         bodyFont: { family: FONTE, size: 14, weight: 700 },
         bodySpacing: 4,
         callbacks: {
           label: rotuloValor,
-          labelTextColor: (item) => (item.dataset as { legendaCor?: string }).legendaCor ?? '#fff',
+          labelTextColor: (item) =>
+            textoDaSerie(
+              item.chart.canvas,
+              (item.dataset as { legendaCor?: string }).legendaCor ?? 'var(--tm-texto)',
+            ),
         },
       },
     },
@@ -159,14 +172,14 @@ export function configProdutividade(dados: PontoProdutividade[]): ChartConfigura
         barra(
           'Toneladas',
           dados.map((d) => d.tons),
-          '#059669',
-          { fill: '#10b981', stroke: '#39ff14' },
+          'var(--tm-g-barra-1)',
+          { fill: 'var(--tm-g-barra-1-ativa)', stroke: 'var(--tm-g-borda-ativa)' },
         ),
         barra(
           'Horas',
           dados.map((d) => d.hours),
-          '#6ee7b7',
-          { fill: '#a7f3d0', stroke: '#ffffff' },
+          'var(--tm-g-barra-2)',
+          { fill: 'var(--tm-g-barra-2-ativa)', stroke: 'var(--tm-g-borda-ativa-2)' },
         ),
       ],
     },
@@ -204,10 +217,10 @@ export function configCustos(
           ...barra(
             'Avarias',
             dados.map((d) => d.avarias),
-            '#ef4444',
+            'var(--tm-g-avarias)',
             {
-              fill: '#ef4444',
-              stroke: '#ef4444',
+              fill: 'var(--tm-g-avarias)',
+              stroke: 'var(--tm-g-avarias)',
             },
           ),
           hoverBorderWidth: 0,
@@ -218,17 +231,17 @@ export function configCustos(
           type: 'line',
           label: 'Custo (R$)',
           data: dados.map((d) => d.custo),
-          legendaCor: '#f59e0b',
-          borderColor: '#f59e0b',
-          backgroundColor: '#f59e0b',
+          legendaCor: 'var(--tm-g-custo)',
+          borderColor: 'var(--tm-g-custo)',
+          backgroundColor: 'var(--tm-g-custo)',
           borderWidth: 3,
           tension: 0,
           pointRadius: 4,
-          pointBackgroundColor: '#f59e0b',
-          pointBorderColor: '#f59e0b',
+          pointBackgroundColor: 'var(--tm-g-custo)',
+          pointBorderColor: 'var(--tm-g-custo)',
           pointBorderWidth: 1,
           pointHoverRadius: 4,
-          pointHoverBorderColor: '#ffffff',
+          pointHoverBorderColor: 'var(--tm-g-ponto-borda)',
           pointHoverBorderWidth: 2,
           yAxisID: 'y1',
           order: 0,
@@ -257,19 +270,19 @@ export function configHorasExtras(
         barra(
           rotulos.anterior,
           dados.map((d) => d.anterior),
-          '#a7f3d0',
+          'var(--tm-g-barra-3)',
           {
-            fill: '#d1fae5',
-            stroke: '#6ee7b7',
+            fill: 'var(--tm-g-barra-3-ativa)',
+            stroke: 'var(--tm-g-barra-2)',
           },
         ),
         barra(
           rotulos.atual,
           dados.map((d) => d.atual),
-          '#059669',
+          'var(--tm-g-barra-1)',
           {
-            fill: '#10b981',
-            stroke: '#39ff14',
+            fill: 'var(--tm-g-barra-1-ativa)',
+            stroke: 'var(--tm-g-borda-ativa)',
           },
         ),
       ],

@@ -36,6 +36,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
+      <lui-botao-tema classe="admin-icon-button admin-botao-tema" [tamanho]="22" />
       <span
         luiBadge
         class="hidden border-neon/20 bg-neon/10 text-neon sm:inline-flex"
@@ -94,10 +95,12 @@
           </a>
         }
       </nav>
-      <div class="mt-6 rounded-2xl border border-emerald-400/10 bg-emerald-400/5 p-4">
+      <div
+        class="admin-sidebar-dica mt-6 rounded-2xl border border-emerald-400/10 bg-emerald-400/5 p-4"
+      >
         <lui-icone nome="CircleDollarSign" class="mb-2 text-neon" [tamanho]="22" />
-        <p class="text-sm font-black text-white">Controle inteligente</p>
-        <p class="mt-1 text-xs font-semibold leading-relaxed text-white/65">
+        <p class="text-sm font-black text-texto">Controle inteligente</p>
+        <p class="mt-1 text-xs font-semibold leading-relaxed text-texto-3">
           Dados operacionais reunidos para decisões mais rápidas.
         </p>
       </div>
@@ -156,6 +159,7 @@
           </a>
         }
       </nav>
+      <lui-botao-tema classe="admin-drawer-tema" [rotulo]="true" [tamanho]="22" />
       <button luiButton type="button" class="admin-drawer-sair" variant="ghost" (click)="sair()">
         <lui-icone nome="LogOut" [tamanho]="24" />
         Sair da conta

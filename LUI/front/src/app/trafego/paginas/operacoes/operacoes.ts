@@ -34,14 +34,14 @@ export class Operacoes {
     cor: string;
     icone: string;
   }[] = [
-    { status: 'checkin', titulo: 'Check-in', cor: '#6ee7b7', icone: 'Clock' },
-    { status: 'emrota', titulo: 'Em rota', cor: '#fbbf24', icone: 'Truck' },
-    { status: 'concluido', titulo: 'Concluído', cor: '#00c853', icone: 'CheckCircle' },
+    { status: 'checkin', titulo: 'Check-in', cor: 'var(--tm-mint)', icone: 'Clock' },
+    { status: 'emrota', titulo: 'Em rota', cor: 'var(--tm-ambar)', icone: 'Truck' },
+    { status: 'concluido', titulo: 'Concluído', cor: 'var(--tm-verde)', icone: 'CheckCircle' },
   ];
   protected readonly corTipo: Record<TipoVeiculo, string> = {
-    Truck: '#10b981',
-    Toco: '#38bdf8',
-    Agilix: '#a78bfa',
+    Truck: 'var(--tm-esmeralda-2)',
+    Toco: 'var(--tm-info-3)',
+    Agilix: 'var(--tm-roxo-2)',
   };
   protected readonly rotuloAlerta: Record<AlertaOperacao, string> = {
     atraso: 'Atraso',
@@ -95,7 +95,7 @@ export class Operacoes {
   }
 
   protected corStatus(status: StatusOperacao): string {
-    return this.colunas.find((c) => c.status === status)?.cor ?? '#6ee7b7';
+    return this.colunas.find((c) => c.status === status)?.cor ?? 'var(--tm-mint)';
   }
 
   protected rotuloStatus(status: StatusOperacao): string {

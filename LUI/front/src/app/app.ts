@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Confirmacao } from './shared/ui/confirmacao';
 import { Toasts } from './shared/ui/toasts';
 import { AvisoOffline } from './shared/ui/aviso-offline';
+import { TemaService } from './core/ui/tema.service';
 
 @Component({
   selector: 'app-root',
@@ -15,4 +16,7 @@ import { AvisoOffline } from './shared/ui/aviso-offline';
     <lui-aviso-offline />
   `,
 })
-export class App {}
+export class App {
+  /** Liga o tema escolhido (claro ou escuro) desde a primeira tela. */
+  private readonly tema = inject(TemaService);
+}

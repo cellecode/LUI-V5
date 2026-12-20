@@ -67,7 +67,7 @@ export class InicioTrafego {
   protected readonly selo = computed((): { rotulo: string; icone: NomeIcone; cor: string } => {
     const eu = this.ranking.rankings().trafego?.itens.find((i) => i.eu);
     const faixa = faixaTop(eu?.posicao ?? null, eu?.pontos ?? 0);
-    const azul = '#60a5fa';
+    const azul = 'var(--tm-info-2)';
     if (faixa)
       return {
         rotulo: faixa.rotulo,
@@ -80,19 +80,29 @@ export class InicioTrafego {
   });
 
   protected readonly colunas: ColunaTarefa[] = [
-    { status: 'pendente', titulo: 'Pendente', cor: '#facc15', fundo: 'rgb(250 204 21 / 0.06)' },
+    {
+      status: 'pendente',
+      titulo: 'Pendente',
+      cor: 'var(--tm-ambar-2)',
+      fundo: 'color-mix(in srgb, var(--tm-ambar-2) 6%, transparent)',
+    },
     {
       status: 'progresso',
       titulo: 'Em andamento',
-      cor: '#3b82f6',
-      fundo: 'rgb(59 130 246 / 0.06)',
+      cor: 'var(--tm-info)',
+      fundo: 'color-mix(in srgb, var(--tm-info) 6%, transparent)',
     },
-    { status: 'concluido', titulo: 'Concluído', cor: '#00c853', fundo: 'rgb(0 200 83 / 0.06)' },
+    {
+      status: 'concluido',
+      titulo: 'Concluído',
+      cor: 'var(--tm-verde)',
+      fundo: 'color-mix(in srgb, var(--tm-verde) 6%, transparent)',
+    },
   ];
   protected readonly niveis: { nivel: NivelPrioridade; titulo: string; cor: string }[] = [
-    { nivel: 'imediato', titulo: 'Imediato', cor: '#ef4444' },
-    { nivel: 'urgente', titulo: 'Urgente', cor: '#f97316' },
-    { nivel: 'secundario', titulo: 'Secundário', cor: '#22c7c7' },
+    { nivel: 'imediato', titulo: 'Imediato', cor: 'var(--tm-perigo)' },
+    { nivel: 'urgente', titulo: 'Urgente', cor: 'var(--tm-laranja)' },
+    { nivel: 'secundario', titulo: 'Secundário', cor: 'var(--tm-ciano)' },
   ];
 
   protected readonly porStatus = computed(() => {
@@ -181,21 +191,21 @@ export class InicioTrafego {
       valor: 'pendente',
       rotulo: 'Pendente',
       acao: 'Marcar como pendente',
-      cor: '#9ca3af',
+      cor: 'var(--tm-cinza)',
       icone: 'Clock',
     },
     {
       valor: 'em-andamento',
       rotulo: 'Em andamento',
       acao: 'Marcar como em andamento',
-      cor: '#3b82f6',
+      cor: 'var(--tm-info)',
       icone: 'RefreshCw',
     },
     {
       valor: 'concluido',
       rotulo: 'Concluído',
       acao: 'Marcar como concluído',
-      cor: '#00c853',
+      cor: 'var(--tm-verde)',
       icone: 'CheckCircle',
     },
   ];

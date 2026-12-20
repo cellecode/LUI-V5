@@ -4,9 +4,9 @@
 
 .ranking {
   min-height: 100dvh;
-  background: #050f0a;
+  background: var(--tm-fundo);
   position: relative;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
 }
 
 .ranking__grid-bg {
@@ -15,8 +15,8 @@
   opacity: 0.05;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(57, 255, 20, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(57, 255, 20, 0.4) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -28,7 +28,7 @@
   gap: 0.75rem;
   padding: 1.5rem 1rem 1rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid rgba(57, 255, 20, 0.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--tm-neon) 15%, transparent);
 }
 
 .ranking__back-btn {
@@ -39,8 +39,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #0f2418;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  border: 1px solid var(--tm-borda-m);
   cursor: pointer;
   transition: transform 0.15s ease;
 
@@ -54,7 +54,7 @@
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .ranking__title {
@@ -73,13 +73,13 @@
 }
 
 .ranking__eu {
-  --cor-selo: #3b9cff;
+  --cor-selo: var(--tm-info-m);
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 1rem;
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--cor-selo) 12%, #0a1a10);
+  background: color-mix(in srgb, var(--cor-selo) 12%, var(--tm-superficie-m));
   border: 1px solid color-mix(in srgb, var(--cor-selo) 45%, transparent);
 }
 
@@ -103,7 +103,7 @@
 .ranking__eu-rotulo {
   margin: 0;
   font-size: 0.7rem;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .ranking__eu-posicao {
@@ -126,22 +126,22 @@
 
   span {
     font-size: 0.7rem;
-    color: #6ba87b;
+    color: var(--tm-texto-m-fraco);
   }
 
   small {
     margin-top: 0.2rem;
     font-size: 0.65rem;
     font-weight: 700;
-    color: #39ff14;
+    color: var(--tm-neon);
   }
 }
 
 .ranking__card {
   padding: 1rem;
   border-radius: 1rem;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
 }
 
 .ranking__section-title {
@@ -153,7 +153,7 @@
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #b7d8c0;
+  color: var(--tm-texto-m-5);
 }
 
 .ranking__regras {
@@ -179,7 +179,7 @@
     display: block;
     margin-top: 0.1rem;
     font-size: 0.72rem;
-    color: #6ba87b;
+    color: var(--tm-texto-m-fraco);
   }
 }
 
@@ -190,16 +190,16 @@
   text-align: center;
   font-size: 0.8rem;
   font-weight: 900;
-  color: #39ff14;
-  background: rgba(57, 255, 20, 0.1);
-  border: 1px solid rgba(57, 255, 20, 0.3);
+  color: var(--tm-neon);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 30%, transparent);
 }
 
 .ranking__nota {
   margin: 0.9rem 0 0;
   font-size: 0.72rem;
   line-height: 1.45;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .ranking__lista {
@@ -212,19 +212,19 @@
 }
 
 .ranking__item {
-  --cor-selo: #3b9cff;
+  --cor-selo: var(--tm-info-m);
   display: flex;
   align-items: center;
   gap: 0.65rem;
   padding: 0.55rem 0.65rem;
   border-radius: 0.75rem;
-  background: #0f2418;
+  background: var(--tm-campo-m);
   border: 1px solid transparent;
 }
 
 .ranking__item--eu {
-  border-color: rgba(57, 255, 20, 0.5);
-  background: rgba(57, 255, 20, 0.08);
+  border-color: color-mix(in srgb, var(--tm-neon) 50%, transparent);
+  background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
 }
 
 .ranking__posicao {
@@ -233,7 +233,7 @@
   text-align: center;
   font-size: 0.85rem;
   font-weight: 900;
-  color: #b7d8c0;
+  color: var(--tm-texto-m-5);
 }
 
 .ranking__posicao--medalha {
@@ -253,8 +253,8 @@
   overflow: hidden;
   font-size: 0.7rem;
   font-weight: 800;
-  color: #050f0a;
-  background: #39ff14;
+  color: var(--tm-fundo);
+  background: var(--tm-neon);
 
   img {
     width: 100%;
@@ -286,7 +286,7 @@
 
   small {
     font-size: 0.65rem;
-    color: #6ba87b;
+    color: var(--tm-texto-m-fraco);
   }
 }
 
@@ -295,7 +295,7 @@
   padding: 1rem 0;
   text-align: center;
   font-size: 0.8rem;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .ranking__tentar {
@@ -303,9 +303,9 @@
   margin: 0.6rem auto 0;
   padding: 0.4rem 0.9rem;
   border-radius: 9999px;
-  border: 1px solid #1a3d26;
-  background: #0f2418;
-  color: #39ff14;
+  border: 1px solid var(--tm-borda-m);
+  background: var(--tm-campo-m);
+  color: var(--tm-neon);
   font-weight: 700;
   cursor: pointer;
 }

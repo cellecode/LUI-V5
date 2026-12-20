@@ -9,8 +9,8 @@ export const ROTULO_STATUS: Record<StatusEscala, { rotulo: string; classe: strin
 
 export const COR_TURNO: Record<TurnoEscala, string> = {
   Diurno: 'text-ambar',
-  Vespertino: 'text-[#fb923c]',
-  Noturno: 'text-[#a78bfa]',
+  Vespertino: 'text-[var(--tm-laranja-2)]',
+  Noturno: 'text-[var(--tm-roxo-2)]',
 };
 
 export function fiscaisDa(escala: Escala): string {

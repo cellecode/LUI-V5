@@ -39,7 +39,7 @@
               <li>
                 <a
                   [routerLink]="['/chat', c.id]"
-                  class="flex items-center gap-3 border-l-2 px-4 py-3 transition-colors hover:bg-white/[0.03]"
+                  class="flex items-center gap-3 border-l-2 px-4 py-3 transition-colors hover:bg-tinta/[0.03]"
                   [class]="c.id === id() ? 'border-neon bg-neon/[0.06]' : 'border-transparent'"
                   [attr.aria-current]="c.id === id() ? 'page' : null"
                 >
@@ -67,7 +67,7 @@
                       }
                       @if (c.naoLidas) {
                         <span
-                          class="grid min-w-5 place-items-center rounded-full bg-neon px-1.5 text-[11px] font-black text-[#021108]"
+                          class="grid min-w-5 place-items-center rounded-full bg-neon px-1.5 text-[11px] font-black text-[var(--tm-sobre-neon)]"
                           >{{ c.naoLidas }}</span
                         >
                       }
@@ -176,7 +176,7 @@
           @for (g of grupos(); track g.dia) {
             <div class="my-3 flex justify-center">
               <span
-                class="rounded-full bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-texto-3"
+                class="rounded-full bg-tinta/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-texto-3"
                 >{{ rotuloDia(g.dia) }}</span
               >
             </div>
@@ -201,7 +201,7 @@
                   }
                   @case ('eu') {
                     <li
-                      class="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-verde px-4 py-2.5 text-[#021108] lg:max-w-[60%]"
+                      class="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-verde px-4 py-2.5 text-[var(--tm-sobre-neon)] lg:max-w-[60%]"
                       [class.opacity-60]="m.id.startsWith('tmp-')"
                     >
                       <p class="whitespace-pre-line break-words text-sm font-bold">{{ m.texto }}</p>
@@ -218,7 +218,7 @@
                   }
                   @default {
                     <li
-                      class="max-w-[80%] rounded-2xl rounded-bl-md bg-[#1a2620] px-4 py-2.5 lg:max-w-[60%]"
+                      class="max-w-[80%] rounded-2xl rounded-bl-md bg-[var(--tm-superficie-chat)] px-4 py-2.5 lg:max-w-[60%]"
                     >
                       <p class="whitespace-pre-line break-words text-sm font-bold">{{ m.texto }}</p>
                       <p class="mt-1 text-right text-[11px] font-bold text-texto-3">

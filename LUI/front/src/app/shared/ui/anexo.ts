@@ -68,7 +68,7 @@ function tamanhoLegivel(bytes: number): string {
           @if (ehImagem()) {
             <button
               type="button"
-              class="shrink-0 overflow-hidden rounded-lg border border-neon/30 bg-white/5"
+              class="shrink-0 overflow-hidden rounded-lg border border-neon/30 bg-tinta/5"
               title="Ver em tamanho real"
               (click)="vendo.set(true)"
             >
@@ -80,21 +80,21 @@ function tamanhoLegivel(bytes: number): string {
             </button>
           } @else {
             <span
-              class="grid size-16 shrink-0 place-items-center rounded-lg border border-neon/30 bg-white/5 text-neon"
+              class="grid size-16 shrink-0 place-items-center rounded-lg border border-neon/30 bg-tinta/5 text-neon"
             >
               <lui-icone nome="FileText" [tamanho]="26" />
             </span>
           }
 
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-black text-white">{{ nomeArquivo() }}</span>
-            <span class="block text-xs font-bold text-white/60">{{ detalhe() }}</span>
+            <span class="block truncate text-sm font-black text-texto">{{ nomeArquivo() }}</span>
+            <span class="block text-xs font-bold text-texto-3">{{ detalhe() }}</span>
           </span>
 
           <span class="flex shrink-0 flex-col gap-1.5 sm:flex-row">
             <button
               type="button"
-              class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3 text-xs font-extrabold text-white/70 transition-colors hover:border-neon/50 hover:text-neon"
+              class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-tinta/15 px-3 text-xs font-extrabold text-texto-2 transition-colors hover:border-neon/50 hover:text-neon"
               (click)="vendo.set(true)"
             >
               <lui-icone nome="Eye" [tamanho]="15" /> Ver
@@ -139,12 +139,12 @@ function tamanhoLegivel(bytes: number): string {
               class="h-[65dvh] w-full rounded-lg border border-neon/20 bg-white"
             ></iframe>
           } @else {
-            <p class="text-sm font-bold text-white/70">
+            <p class="text-sm font-bold text-texto-2">
               Não é possível mostrar este tipo de arquivo aqui. Use "Baixar" para abri-lo.
             </p>
           }
           <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-bold text-white/60">{{ detalhe() }}</span>
+            <span class="text-xs font-bold text-texto-3">{{ detalhe() }}</span>
             <a
               [href]="url() ?? src()"
               [attr.download]="nomeArquivo()"

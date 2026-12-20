@@ -67,7 +67,7 @@ export class VisaoGeral {
             ? 'Sem mês anterior para comparar'
             : `${variacao >= 0 ? '+' : ''}${variacao}% vs. mês anterior`,
         icone: 'Truck',
-        cor: '#059669',
+        cor: 'var(--tm-esmeralda)',
       },
       {
         rotulo: 'Avarias no mês',
@@ -76,7 +76,7 @@ export class VisaoGeral {
           ? `R$ ${numeroBr(atual.custo)} em manutenção`
           : 'Registre em "Avarias e custos"',
         icone: 'AlertTriangle',
-        cor: '#ef4444',
+        cor: 'var(--tm-perigo)',
       },
       {
         rotulo: 'Frotas ativas',
@@ -85,7 +85,7 @@ export class VisaoGeral {
           ? `${atual.frotaTotal - atual.frotaAtiva} veículo(s) em manutenção`
           : 'Calculado a partir das viagens e da frota',
         icone: 'Gauge',
-        cor: '#39ff14',
+        cor: 'var(--tm-neon)',
       },
     ];
   });

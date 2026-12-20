@@ -110,7 +110,7 @@
       >
         @for (col of colunas; track col.status) {
           <section
-            class="flex w-[82%] shrink-0 flex-col rounded-2xl border-t-2 bg-white/[0.02] p-2 sm:w-[60%] md:w-auto"
+            class="flex w-[82%] shrink-0 flex-col rounded-2xl border-t-2 bg-tinta/[0.02] p-2 sm:w-[60%] md:w-auto"
             [style.border-color]="col.cor"
             [attr.aria-label]="col.titulo"
           >
@@ -129,7 +129,9 @@
                   <button
                     type="button"
                     class="cartao w-full bg-lui-surface p-3 text-left transition-colors hover:border-lui-line-strong"
-                    [style.border-color]="o.alerta ? 'rgb(239 68 68 / 0.55)' : null"
+                    [style.border-color]="
+                      o.alerta ? 'color-mix(in srgb, var(--tm-perigo) 55%, transparent)' : null
+                    "
                     (click)="selecionadaId.set(o.id)"
                     [attr.title]="'Ver detalhes da operação ' + o.placa"
                   >
@@ -159,11 +161,11 @@
                         <span class="mb-1 flex justify-between text-[11px] font-bold text-texto-3"
                           ><span>Progresso da rota</span><span>{{ o.progresso }}%</span></span
                         >
-                        <span class="relative block h-1.5 overflow-hidden rounded-full bg-white/10">
+                        <span class="relative block h-1.5 overflow-hidden rounded-full bg-tinta/10">
                           <span
                             class="block h-full rounded-full"
                             [style.width.%]="o.progresso"
-                            [style.background]="o.alerta ? '#ef4444' : col.cor"
+                            [style.background]="o.alerta ? 'var(--tm-perigo)' : col.cor"
                           ></span>
                         </span>
                       </span>
@@ -221,7 +223,7 @@
       </div>
     </dl>
 
-    <div class="mt-5 rounded-xl border border-lui-line bg-white/[0.02] p-4">
+    <div class="mt-5 rounded-xl border border-lui-line bg-tinta/[0.02] p-4">
       <div
         class="flex items-center justify-between text-xs font-black uppercase tracking-wider text-texto-3"
       >
@@ -232,7 +234,7 @@
         <span>Progresso da rota</span><span>{{ o.progresso }}%</span>
       </div>
       <div
-        class="mt-1 h-2 overflow-hidden rounded-full bg-white/10"
+        class="mt-1 h-2 overflow-hidden rounded-full bg-tinta/10"
         role="progressbar"
         [attr.aria-valuenow]="o.progresso"
         aria-valuemin="0"
@@ -242,7 +244,7 @@
         <div
           class="h-full rounded-full"
           [style.width.%]="o.progresso"
-          [style.background]="o.alerta ? '#ef4444' : corStatus(o.status)"
+          [style.background]="o.alerta ? 'var(--tm-perigo)' : corStatus(o.status)"
         ></div>
       </div>
       <p class="mt-2 text-xs font-semibold text-texto-3">

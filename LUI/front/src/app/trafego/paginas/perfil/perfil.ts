@@ -75,7 +75,7 @@ export class PerfilTrafego {
       pontos: eu?.pontos ?? 0,
       total: ranking?.itens.filter((i) => i.pontos > 0).length ?? 0,
       faixa: faixa?.rotulo ?? null,
-      cor: faixa?.medalha ? COR_MEDALHA[faixa.medalha] : '#39ff14',
+      cor: faixa?.medalha ? COR_MEDALHA[faixa.medalha] : 'var(--tm-neon)',
     };
   });
 

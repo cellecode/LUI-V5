@@ -4,7 +4,7 @@
   <!-- Header -->
   <div class="perfil__header">
     <button type="button" (click)="onBack()" class="perfil__back-btn" aria-label="Voltar">
-      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
+      <lui-icone nome="ChevronLeft" [tamanho]="18" cor="var(--tm-neon)" />
     </button>
     <h1 class="perfil__title">Meu Perfil</h1>
   </div>
@@ -26,7 +26,7 @@
           class="perfil__camera-btn"
           aria-label="Alterar foto de perfil"
         >
-          <lui-icone nome="Camera" [tamanho]="16" cor="#050f0a" />
+          <lui-icone nome="Camera" [tamanho]="16" cor="var(--tm-fundo)" />
         </button>
         <input
           #fileInput
@@ -132,7 +132,7 @@
               <p class="perfil__journey-xp">+{{ jornada.xpGanho }} pts</p>
               <p class="perfil__journey-status">Ver checklist</p>
             </div>
-            <lui-icone nome="ChevronRight" [tamanho]="16" cor="#86b896" />
+            <lui-icone nome="ChevronRight" [tamanho]="16" cor="var(--tm-texto-m-suave)" />
           </button>
         }
       </div>
@@ -148,13 +148,13 @@
         aria-controls="painel-dados"
         (click)="dadosAbertos.set(!dadosAbertos())"
       >
-        <lui-icone nome="User" [tamanho]="18" cor="#39ff14" />
+        <lui-icone nome="User" [tamanho]="18" cor="var(--tm-neon)" />
         <span class="perfil__dados-textos">
           <span class="perfil__dados-titulo">Alterar senha</span>
           <span class="perfil__dados-sub">O nome é definido pela administração</span>
         </span>
         <span class="perfil__dados-seta" [class.perfil__dados-seta--aberta]="dadosAbertos()">
-          <lui-icone nome="ChevronRight" [tamanho]="18" cor="#39ff14" />
+          <lui-icone nome="ChevronRight" [tamanho]="18" cor="var(--tm-neon)" />
         </span>
       </button>
 
@@ -215,9 +215,12 @@
       }
     </div>
 
+    <!-- Tema claro / escuro -->
+    <lui-botao-tema classe="perfil__tema-btn" [rotulo]="true" [tamanho]="16" />
+
     <!-- Sair da conta -->
     <button (click)="onLogout()" class="perfil__logout-btn">
-      <lui-icone nome="LogOut" [tamanho]="16" cor="#ff4d4d" />
+      <lui-icone nome="LogOut" [tamanho]="16" cor="var(--tm-perigo-m)" />
       Sair da conta
     </button>
   </div>

@@ -9,14 +9,14 @@
     <!-- Header -->
     <div class="escala-modal__header">
       <div class="escala-modal__title-wrap">
-        <lui-icone nome="Calendar" [tamanho]="18" cor="#39ff14" />
+        <lui-icone nome="Calendar" [tamanho]="18" cor="var(--tm-neon)" />
         <div class="escala-modal__title-col">
           <span class="escala-modal__title">Escala de Turnos</span>
           <span class="escala-modal__subtitle">{{ subtitulo() }}</span>
         </div>
       </div>
       <button (click)="onClose.emit()" aria-label="Fechar" class="escala-modal__close">
-        <lui-icone nome="X" [tamanho]="16" cor="#ff4d4d" />
+        <lui-icone nome="X" [tamanho]="16" cor="var(--tm-perigo-m)" />
       </button>
     </div>
 

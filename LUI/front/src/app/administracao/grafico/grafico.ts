@@ -22,6 +22,8 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js';
+import { TemaService } from '../../core/ui/tema.service';
+import { resolverCores } from './cores';
 
 Chart.register(
   BarController,
@@ -53,24 +55,39 @@ export class Grafico {
   private grafico: Chart | null = null;
 
   constructor() {
-    afterNextRender(() => {
-      this.grafico = new Chart(this.tela().nativeElement, this.config());
+    const tema = inject(TemaService);
+    afterNextRender(() => this.criar());
+    // Troca de tema: as cores do canvas são calculadas na criação, então o gráfico é refeito.
+    let temaAnterior = tema.temaNaTela();
+    effect(() => {
+      const atual = tema.temaNaTela();
+      if (atual === temaAnterior || !this.grafico) return;
+      temaAnterior = atual;
+      // Espera o atributo data-tema chegar ao <html> antes de ler as cores.
+      requestAnimationFrame(() => this.criar());
     });
     effect(() => {
       const config = this.config();
       const grafico = this.grafico;
       if (!grafico) return;
-      grafico.data.labels = config.data.labels;
+      const resolvida = resolverCores(this.tela().nativeElement, config);
+      grafico.data.labels = resolvida.data.labels;
       grafico.data.datasets.forEach((conjunto, i) => {
-        const novo = config.data.datasets[i];
+        const novo = resolvida.data.datasets[i];
         if (!novo) return;
         conjunto.data = novo.data;
         conjunto.label = novo.label;
       });
       // A escala (máximo e passo) depende dos dados do mês escolhido.
-      if (config.options?.scales) grafico.options.scales = config.options.scales;
+      if (resolvida.options?.scales) grafico.options.scales = resolvida.options.scales;
       grafico.update();
     });
     inject(DestroyRef).onDestroy(() => this.grafico?.destroy());
+  }
+
+  private criar(): void {
+    this.grafico?.destroy();
+    const tela = this.tela().nativeElement;
+    this.grafico = new Chart(tela, resolverCores(tela, this.config()));
   }
 }

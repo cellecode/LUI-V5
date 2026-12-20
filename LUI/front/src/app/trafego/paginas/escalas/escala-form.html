@@ -57,7 +57,7 @@
       @if (erroPublicar()) {
         <div
           role="alert"
-          class="mb-3 flex items-start gap-2 rounded-xl border border-perigo/40 bg-perigo/10 px-3 py-2.5 text-sm font-bold text-[#fecaca]"
+          class="mb-3 flex items-start gap-2 rounded-xl border border-perigo/40 bg-perigo/10 px-3 py-2.5 text-sm font-bold text-[var(--tm-perigo-texto-6)]"
         >
           <lui-icone nome="AlertCircle" [tamanho]="18" class="mt-px" /> {{ erroPublicar() }}
         </div>
@@ -67,7 +67,7 @@
       <div class="relative cartao hidden overflow-x-auto rolagem-fina lg:block">
         <table class="w-max min-w-full text-left text-sm">
           <thead
-            class="border-b border-lui-line bg-white/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
+            class="border-b border-lui-line bg-tinta/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
           >
             <tr>
               <th scope="col" class="w-10 px-3 py-3">#</th>
@@ -81,7 +81,11 @@
             @for (linha of linhas.controls; track linha; let i = $index) {
               <tr
                 class="border-b border-lui-line/60 last:border-0"
-                [style.background]="linhaIncompleta(linha) ? 'rgb(239 68 68 / 0.1)' : null"
+                [style.background]="
+                  linhaIncompleta(linha)
+                    ? 'color-mix(in srgb, var(--tm-perigo) 10%, transparent)'
+                    : null
+                "
               >
                 <td class="px-3 py-2 text-xs font-black text-texto-3">{{ i + 1 }}</td>
                 @for (c of colunas; track c.campo) {
@@ -168,7 +172,11 @@
         @for (linha of linhas.controls; track linha; let i = $index) {
           <li
             class="cartao p-4"
-            [style.border-color]="linhaIncompleta(linha) ? 'rgb(239 68 68 / 0.6)' : null"
+            [style.border-color]="
+              linhaIncompleta(linha)
+                ? 'color-mix(in srgb, var(--tm-perigo) 60%, transparent)'
+                : null
+            "
           >
             <div class="mb-3 flex items-center justify-between">
               <span class="text-sm font-black text-mint">Veículo {{ i + 1 }}</span>

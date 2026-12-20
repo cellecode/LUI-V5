@@ -13,6 +13,20 @@
     <meta name="color-scheme" content="dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // Aplica o tema claro antes do Angular carregar, para a tela não piscar no escuro.
+      // Mesma regra do TemaService: login e primeiro acesso ficam sempre no tema neon.
+      try {
+        if (
+          localStorage.getItem('lui.tema') === 'claro' &&
+          !/^\/(login|primeiro-acesso)/.test(location.pathname)
+        ) {
+          document.documentElement.setAttribute('data-tema', 'claro');
+          document.querySelector('meta[name="theme-color"]').content = '#f6f6f0';
+          document.querySelector('meta[name="color-scheme"]').content = 'light';
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />

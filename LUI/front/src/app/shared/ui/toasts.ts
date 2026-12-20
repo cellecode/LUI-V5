@@ -34,8 +34,8 @@ import { Icone } from '../../icones';
 export class Toasts {
   protected readonly toasts = inject(ToastService);
   protected readonly estilo = {
-    sucesso: 'border-neon/40 bg-[#062312]/95 text-[#c9ffbf]',
-    erro: 'border-perigo/50 bg-[#2a0a0a]/95 text-[#fecaca]',
+    sucesso: 'border-neon/40 bg-[var(--tm-superficie-sucesso)]/95 text-[var(--tm-neon-texto)]',
+    erro: 'border-perigo/50 bg-[var(--tm-superficie-erro)]/95 text-[var(--tm-perigo-texto-6)]',
     info: 'border-mint/30 bg-lui-surface/95 text-mint',
   } as const;
   protected readonly icone = { sucesso: 'CheckCircle', erro: 'AlertCircle', info: 'Info' } as const;

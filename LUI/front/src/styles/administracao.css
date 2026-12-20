@@ -1,18 +1,18 @@
 .admin-shell {
-  --lui-bg: #050f0a;
-  --lui-surface: #0a1c12;
-  --lui-surface-strong: #10271a;
+  --lui-bg: var(--tm-fundo);
+  --lui-surface: var(--tm-superficie-a);
+  --lui-surface-strong: var(--tm-superficie-2a);
   --lui-card: #ffffff;
-  --lui-primary: #059669;
-  --lui-neon: #39ff14;
-  --lui-mint: #6ee7b7;
-  --lui-ink: #063c2b;
-  --lui-muted: #6b7280;
-  --lui-danger: #ef4444;
-  --lui-warning: #fbbf24;
-  --lui-blue: #3b82f6;
+  --lui-primary: var(--tm-esmeralda);
+  --lui-neon: var(--tm-neon);
+  --lui-mint: var(--tm-mint);
+  --lui-ink: var(--tm-musgo-tinta);
+  --lui-muted: var(--tm-cinza-2);
+  --lui-danger: var(--tm-perigo);
+  --lui-warning: var(--tm-ambar);
+  --lui-blue: var(--tm-info);
   min-height: 100vh;
-  color: white;
+  color: var(--tm-texto);
   /* Fundo liso, no mesmo tom do tráfego e do motorista (sem degradê). */
   background: var(--lui-bg);
   font-family: 'Nunito', sans-serif;
@@ -25,8 +25,8 @@
   pointer-events: none;
   content: '';
   background-image:
-    linear-gradient(rgba(110, 231, 183, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(110, 231, 183, 0.05) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--tm-mint) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tm-mint) 5%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -40,8 +40,8 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.8rem 1.25rem;
-  border-bottom: 1px solid rgba(110, 231, 183, 0.14);
-  background: rgba(5, 15, 10, 0.9);
+  border-bottom: 1px solid color-mix(in srgb, var(--tm-mint) 14%, transparent);
+  background: color-mix(in srgb, var(--tm-fundo) 90%, transparent);
   backdrop-filter: blur(18px);
 }
 
@@ -56,11 +56,11 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 1px solid rgba(57, 255, 20, 0.48);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 48%, transparent);
   border-radius: 13px;
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.08);
-  box-shadow: 0 0 22px rgba(57, 255, 20, 0.12);
+  background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--tm-neon) 12%, transparent);
 }
 
 .admin-eyebrow {
@@ -72,7 +72,7 @@
 }
 
 .admin-title {
-  color: white;
+  color: var(--tm-texto);
   font-size: clamp(1rem, 2vw, 1.35rem);
   font-weight: 900;
   line-height: 1.15;
@@ -89,8 +89,8 @@
   width: 264px;
   flex: 0 0 264px;
   padding: 1.25rem 0.8rem;
-  border-right: 1px solid rgba(110, 231, 183, 0.12);
-  background: rgba(5, 15, 10, 0.78);
+  border-right: 1px solid color-mix(in srgb, var(--tm-mint) 12%, transparent);
+  background: color-mix(in srgb, var(--tm-fundo) 78%, transparent);
   transition:
     width 180ms ease,
     flex-basis 180ms ease,
@@ -114,19 +114,19 @@
   min-height: 50px;
   justify-content: flex-start;
   border-color: transparent;
-  color: rgba(255, 255, 255, 0.78);
+  color: color-mix(in srgb, var(--tm-texto) 78%, transparent);
   background: transparent;
 }
 
 .admin-nav-button:hover {
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.06);
+  background: color-mix(in srgb, var(--tm-neon) 6%, transparent);
 }
 
 .admin-nav-button.is-active {
-  border-color: rgba(57, 255, 20, 0.22);
+  border-color: color-mix(in srgb, var(--tm-neon) 22%, transparent);
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.1);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
   box-shadow: inset 3px 0 var(--lui-neon);
 }
 
@@ -146,7 +146,7 @@
 }
 
 .admin-section-title {
-  color: white;
+  color: var(--tm-texto);
   font-size: clamp(1.45rem, 3vw, 2rem);
   font-weight: 900;
 }
@@ -154,7 +154,7 @@
 .admin-section-copy {
   max-width: 42rem;
   margin-top: 0.25rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-size: 0.82rem;
   font-weight: 650;
 }
@@ -164,14 +164,14 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.3rem;
-  border: 1px solid rgba(110, 231, 183, 0.16);
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 16%, transparent);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--tm-texto) 5%, transparent);
 }
 
 .admin-month-label {
   min-width: 138px;
-  color: white;
+  color: var(--tm-texto);
   font-size: 0.8rem;
   font-weight: 900;
   text-align: center;
@@ -181,14 +181,14 @@
 .admin-icon-button {
   width: 44px;
   height: 44px;
-  border-color: rgba(57, 255, 20, 0.18);
+  border-color: color-mix(in srgb, var(--tm-neon) 18%, transparent);
   color: var(--lui-neon);
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--tm-texto) 5%, transparent);
 }
 
 .admin-icon-button:hover {
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.1);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
 }
 
 .admin-metrics {
@@ -203,11 +203,11 @@
   overflow: hidden;
   min-height: 145px;
   padding: 1.15rem;
-  border: 1px solid rgba(5, 150, 105, 0.2);
+  border: 1px solid color-mix(in srgb, var(--tm-esmeralda) 20%, transparent);
   border-radius: 20px;
-  color: white;
-  background: rgba(2, 14, 7, 0.72);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-painel) 72%, transparent);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--tm-sombra) 20%, transparent);
 }
 
 .admin-metric::after {
@@ -243,36 +243,36 @@
 
 .admin-metric-label {
   margin-top: 0.35rem;
-  color: white;
+  color: var(--tm-texto);
   font-size: 0.8rem;
   font-weight: 850;
 }
 
 .admin-metric-detail {
   margin-top: 0.15rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-size: 0.68rem;
   font-weight: 700;
 }
 
 .admin-card {
   padding: 1.2rem;
-  border: 1px solid rgba(5, 150, 105, 0.18);
+  border: 1px solid color-mix(in srgb, var(--tm-esmeralda) 18%, transparent);
   border-radius: 20px;
-  color: white;
-  background: rgba(2, 14, 7, 0.72);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-painel) 72%, transparent);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--tm-sombra) 20%, transparent);
 }
 
 .admin-card-title {
-  color: white;
+  color: var(--tm-texto);
   font-size: 1rem;
   font-weight: 900;
 }
 
 .admin-card-copy {
   margin-top: 0.15rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-size: 0.72rem;
   font-weight: 650;
 }
@@ -310,30 +310,30 @@
 
 .admin-input {
   min-height: 48px;
-  border-color: rgba(110, 231, 183, 0.18);
-  color: white;
-  background: rgba(255, 255, 255, 0.045);
+  border-color: color-mix(in srgb, var(--tm-mint) 18%, transparent);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-texto) 4.5%, transparent);
 }
 
 .admin-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: color-mix(in srgb, var(--tm-texto) 50%, transparent);
 }
 
 .admin-input:focus-visible {
   border-color: var(--lui-primary);
-  --tw-ring-color: rgba(5, 150, 105, 0.18);
+  --tw-ring-color: color-mix(in srgb, var(--tm-esmeralda) 18%, transparent);
 }
 
 .admin-primary-button {
   min-height: 48px;
-  border: 1px solid rgba(57, 255, 20, 0.24);
-  color: #031b0d;
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 24%, transparent);
+  color: var(--tm-sobre-neon-2);
   background: var(--lui-neon);
-  box-shadow: 0 8px 20px rgba(57, 255, 20, 0.15);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--tm-neon) 15%, transparent);
 }
 
 .admin-primary-button:hover {
-  background: #5cff3d;
+  background: var(--tm-neon-hover);
 }
 
 .admin-table-wrap {
@@ -342,7 +342,7 @@
   position: relative;
   margin-top: 1rem;
   overflow-x: auto;
-  border: 1px solid rgba(110, 231, 183, 0.12);
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 12%, transparent);
   border-radius: 14px;
 }
 
@@ -355,7 +355,7 @@
 .admin-table th {
   padding: 0.8rem;
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.06);
+  background: color-mix(in srgb, var(--tm-neon) 6%, transparent);
   font-size: 0.66rem;
   font-weight: 900;
   text-align: left;
@@ -365,8 +365,8 @@
 
 .admin-table td {
   padding: 0.85rem;
-  border-top: 1px solid rgba(110, 231, 183, 0.08);
-  color: rgba(255, 255, 255, 0.78);
+  border-top: 1px solid color-mix(in srgb, var(--tm-mint) 8%, transparent);
+  color: color-mix(in srgb, var(--tm-texto) 78%, transparent);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -378,12 +378,12 @@
 
 .admin-status.is-active {
   color: var(--lui-neon);
-  background: rgba(5, 150, 105, 0.18);
+  background: color-mix(in srgb, var(--tm-esmeralda) 18%, transparent);
 }
 
 .admin-status.is-inactive {
-  color: #fda4af;
-  background: rgba(239, 68, 68, 0.14);
+  color: var(--tm-perigo-texto-2);
+  background: color-mix(in srgb, var(--tm-perigo) 14%, transparent);
 }
 
 .admin-alert-list {
@@ -397,9 +397,9 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid color-mix(in srgb, var(--tm-perigo) 20%, transparent);
   border-radius: 16px;
-  background: rgba(239, 68, 68, 0.07);
+  background: color-mix(in srgb, var(--tm-perigo) 7%, transparent);
 }
 
 .admin-alert-icon {
@@ -409,18 +409,18 @@
   place-items: center;
   border-radius: 14px;
   color: var(--lui-danger);
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--tm-perigo) 10%, transparent);
 }
 
 .admin-alert-title {
-  color: white;
+  color: var(--tm-texto);
   font-size: 0.9rem;
   font-weight: 900;
 }
 
 .admin-alert-copy {
   margin-top: 0.18rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-size: 0.72rem;
   font-weight: 650;
 }
@@ -436,8 +436,8 @@
   padding: 1rem;
   border-left: 3px solid var(--summary-color);
   border-radius: 12px;
-  color: white;
-  background: rgba(2, 14, 7, 0.72);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-painel) 72%, transparent);
 }
 
 .admin-summary-value {
@@ -447,7 +447,7 @@
 }
 
 .admin-summary-label {
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-size: 0.68rem;
   font-weight: 800;
 }
@@ -473,44 +473,44 @@
 
 .admin-sector-button {
   min-height: 48px;
-  border-color: rgba(110, 231, 183, 0.16);
-  color: rgba(255, 255, 255, 0.78);
-  background: rgba(255, 255, 255, 0.035);
+  border-color: color-mix(in srgb, var(--tm-mint) 16%, transparent);
+  color: color-mix(in srgb, var(--tm-texto) 78%, transparent);
+  background: color-mix(in srgb, var(--tm-texto) 3.5%, transparent);
   white-space: normal;
 }
 
 .admin-sector-button:hover {
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.06);
+  background: color-mix(in srgb, var(--tm-neon) 6%, transparent);
 }
 
 .admin-sector-button.is-active {
   border-color: var(--lui-neon);
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.1);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
   box-shadow: inset 3px 0 var(--lui-neon);
 }
 
 .admin-card [data-slot='badge'] {
-  border-color: rgba(57, 255, 20, 0.18);
+  border-color: color-mix(in srgb, var(--tm-neon) 18%, transparent);
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.08);
+  background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
 }
 
 .admin-card [data-slot='badge'][class*='bg-destructive'] {
-  border-color: rgba(239, 68, 68, 0.26);
-  color: #fda4af;
-  background: rgba(239, 68, 68, 0.14);
+  border-color: color-mix(in srgb, var(--tm-perigo) 26%, transparent);
+  color: var(--tm-perigo-texto-2);
+  background: color-mix(in srgb, var(--tm-perigo) 14%, transparent);
 }
 
 .admin-alert-action {
-  border-color: rgba(57, 255, 20, 0.2);
+  border-color: color-mix(in srgb, var(--tm-neon) 20%, transparent);
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.06);
+  background: color-mix(in srgb, var(--tm-neon) 6%, transparent);
 }
 
 .admin-priority.is-active {
-  color: white;
+  color: var(--tm-texto);
   background: var(--priority-color);
 }
 
@@ -527,16 +527,16 @@
   height: 46px;
   flex: 0 0 46px;
   place-items: center;
-  border: 1px solid rgba(57, 255, 20, 0.25);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 25%, transparent);
   border-radius: 14px;
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.08);
-  box-shadow: 0 0 24px rgba(57, 255, 20, 0.08);
+  background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--tm-neon) 8%, transparent);
 }
 
 .admin-kanban-section-icon.is-incoming {
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.08);
+  background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
 }
 
 .admin-kanban-section-kicker {
@@ -548,14 +548,14 @@
 }
 
 .admin-kanban-section-title {
-  color: white;
+  color: var(--tm-texto);
   font-size: 1rem;
   font-weight: 900;
 }
 
 .admin-kanban-section-copy {
   margin-top: 0.12rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-size: 0.7rem;
   font-weight: 650;
 }
@@ -571,9 +571,9 @@
 .admin-kanban-column {
   min-height: 360px;
   padding: 0.75rem;
-  border: 1px solid rgba(110, 231, 183, 0.14);
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 14%, transparent);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.045);
+  background: color-mix(in srgb, var(--tm-texto) 4.5%, transparent);
 }
 
 .admin-kanban-head {
@@ -581,7 +581,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.7rem;
-  color: white;
+  color: var(--tm-texto);
   font-size: 0.75rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -594,8 +594,8 @@
   border-top: 3px solid var(--priority-color);
   border-radius: 12px;
   color: var(--lui-ink);
-  background: white;
-  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.14);
+  background: var(--tm-texto);
+  box-shadow: 0 7px 22px color-mix(in srgb, var(--tm-sombra) 14%, transparent);
   cursor: grab;
 }
 
@@ -626,7 +626,7 @@
   gap: 0.3rem;
   margin-top: 0.6rem;
   padding-top: 0.55rem;
-  border-top: 1px solid rgba(5, 150, 105, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--tm-esmeralda) 12%, transparent);
   color: var(--lui-primary);
   font-size: 0.65rem;
   font-weight: 850;
@@ -646,15 +646,20 @@
 .admin-kanban-divider {
   height: 1px;
   margin: 2rem 0 1.3rem;
-  background: linear-gradient(90deg, transparent, rgba(57, 255, 20, 0.35), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--tm-neon) 35%, transparent),
+    transparent
+  );
 }
 
 .admin-kanban-outgoing {
   gap: 0.65rem;
   padding: 0.75rem;
-  border: 1px solid rgba(110, 231, 183, 0.1);
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 10%, transparent);
   border-radius: 16px;
-  background: rgba(2, 14, 7, 0.72);
+  background: color-mix(in srgb, var(--tm-painel) 72%, transparent);
 }
 
 .admin-kanban-outgoing .admin-kanban-column {
@@ -663,7 +668,7 @@
   border: 0;
   border-top: 4px solid;
   border-radius: 0 0 12px 12px;
-  background: rgba(255, 255, 255, 0.018);
+  background: color-mix(in srgb, var(--tm-texto) 1.8%, transparent);
   box-shadow: none;
 }
 
@@ -720,33 +725,33 @@
   padding: 0.72rem;
   border: 1px solid;
   border-radius: 11px;
-  color: white;
+  color: var(--tm-texto);
   box-shadow: none;
 }
 
 .admin-kanban-outgoing .admin-kanban-column:nth-child(1) .admin-task-card {
-  border-color: rgba(239, 68, 68, 0.36);
-  background: rgba(239, 68, 68, 0.11);
+  border-color: color-mix(in srgb, var(--tm-perigo) 36%, transparent);
+  background: color-mix(in srgb, var(--tm-perigo) 11%, transparent);
 }
 
 .admin-kanban-outgoing .admin-kanban-column:nth-child(2) .admin-task-card {
-  border-color: rgba(251, 191, 36, 0.36);
-  background: rgba(251, 191, 36, 0.11);
+  border-color: color-mix(in srgb, var(--tm-ambar) 36%, transparent);
+  background: color-mix(in srgb, var(--tm-ambar) 11%, transparent);
 }
 
 .admin-kanban-outgoing .admin-kanban-column:nth-child(3) .admin-task-card {
-  border-color: rgba(59, 130, 246, 0.36);
-  background: rgba(59, 130, 246, 0.11);
+  border-color: color-mix(in srgb, var(--tm-info) 36%, transparent);
+  background: color-mix(in srgb, var(--tm-info) 11%, transparent);
 }
 
 .admin-kanban-outgoing .admin-task-title {
-  color: white;
+  color: var(--tm-texto);
   font-size: 0.76rem;
 }
 
 .admin-kanban-outgoing .admin-task-meta,
 .admin-kanban-outgoing .admin-task-note {
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in srgb, var(--tm-texto) 55%, transparent);
 }
 
 .admin-kanban-outgoing .admin-task-card > div [data-slot='badge'] {
@@ -756,9 +761,9 @@
 .admin-kanban-incoming {
   gap: 0.65rem;
   padding: 0.75rem;
-  border: 1px solid rgba(110, 231, 183, 0.1);
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 10%, transparent);
   border-radius: 16px;
-  background: rgba(2, 14, 7, 0.72);
+  background: color-mix(in srgb, var(--tm-painel) 72%, transparent);
 }
 
 .admin-kanban-incoming .admin-kanban-column {
@@ -767,7 +772,7 @@
   border: 0;
   border-top: 4px solid;
   border-radius: 0 0 12px 12px;
-  background: rgba(255, 255, 255, 0.018);
+  background: color-mix(in srgb, var(--tm-texto) 1.8%, transparent);
   box-shadow: none;
 }
 
@@ -791,11 +796,11 @@
 }
 
 .admin-kanban-incoming .admin-kanban-column:nth-child(1) {
-  border-top-color: #7c8793;
+  border-top-color: var(--tm-cinza-4);
 }
 
 .admin-kanban-incoming .admin-kanban-column:nth-child(1) .admin-kanban-head {
-  color: #aab2bb;
+  color: var(--tm-cinza-5);
 }
 
 .admin-kanban-incoming .admin-kanban-column:nth-child(2) {
@@ -828,25 +833,25 @@
 }
 
 .admin-kanban-incoming .admin-kanban-column:nth-child(1) .admin-task-card {
-  border-color: rgba(124, 135, 147, 0.34);
-  color: white;
-  background: rgba(124, 135, 147, 0.12);
+  border-color: color-mix(in srgb, var(--tm-cinza-4) 34%, transparent);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-cinza-4) 12%, transparent);
 }
 
 .admin-kanban-incoming .admin-kanban-column:nth-child(2) .admin-task-card {
-  border-color: rgba(251, 191, 36, 0.36);
-  color: white;
-  background: rgba(251, 191, 36, 0.11);
+  border-color: color-mix(in srgb, var(--tm-ambar) 36%, transparent);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-ambar) 11%, transparent);
 }
 
 .admin-kanban-incoming .admin-kanban-column:nth-child(3) .admin-task-card {
-  border-color: rgba(57, 255, 20, 0.32);
-  color: white;
-  background: rgba(57, 255, 20, 0.09);
+  border-color: color-mix(in srgb, var(--tm-neon) 32%, transparent);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-neon) 9%, transparent);
 }
 
 .admin-kanban-incoming .admin-task-title {
-  color: white;
+  color: var(--tm-texto);
   font-size: 0.76rem;
 }
 
@@ -856,20 +861,20 @@
 
 .admin-kanban-incoming .admin-task-meta,
 .admin-kanban-incoming .admin-task-note {
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in srgb, var(--tm-texto) 55%, transparent);
 }
 
 .admin-kanban-incoming .admin-task-owner {
-  border-top-color: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.65);
+  border-top-color: color-mix(in srgb, var(--tm-texto) 10%, transparent);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
 }
 
 .admin-kanban-incoming .admin-task-owner strong {
   padding: 0.35rem 0.45rem;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border: 1px solid color-mix(in srgb, var(--tm-texto) 13%, transparent);
   border-radius: 6px;
-  color: white;
-  background: rgba(0, 0, 0, 0.2);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-sombra) 20%, transparent);
   font-size: 0.65rem;
 }
 
@@ -881,7 +886,7 @@
 
 .admin-traffic-task-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(57, 255, 20, 0.24);
+  border-color: color-mix(in srgb, var(--tm-neon) 24%, transparent);
 }
 
 .admin-mobile-nav {
@@ -957,8 +962,8 @@
     gap: 0.2rem;
     overflow-x: auto;
     padding: 0.45rem 0.5rem max(0.45rem, env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(110, 231, 183, 0.18);
-    background: rgba(2, 14, 7, 0.96);
+    border-top: 1px solid color-mix(in srgb, var(--tm-mint) 18%, transparent);
+    background: color-mix(in srgb, var(--tm-painel) 96%, transparent);
     backdrop-filter: blur(18px);
   }
 
@@ -969,14 +974,14 @@
     flex-direction: column;
     gap: 0.15rem;
     border: 0;
-    color: rgba(255, 255, 255, 0.65);
+    color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
     background: transparent;
     font-size: 0.58rem;
   }
 
   .admin-mobile-button.is-active {
     color: var(--lui-neon);
-    background: rgba(57, 255, 20, 0.08);
+    background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
   }
 }
 
@@ -1078,9 +1083,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.9rem;
   padding: 1rem;
-  border: 1px solid rgba(110, 231, 183, 0.16);
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 16%, transparent);
   border-radius: 20px;
-  background: rgba(2, 14, 7, 0.72);
+  background: color-mix(in srgb, var(--tm-painel) 72%, transparent);
 }
 
 .admin-prio-column {
@@ -1108,7 +1113,7 @@
 
 .admin-prio-count {
   margin-left: auto;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
 }
 
 .admin-prio-list {
@@ -1126,14 +1131,14 @@
   padding: 0.65rem 0.75rem;
   border-left: 2px solid;
   border-radius: 12px;
-  color: white;
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-texto) 3%, transparent);
   cursor: grab;
   transition: background 0.15s ease;
 }
 
 .admin-prio-card:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--tm-texto) 5%, transparent);
 }
 
 .admin-prio-card:active {
@@ -1152,7 +1157,7 @@
 
 .admin-prio-note {
   margin-top: 0.2rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: color-mix(in srgb, var(--tm-texto) 60%, transparent);
   font-size: 0.75rem;
   font-weight: 650;
 }
@@ -1162,13 +1167,13 @@
   align-items: center;
   gap: 0.3rem;
   margin-top: 0.3rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: color-mix(in srgb, var(--tm-texto) 45%, transparent);
   font-size: 0.72rem;
   font-weight: 700;
 }
 
 .admin-prio-meta strong {
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--tm-texto) 75%, transparent);
 }
 
 .admin-prio-tag {
@@ -1195,20 +1200,20 @@
   color: var(--lui-neon);
   font-size: 0.68rem;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--tm-texto) 3%, transparent);
 }
 
 .admin-prio-pill.is-empty {
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
 }
 
 .admin-prio-empty {
   display: grid;
   place-items: center;
   min-height: 4.5rem;
-  border: 1px dashed rgba(110, 231, 183, 0.18);
+  border: 1px dashed color-mix(in srgb, var(--tm-mint) 18%, transparent);
   border-radius: 12px;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -1249,7 +1254,7 @@
     inset: 0;
     z-index: 50;
     display: block;
-    background: rgba(0, 0, 0, 0.6);
+    background: color-mix(in srgb, var(--tm-sombra) 60%, transparent);
     backdrop-filter: blur(2px);
     animation: admin-fade 160ms ease-out;
   }
@@ -1266,9 +1271,9 @@
     gap: 1rem;
     overflow-y: auto;
     padding: max(1rem, env(safe-area-inset-top)) 0.8rem max(1rem, env(safe-area-inset-bottom));
-    border-right: 1px solid rgba(110, 231, 183, 0.18);
-    background: #050f0a;
-    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5);
+    border-right: 1px solid color-mix(in srgb, var(--tm-mint) 18%, transparent);
+    background: var(--tm-fundo);
+    box-shadow: 12px 0 40px color-mix(in srgb, var(--tm-sombra) 50%, transparent);
     animation: admin-gaveta 200ms ease-out;
   }
 
@@ -1278,7 +1283,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding-bottom: 0.9rem;
-    border-bottom: 1px solid rgba(110, 231, 183, 0.12);
+    border-bottom: 1px solid color-mix(in srgb, var(--tm-mint) 12%, transparent);
   }
 
   .admin-drawer .admin-icon-button {
@@ -1292,13 +1297,13 @@
     gap: 0.75rem;
     margin-top: auto;
     padding-inline: 1rem;
-    border: 1px solid rgba(239, 68, 68, 0.25);
+    border: 1px solid color-mix(in srgb, var(--tm-perigo) 25%, transparent);
     border-radius: 14px;
-    color: #fca5a5;
+    color: var(--tm-perigo-texto);
   }
 
   .admin-drawer-sair:hover {
-    background: rgba(239, 68, 68, 0.1);
+    background: color-mix(in srgb, var(--tm-perigo) 10%, transparent);
   }
 }
 
@@ -1333,14 +1338,14 @@
 .admin-registro-form {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(110, 231, 183, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--tm-mint) 12%, transparent);
 }
 
 .admin-select {
   height: 48px;
   width: 100%;
   padding: 0 0.75rem;
-  border: 1px solid rgba(110, 231, 183, 0.18);
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 18%, transparent);
   border-radius: 0.375rem;
   outline: none;
 }
@@ -1350,8 +1355,8 @@
 }
 
 .admin-select option {
-  color: white;
-  background: #0a1c12;
+  color: var(--tm-texto);
+  background: var(--tm-superficie-a);
 }
 
 .admin-registro-acoes {
@@ -1366,17 +1371,17 @@
   gap: 0.35rem;
   margin-left: 0.35rem;
   padding: 0 0.6rem;
-  border: 1px solid rgba(57, 255, 20, 0.3);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 30%, transparent);
   border-radius: 0.6rem;
   color: var(--lui-neon);
-  background: rgba(57, 255, 20, 0.06);
+  background: color-mix(in srgb, var(--tm-neon) 6%, transparent);
   font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
 }
 
 .admin-registro-acao:hover:not(:disabled) {
-  background: rgba(57, 255, 20, 0.14);
+  background: color-mix(in srgb, var(--tm-neon) 14%, transparent);
 }
 
 .admin-registro-acao:disabled {
@@ -1385,24 +1390,157 @@
 }
 
 .admin-registro-acao.is-danger {
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.08);
+  border-color: color-mix(in srgb, var(--tm-perigo) 40%, transparent);
+  color: var(--tm-perigo-texto);
+  background: color-mix(in srgb, var(--tm-perigo) 8%, transparent);
 }
 
 .admin-registro-acao.is-danger:hover {
-  background: rgba(239, 68, 68, 0.16);
+  background: color-mix(in srgb, var(--tm-perigo) 16%, transparent);
 }
 
 .admin-registro-vazio {
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--tm-texto) 65%, transparent);
   font-style: italic;
 }
 
 .admin-table tfoot th,
 .admin-table tfoot td {
   padding: 0.85rem;
-  border-top: 1px solid rgba(57, 255, 20, 0.3);
-  color: white;
-  background: rgba(57, 255, 20, 0.04);
+  border-top: 1px solid color-mix(in srgb, var(--tm-neon) 30%, transparent);
+  color: var(--tm-texto);
+  background: color-mix(in srgb, var(--tm-neon) 4%, transparent);
+}
+
+/* ─── Botão de tema claro/escuro ────────────────────────────────────── */
+.admin-botao-tema {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 18%, transparent);
+  border-radius: 0.375rem;
+}
+
+.admin-drawer-tema {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-inline: 1rem;
+  border: 1px solid color-mix(in srgb, var(--tm-mint) 18%, transparent);
+  border-radius: 14px;
+  color: var(--tm-texto);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.admin-drawer-tema:hover {
+  background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
+}
+
+.admin-drawer-tema + .admin-drawer-sair {
+  margin-top: 0.5rem;
+}
+
+/* ─── Tema claro: detalhes do modelo do Figma ───────────────────────── */
+:root[data-tema='claro'] {
+  /* Barra lateral com o degradê suave do modelo */
+  & .admin-sidebar,
+  & .admin-drawer {
+    background: linear-gradient(to bottom, #eaf0e1, #fdfdf9 40%, #fdfdf9);
+  }
+
+  & .admin-topbar {
+    background: rgb(253 253 249 / 0.92);
+  }
+
+  /* Item ativo do menu: verde-samambaia sólido com texto branco */
+  & .admin-nav-button {
+    color: var(--tm-cinza-2);
+  }
+
+  & .admin-nav-button:hover {
+    color: var(--tm-texto);
+    background: #edf0e3;
+  }
+
+  & .admin-nav-button.is-active {
+    border-color: transparent;
+    color: #ffffff;
+    background: #27421b;
+    box-shadow: none;
+  }
+
+  /* Cabeçalho de cada tela: painel com degradê */
+  & .admin-section-head {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    align-items: center;
+    padding: 2rem 2.25rem;
+    border: 1px solid #bfcea7;
+    border-radius: 22px;
+    background: linear-gradient(to bottom right, #edf2d9, #e1ebcd, #b7c99b);
+  }
+
+  & .admin-section-head .admin-eyebrow {
+    display: inline-flex;
+    padding: 0.375rem 0.75rem;
+    border-radius: 999px;
+    color: #ffffff;
+    background: #27421b;
+  }
+
+  & .admin-section-title {
+    margin-top: 0.75rem;
+    letter-spacing: -0.03em;
+  }
+
+  & .admin-section-copy {
+    color: #52614e;
+  }
+
+  & .admin-month-switcher,
+  & .admin-section-head .admin-month-nav {
+    border: 1px solid #c3d3af;
+    border-radius: 14px;
+    padding: 0.25rem;
+    background: rgb(253 253 249 / 0.92);
+    box-shadow: 0 1px 2px rgb(24 44 26 / 0.06);
+  }
+
+  & .admin-sidebar-dica {
+    border-color: #c3d3af;
+    background: #e4eddd;
+  }
+
+  /* Cartões de métrica com fundo tingido e ícone sólido, como no modelo */
+  & .admin-metric {
+    border-color: color-mix(in srgb, var(--metric-color) 30%, #fdfdf9);
+    background: color-mix(in srgb, var(--metric-color) 9%, #fdfdf9);
+    box-shadow: none;
+  }
+
+  & .admin-metric::after {
+    display: none;
+  }
+
+  & .admin-metric-icon {
+    border-color: transparent;
+    color: #ffffff;
+    background: var(--metric-color);
+  }
+
+  & .admin-card,
+  & .admin-summary-item {
+    box-shadow: 0 1px 2px rgb(24 44 26 / 0.04);
+  }
+}
+
+@media (max-width: 640px) {
+  :root[data-tema='claro'] .admin-section-head {
+    padding: 1.5rem 1.25rem;
+  }
 }

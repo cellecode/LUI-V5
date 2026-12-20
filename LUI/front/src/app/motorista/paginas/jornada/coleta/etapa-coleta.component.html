@@ -27,9 +27,14 @@
       <div class="ponto-head">
         <div class="ponto-icon" [class.coletado]="isColetado(ponto.id)">
           @if (isColetado(ponto.id)) {
-            <lui-icone nome="Check" [tamanho]="18" cor="#39ff14" />
+            <lui-icone nome="Check" [tamanho]="18" cor="var(--tm-neon)" />
           } @else {
-            <lui-icone nome="MapPin" [tamanho]="18" cor="#86b896" [espessura]="1.6" />
+            <lui-icone
+              nome="MapPin"
+              [tamanho]="18"
+              cor="var(--tm-texto-m-suave)"
+              [espessura]="1.6"
+            />
           }
         </div>
         <div class="ponto-info">

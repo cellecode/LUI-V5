@@ -1,1 +1,37 @@
 @use '../app/motorista/estilos/theme';
+
+// ─── Botão de tema claro/escuro (fica aqui porque é desenhado pelo <lui-botao-tema>) ───
+.home__tema-btn {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 25%, transparent);
+  background: var(--tm-campo-m);
+  color: var(--tm-neon);
+  transition: transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.9);
+  }
+}
+
+.perfil__tema-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.875rem 0;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 25%, transparent);
+  background: color-mix(in srgb, var(--tm-neon) 5%, transparent);
+  color: var(--tm-neon);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}

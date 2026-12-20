@@ -16,17 +16,17 @@
           [nome]="u.nome"
           [foto]="u.foto"
           [tamanho]="112"
-          class="shadow-[0_0_24px_rgb(57_255_20/0.25)]"
+          class="shadow-[0_0_24px_color-mix(in_srgb,var(--tm-neon)_25%,transparent)]"
         />
         <label
           for="foto"
-          class="absolute -bottom-1 -right-1 grid size-11 cursor-pointer place-items-center rounded-full border-2 border-lui-bg bg-neon text-[#021108] transition-transform hover:scale-105"
+          class="absolute -bottom-1 -right-1 grid size-11 cursor-pointer place-items-center rounded-full border-2 border-lui-bg bg-neon text-[var(--tm-sobre-neon)] transition-transform hover:scale-105"
           [class.pointer-events-none]="enviandoFoto()"
           title="Alterar foto"
         >
           @if (enviandoFoto()) {
             <span
-              class="size-4 animate-spin rounded-full border-2 border-[#021108]/30 border-t-[#021108]"
+              class="size-4 animate-spin rounded-full border-2 border-[var(--tm-sobre-neon)]/30 border-t-[var(--tm-sobre-neon)]"
             ></span>
           } @else {
             <lui-icone nome="Camera" [tamanho]="18" />
@@ -56,7 +56,7 @@
         <lui-anexo [src]="u.foto" nome="foto-perfil" titulo="Foto anexada" />
       }
 
-      <div class="mt-6 w-full rounded-xl border border-lui-line bg-white/[0.02] p-4 text-left">
+      <div class="mt-6 w-full rounded-xl border border-lui-line bg-tinta/[0.02] p-4 text-left">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black uppercase tracking-wider text-texto-3"
             >Posição no ranking do mês</span
@@ -118,7 +118,7 @@
                         class="grid size-12 shrink-0 place-items-center rounded-full border-2"
                         [style.border-color]="c.cor"
                         [style.color]="c.cor"
-                        [style.background]="c.cor + '1a'"
+                        [style.background]="'color-mix(in srgb, ' + c.cor + ' 10%, transparent)'"
                       >
                         <lui-icone [nome]="c.icone" [tamanho]="22" />
                       </span>
@@ -154,7 +154,7 @@
           <button
             type="button"
             id="t-dados"
-            class="flex min-h-16 w-full items-center gap-3 px-5 text-left transition-colors hover:bg-white/[0.03]"
+            class="flex min-h-16 w-full items-center gap-3 px-5 text-left transition-colors hover:bg-tinta/[0.03]"
             [attr.aria-expanded]="dadosAbertos()"
             aria-controls="painel-dados"
             (click)="dadosAbertos.set(!dadosAbertos())"

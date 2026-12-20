@@ -2,16 +2,16 @@
 // Centraliza as cores/efeitos usados em várias telas (login, dashboard, etc.)
 
 :root {
-  --neon: #39ff14;
+  --neon: var(--tm-neon);
   --neon-rgb: 57, 255, 20;
 
-  --bg-panel: rgba(10, 26, 16, 0.9);
-  --bg-input: #0f2418;
+  --bg-panel: color-mix(in srgb, var(--tm-superficie-m) 90%, transparent);
+  --bg-input: var(--tm-campo-m);
 
-  --border-idle: #1a3d26;
+  --border-idle: var(--tm-borda-m);
   --border-active: var(--neon);
 
-  --text-muted: #86b896; // contraste ≥ 7:1 sobre o fundo escuro
+  --text-muted: var(--tm-texto-m-suave); // contraste ≥ 7:1 sobre o fundo escuro
 
   --neon-glow-soft: 0 0 8px rgba(var(--neon-rgb), 0.2);
   --neon-glow-strong: 0 0 8px rgba(var(--neon-rgb), 0.4);

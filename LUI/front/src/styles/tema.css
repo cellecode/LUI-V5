@@ -1,0 +1,252 @@
+/*
+ * Tema claro do LUI, feito a partir do modelo do Figma (Figma Make "LUI").
+ *
+ * Cada cor que antes ficava fixa no código virou uma variável --tm-*. No :root ela tem
+ * exatamente a cor do tema neon escuro (nada muda nele); em html[data-tema='claro'] ela
+ * recebe a cor do modelo claro. Quem liga e desliga o atributo é o TemaService.
+ *
+ * Paleta do modelo: canvas #f6f6f0 · paper #fdfdf9 · ink #182c1a · muted #52614e
+ * line #dfe4d6 · fern #27421b · olive #4f6428 · laurel #677d51 · moss #8f9e69 · pale #edf0e3
+ */
+
+:root {
+  --tm-ambar: #fbbf24;
+  --tm-ambar-2: #facc15;
+  --tm-ambar-3: #f59e0b;
+  --tm-borda-m: #1a3d26;
+  --tm-bronze: #cd7f32;
+  --tm-campo-m: #0f2418;
+  --tm-ciano: #22c7c7;
+  --tm-cinza: #9ca3af;
+  --tm-cinza-2: #6b7280;
+  --tm-cinza-3: #94a3b8;
+  --tm-cinza-4: #7c8793;
+  --tm-cinza-5: #aab2bb;
+  --tm-esmeralda: #059669;
+  --tm-esmeralda-2: #10b981;
+  --tm-fundo: #050f0a;
+  --tm-fundo-2: #020e07;
+  --tm-fundo-3: #051009;
+  --tm-fundo-4: #050a08;
+  --tm-fundo-5: #020805;
+  --tm-info: #3b82f6;
+  --tm-info-2: #60a5fa;
+  --tm-info-3: #38bdf8;
+  --tm-info-m: #3b9cff;
+  --tm-laranja: #f97316;
+  --tm-laranja-2: #fb923c;
+  --tm-laranja-m: #faa500;
+  --tm-mint: #6ee7b7;
+  --tm-musgo: #064e3b;
+  --tm-musgo-tinta: #063c2b;
+  --tm-neon: #39ff14;
+  --tm-neon-escuro: #25cc0d;
+  --tm-neon-hover: #5cff3d;
+  --tm-neon-suave: #78e664;
+  --tm-neon-texto: #c9ffbf;
+  --tm-ouro-m: #f0c020;
+  --tm-painel: #020e07;
+  --tm-perigo: #ef4444;
+  --tm-perigo-m: #ff4d4d;
+  --tm-perigo-texto: #fca5a5;
+  --tm-perigo-texto-2: #fda4af;
+  --tm-perigo-texto-3: #ff9d9d;
+  --tm-perigo-texto-4: #ff7a7a;
+  --tm-perigo-texto-5: #ff6b6b;
+  --tm-perigo-texto-6: #fecaca;
+  --tm-prata: #c0c0c0;
+  --tm-roxo: #7c3aed;
+  --tm-roxo-2: #a78bfa;
+  --tm-sobre-neon: #021108;
+  --tm-sobre-neon-2: #031b0d;
+  --tm-sombra: #000000;
+  --tm-superficie: #06170d;
+  --tm-superficie-2: #0a2114;
+  --tm-superficie-2a: #10271a;
+  --tm-superficie-2m: #0a2010;
+  --tm-superficie-3m: #0f2d18;
+  --tm-superficie-4m: #0f3018;
+  --tm-superficie-a: #0a1c12;
+  --tm-superficie-b: #07170e;
+  --tm-superficie-chat: #1a2620;
+  --tm-superficie-erro: #2a0a0a;
+  --tm-superficie-m: #0a1a10;
+  --tm-superficie-sucesso: #062312;
+  --tm-texto: #ffffff;
+  --tm-texto-m: #e8f5ec;
+  --tm-texto-m-2: #e8f5ea;
+  --tm-texto-m-3: #e6f5ea;
+  --tm-texto-m-4: #a9c9b3;
+  --tm-texto-m-5: #b7d8c0;
+  --tm-texto-m-6: #c9f5d4;
+  --tm-texto-m-7: #8fc79d;
+  --tm-texto-m-8: #8fb59a;
+  --tm-texto-m-apagado: #4d6e57;
+  --tm-texto-m-areia: #d9c98a;
+  --tm-texto-m-fraco: #6ba87b;
+  --tm-texto-m-suave: #86b896;
+  --tm-verde: #00c853;
+}
+
+:root[data-tema='claro'] {
+  --tm-ambar: #9a6b00;
+  --tm-ambar-2: #8f6a00;
+  --tm-ambar-3: #a15c07;
+  --tm-borda-m: #cdd7c1;
+  --tm-bronze: #9c5a22;
+  --tm-campo-m: #ffffff;
+  --tm-ciano: #22807f;
+  --tm-cinza: #6b7468;
+  --tm-cinza-2: #5f6a5c;
+  --tm-cinza-3: #6b7468;
+  --tm-cinza-4: #6b7468;
+  --tm-cinza-5: #5c6659;
+  --tm-esmeralda: #4f6428;
+  --tm-esmeralda-2: #2f7a5a;
+  --tm-fundo: #f6f6f0;
+  --tm-fundo-2: #f1f4ea;
+  --tm-fundo-3: #f6f6f0;
+  --tm-fundo-4: #f6f6f0;
+  --tm-fundo-5: #f6f6f0;
+  --tm-info: #2f62c4;
+  --tm-info-2: #2f62c4;
+  --tm-info-3: #1f7aa6;
+  --tm-info-m: #2a6fc0;
+  --tm-laranja: #b45a1c;
+  --tm-laranja-2: #a5521a;
+  --tm-laranja-m: #a35a12;
+  --tm-mint: #4f6428;
+  --tm-musgo: #dee8ce;
+  --tm-musgo-tinta: #182c1a;
+  --tm-neon: #27421b;
+  --tm-neon-escuro: #1f3516;
+  --tm-neon-hover: #182c1a;
+  --tm-neon-suave: #4f6428;
+  --tm-neon-texto: #27421b;
+  --tm-ouro-m: #8f6a00;
+  --tm-painel: #fdfdf9;
+  --tm-perigo: #b8404c;
+  --tm-perigo-m: #b23a46;
+  --tm-perigo-texto: #9b2c35;
+  --tm-perigo-texto-2: #9b2c35;
+  --tm-perigo-texto-3: #9b2c35;
+  --tm-perigo-texto-4: #9b2c35;
+  --tm-perigo-texto-5: #9b2c35;
+  --tm-perigo-texto-6: #8a2530;
+  --tm-prata: #737c84;
+  --tm-roxo: #6d3ad1;
+  --tm-roxo-2: #6a4bc4;
+  --tm-sobre-neon: #ffffff;
+  --tm-sobre-neon-2: #ffffff;
+  --tm-sombra: rgb(24 44 26 / 0.4);
+  --tm-superficie: #fdfdf9;
+  --tm-superficie-2: #f2f4ed;
+  --tm-superficie-2a: #f2f4ed;
+  --tm-superficie-2m: #f2f4ed;
+  --tm-superficie-3m: #edf0e3;
+  --tm-superficie-4m: #e4eddd;
+  --tm-superficie-a: #fdfdf9;
+  --tm-superficie-b: #fdfdf9;
+  --tm-superficie-chat: #edf0e3;
+  --tm-superficie-erro: #fbe9eb;
+  --tm-superficie-m: #fdfdf9;
+  --tm-superficie-sucesso: #e4eddd;
+  --tm-texto: #182c1a;
+  --tm-texto-m: #182c1a;
+  --tm-texto-m-2: #182c1a;
+  --tm-texto-m-3: #182c1a;
+  --tm-texto-m-4: #3f5040;
+  --tm-texto-m-5: #33452f;
+  --tm-texto-m-6: #27421b;
+  --tm-texto-m-7: #4f6428;
+  --tm-texto-m-8: #52614e;
+  --tm-texto-m-apagado: #8f9e69;
+  --tm-texto-m-areia: #7a6a1f;
+  --tm-texto-m-fraco: #5d7148;
+  --tm-texto-m-suave: #52614e;
+  --tm-verde: #2f7a3a;
+}
+
+/* ─── Gráficos da administração (Chart.js) ─── */
+:root {
+  --tm-g-barra-1: #059669;
+  --tm-g-barra-1-ativa: #10b981;
+  --tm-g-borda-ativa: #39ff14;
+  --tm-g-barra-2: #6ee7b7;
+  --tm-g-barra-2-ativa: #a7f3d0;
+  --tm-g-borda-ativa-2: #ffffff;
+  --tm-g-barra-3: #a7f3d0;
+  --tm-g-barra-3-ativa: #d1fae5;
+  --tm-g-avarias: #ef4444;
+  --tm-g-custo: #f59e0b;
+  --tm-g-ponto-borda: #ffffff;
+}
+
+/* Folhagem do modelo: #4f6428 · #8f9e69 · #a2b681 · #b4c58f · #d9e4b1; alertas do kanban. */
+:root[data-tema='claro'] {
+  --tm-g-barra-1: #4f6428;
+  --tm-g-barra-1-ativa: #677d51;
+  --tm-g-borda-ativa: #182c1a;
+  --tm-g-barra-2: #a2b681;
+  --tm-g-barra-2-ativa: #b4c58f;
+  --tm-g-borda-ativa-2: #182c1a;
+  --tm-g-barra-3: #c3d3af;
+  --tm-g-barra-3-ativa: #d9e4b1;
+  --tm-g-avarias: #bb626c;
+  --tm-g-custo: #c87645;
+  --tm-g-ponto-borda: #fdfdf9;
+  /* Legenda e tooltip em tinta (as cores claras das barras não dão leitura como texto). */
+  --tm-g-legenda: #182c1a;
+}
+
+/* ─── Tokens do Tailwind (global.css) e do motorista (_theme.scss) no tema claro ─── */
+:root[data-tema='claro'] {
+  color-scheme: light;
+
+  --color-lui-bg: #f6f6f0;
+  --color-lui-bg-2: #f1f4ea;
+  --color-lui-surface: #fdfdf9;
+  --color-lui-surface-2: #f2f4ed;
+  --color-lui-line: #dfe4d6;
+  --color-lui-line-strong: #c3d3af;
+  --color-neon: #27421b;
+  --color-mint: #4f6428;
+  --color-verde: #2f7a3a;
+  --color-esmeralda: #4f6428;
+  --color-musgo: #dee8ce;
+  --color-ambar: #9a6b00;
+  --color-perigo: #b8404c;
+  --color-info: #2f62c4;
+  --color-roxo: #6d3ad1;
+  --color-texto: #182c1a;
+  --color-texto-2: rgb(24 44 26 / 0.8);
+  --color-texto-3: #52614e;
+  --color-tinta: #182c1a;
+
+  --neon-rgb: 39, 66, 27;
+}
+
+/* Fundo quadriculado: no claro vira um papel liso com uma grade bem leve. */
+:root[data-tema='claro'] .bg-grade,
+:root[data-tema='claro'] .admin-shell::before {
+  background-image:
+    linear-gradient(rgb(39 66 27 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(39 66 27 / 0.035) 1px, transparent 1px);
+}
+
+/* Ícone do calendário dos campos de data/hora. */
+:root[data-tema='claro'] input[type='date']::-webkit-calendar-picker-indicator,
+:root[data-tema='claro'] input[type='time']::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+/* Transição suave na troca de tema (só a cor; quem pede menos movimento não vê). */
+@media (prefers-reduced-motion: no-preference) {
+  html.trocando-tema,
+  html.trocando-tema * {
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease !important;
+  }
+}

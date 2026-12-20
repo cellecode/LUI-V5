@@ -22,7 +22,7 @@
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .counter {
@@ -30,9 +30,9 @@
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(57, 255, 20, 0.1);
-  color: #39ff14;
-  border: 1px solid rgba(57, 255, 20, 0.2);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
+  color: var(--tm-neon);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 20%, transparent);
 }
 
 .warning-card {
@@ -41,8 +41,8 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: rgba(240, 192, 32, 0.06);
-  border: 1px solid rgba(240, 192, 32, 0.3);
+  background: color-mix(in srgb, var(--tm-ouro-m) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-ouro-m) 30%, transparent);
   margin-bottom: 4px;
 }
 .warning-card lui-icone {
@@ -53,7 +53,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #d9c98a;
+  color: var(--tm-texto-m-areia);
 }
 
 .checklist-item {
@@ -64,17 +64,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 12px;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
   transition: all 0.2s ease;
 }
 .checklist-item.ok {
-  background: rgba(57, 255, 20, 0.06);
-  border-color: rgba(57, 255, 20, 0.3);
+  background: color-mix(in srgb, var(--tm-neon) 6%, transparent);
+  border-color: color-mix(in srgb, var(--tm-neon) 30%, transparent);
 }
 .checklist-item.defeito {
-  background: rgba(255, 77, 77, 0.06);
-  border-color: rgba(255, 77, 77, 0.3);
+  background: color-mix(in srgb, var(--tm-perigo-m) 6%, transparent);
+  border-color: color-mix(in srgb, var(--tm-perigo-m) 30%, transparent);
 }
 
 .item-icon {
@@ -97,14 +97,14 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #39ff14;
+  color: var(--tm-neon);
 }
 
 .item-label {
   flex: 1;
   font-size: 14px;
   font-weight: 500;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
 }
 
 .item-actions {
@@ -123,9 +123,9 @@
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.15s ease;
-  background: #0f2418;
-  color: #86b896;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  color: var(--tm-texto-m-suave);
+  border: 1px solid var(--tm-borda-m);
 }
 .btn-ok:active,
 .btn-defeito:active,
@@ -134,28 +134,28 @@
 }
 
 .btn-ok.active {
-  background: #39ff14;
-  color: #050f0a;
-  border-color: #39ff14;
-  box-shadow: 0 0 8px rgba(57, 255, 20, 0.3);
+  background: var(--tm-neon);
+  color: var(--tm-fundo);
+  border-color: var(--tm-neon);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tm-neon) 30%, transparent);
 }
 
 .btn-defeito.active {
-  background: #ff4d4d;
+  background: var(--tm-perigo-m);
   color: #fff;
-  border-color: #ff4d4d;
-  box-shadow: 0 0 8px rgba(255, 77, 77, 0.3);
+  border-color: var(--tm-perigo-m);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tm-perigo-m) 30%, transparent);
 }
 
 .checklist-item.na {
-  background: rgba(148, 163, 184, 0.06);
-  border-color: rgba(148, 163, 184, 0.3);
+  background: color-mix(in srgb, var(--tm-cinza-3) 6%, transparent);
+  border-color: color-mix(in srgb, var(--tm-cinza-3) 30%, transparent);
 }
 
 .btn-na.active {
-  background: #94a3b8;
-  color: #050f0a;
-  border-color: #94a3b8;
+  background: var(--tm-cinza-3);
+  color: var(--tm-fundo);
+  border-color: var(--tm-cinza-3);
 }
 
 /* ─── Peso coletado ─── */
@@ -166,11 +166,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: #0a1a10;
-  border: 1px solid rgba(57, 255, 20, 0.3);
+  background: var(--tm-superficie-m);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 30%, transparent);
 }
 .peso-card.peso-erro {
-  border-color: rgba(255, 77, 77, 0.5);
+  border-color: color-mix(in srgb, var(--tm-perigo-m) 50%, transparent);
 }
 .peso-label {
   display: flex;
@@ -179,28 +179,28 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #e8f5ea;
+  color: var(--tm-texto-m-2);
 }
 .peso-label lui-icone {
-  color: #39ff14;
+  color: var(--tm-neon);
 }
 .peso-ajuda {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #8fb59a;
+  color: var(--tm-texto-m-8);
 }
 .peso-campo {
   display: flex;
   align-items: center;
   border-radius: 10px;
-  background: #051009;
-  border: 1px solid #1a3d26;
+  background: var(--tm-fundo-3);
+  border: 1px solid var(--tm-borda-m);
   overflow: hidden;
 }
 .peso-campo:focus-within {
-  border-color: #39ff14;
-  box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.2);
+  border-color: var(--tm-neon);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tm-neon) 20%, transparent);
 }
 .peso-campo input {
   flex: 1;
@@ -209,26 +209,26 @@
   background: transparent;
   border: 0;
   outline: none;
-  color: #e8f5ea;
+  color: var(--tm-texto-m-2);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 18px;
   font-weight: 700;
 }
 .peso-campo input::placeholder {
-  color: #4d6e57;
+  color: var(--tm-texto-m-apagado);
   font-weight: 400;
 }
 .peso-unidade {
   padding: 0 14px;
   font-size: 14px;
   font-weight: 700;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 .peso-status {
   margin: 0;
   font-size: 12px;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 .peso-erro .peso-status {
-  color: #ff7a7a;
+  color: var(--tm-perigo-texto-4);
 }

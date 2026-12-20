@@ -78,7 +78,7 @@
       <div class="relative cartao hidden overflow-x-auto rolagem-fina lg:block">
         <table class="w-full text-left text-sm">
           <thead
-            class="border-b border-lui-line bg-white/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
+            class="border-b border-lui-line bg-tinta/[0.02] text-[11px] font-black uppercase tracking-wider text-texto-3"
           >
             <tr>
               <th scope="col" class="w-10 px-3 py-3">#</th>
@@ -91,7 +91,9 @@
             @for (p of pontos.controls; track p; let i = $index) {
               <tr
                 class="border-b border-lui-line/60 last:border-0"
-                [style.background]="erroDoPonto(p) ? 'rgb(239 68 68 / 0.1)' : null"
+                [style.background]="
+                  erroDoPonto(p) ? 'color-mix(in srgb, var(--tm-perigo) 10%, transparent)' : null
+                "
               >
                 <td class="px-3 py-2 text-xs font-black text-texto-3">{{ i + 1 }}</td>
                 <td class="px-1 py-1.5">
@@ -154,7 +156,9 @@
         @for (p of pontos.controls; track p; let i = $index) {
           <li
             class="cartao p-4"
-            [style.border-color]="erroDoPonto(p) ? 'rgb(239 68 68 / 0.6)' : null"
+            [style.border-color]="
+              erroDoPonto(p) ? 'color-mix(in srgb, var(--tm-perigo) 60%, transparent)' : null
+            "
           >
             <div class="mb-3 flex items-center justify-between">
               <span class="text-sm font-black text-mint">Ponto {{ i + 1 }}</span>

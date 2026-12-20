@@ -4,7 +4,7 @@
 
 .viagem {
   min-height: 100dvh;
-  background: #050f0a;
+  background: var(--tm-fundo);
   position: relative;
 }
 
@@ -14,8 +14,8 @@
   opacity: 0.05;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(57, 255, 20, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(57, 255, 20, 0.4) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -27,7 +27,7 @@
   gap: 0.75rem;
   padding: 1.5rem 1rem 1rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid rgba(57, 255, 20, 0.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--tm-neon) 15%, transparent);
 }
 
 .viagem__back-btn {
@@ -38,8 +38,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #0f2418;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  border: 1px solid var(--tm-borda-m);
   cursor: pointer;
   transition: transform 0.15s ease;
 
@@ -53,14 +53,14 @@
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .viagem__title {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
 }
 
 .viagem__content {
@@ -81,8 +81,8 @@
   div {
     border-radius: 0.75rem;
     padding: 0.75rem;
-    background: #0a1a10;
-    border: 1px solid #1a3d26;
+    background: var(--tm-superficie-m);
+    border: 1px solid var(--tm-borda-m);
   }
 
   dt {
@@ -90,14 +90,14 @@
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #86b896;
+    color: var(--tm-texto-m-suave);
   }
 
   dd {
     margin: 0.25rem 0 0;
     font-size: 0.875rem;
     font-weight: 700;
-    color: #e8f5ec;
+    color: var(--tm-texto-m);
   }
 }
 
@@ -109,9 +109,9 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: rgba(57, 255, 20, 0.08);
-  border: 1px solid rgba(57, 255, 20, 0.3);
-  color: #39ff14;
+  background: color-mix(in srgb, var(--tm-neon) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 30%, transparent);
+  color: var(--tm-neon);
   cursor: pointer;
 }
 
@@ -120,9 +120,9 @@
   border-radius: 0.75rem;
   padding: 1.25rem;
   text-align: center;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
-  color: #6ba87b;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
+  color: var(--tm-texto-m-fraco);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -130,5 +130,5 @@
 
 .viagem__aviso-titulo {
   font-weight: 700;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
 }

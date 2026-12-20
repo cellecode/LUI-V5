@@ -1,6 +1,6 @@
 .perfil {
   min-height: 100dvh;
-  background: var(--background, #050f0a);
+  background: var(--background, var(--tm-fundo));
   position: relative;
 }
 
@@ -10,8 +10,8 @@
   opacity: 0.05;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(57, 255, 20, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(57, 255, 20, 0.4) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tm-neon) 40%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -23,7 +23,7 @@
   gap: 0.75rem;
   padding: 1.5rem 1rem 1rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid rgba(57, 255, 20, 0.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--tm-neon) 15%, transparent);
 }
 
 .perfil__back-btn {
@@ -34,8 +34,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #0f2418;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  border: 1px solid var(--tm-borda-m);
   transition: transform 0.15s ease;
 
   &:active {
@@ -46,7 +46,7 @@
 .perfil__title {
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--foreground, #e8f5ec);
+  color: var(--foreground, var(--tm-texto-m));
 }
 
 .perfil__content {
@@ -73,8 +73,8 @@
   height: 6rem;
   border-radius: 9999px;
   overflow: hidden;
-  border: 2px solid #39ff14;
-  box-shadow: 0 0 16px rgba(57, 255, 20, 0.3);
+  border: 2px solid var(--tm-neon);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--tm-neon) 30%, transparent);
 
   img {
     width: 100%;
@@ -88,8 +88,8 @@
     place-items: center;
     width: 100%;
     height: 100%;
-    background: #0f2418;
-    color: #39ff14;
+    background: var(--tm-campo-m);
+    color: var(--tm-neon);
     font-size: 1.75rem;
     font-weight: 700;
   }
@@ -105,7 +105,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #39ff14;
+  background: var(--tm-neon);
   border: none;
   transition: transform 0.15s ease;
 
@@ -122,9 +122,9 @@
   font-size: 0.75rem;
   padding: 0.375rem 0.75rem;
   border-radius: 9999px;
-  background: rgba(57, 255, 20, 0.1);
-  color: #39ff14;
-  border: 1px solid #39ff14;
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
+  color: var(--tm-neon);
+  border: 1px solid var(--tm-neon);
 }
 
 .perfil__name-block {
@@ -134,20 +134,20 @@
 .perfil__name {
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--foreground, #e8f5ec);
+  color: var(--foreground, var(--tm-texto-m));
 }
 
 .perfil__matricula {
   font-size: 0.75rem;
   font-family: monospace;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
 }
 
 .perfil__label {
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
   margin-bottom: 0.25rem;
 }
 
@@ -158,14 +158,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
 }
 
 .perfil__level-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #39ff14;
+  color: var(--tm-neon);
 }
 
 .perfil__level-progress {
@@ -177,19 +177,19 @@
   height: 0.5rem;
   border-radius: 9999px;
   overflow: hidden;
-  background: #0f2418;
+  background: var(--tm-campo-m);
 }
 
 .perfil__level-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #25cc0d, #39ff14);
-  box-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+  background: linear-gradient(90deg, var(--tm-neon-escuro), var(--tm-neon));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--tm-neon) 50%, transparent);
 }
 
 .perfil__level-xp {
   font-size: 0.75rem;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
   margin-top: 0.25rem;
 }
 
@@ -203,17 +203,17 @@
 .perfil__stat-card {
   border-radius: 0.75rem;
   padding: 1rem;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
 }
 
 .perfil__stat-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--foreground, #e8f5ec);
+  color: var(--foreground, var(--tm-texto-m));
 
   &--gold {
-    color: #f0c020;
+    color: var(--tm-ouro-m);
   }
 }
 
@@ -221,8 +221,8 @@
   border-radius: 1rem;
   padding: 1rem;
   margin-bottom: 1.5rem;
-  background: rgba(255, 77, 77, 0.05);
-  border: 1px solid rgba(255, 77, 77, 0.2);
+  background: color-mix(in srgb, var(--tm-perigo-m) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-perigo-m) 20%, transparent);
 }
 
 .perfil__occurrences-header {
@@ -235,7 +235,7 @@
 .perfil__occurrences-title {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--foreground, #e8f5ec);
+  color: var(--foreground, var(--tm-texto-m));
 }
 
 .perfil__occurrences-grid {
@@ -247,18 +247,18 @@
 .perfil__occurrence-box {
   border-radius: 0.5rem;
   padding: 0.5rem;
-  background: rgba(255, 77, 77, 0.1);
+  background: color-mix(in srgb, var(--tm-perigo-m) 10%, transparent);
 }
 
 .perfil__occurrence-label {
   font-size: 0.75rem;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
 }
 
 .perfil__occurrence-value {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #ff4d4d;
+  color: var(--tm-perigo-m);
 }
 
 .perfil__section {
@@ -270,7 +270,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
   margin-bottom: 0.75rem;
 }
 
@@ -287,8 +287,8 @@
   padding: 0.75rem;
   text-align: center;
   min-width: fit-content;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
 }
 
 .perfil__badge-icon {
@@ -299,12 +299,12 @@
 .perfil__badge-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--foreground, #e8f5ec);
+  color: var(--foreground, var(--tm-texto-m));
 }
 
 .perfil__badge-desc {
   font-size: 0.75rem;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
   margin-top: 0.125rem;
 }
 
@@ -320,19 +320,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
 }
 
 .perfil__journey-date {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--foreground, #e8f5ec);
+  color: var(--foreground, var(--tm-texto-m));
 }
 
 .perfil__journey-distance {
   font-size: 0.75rem;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
 }
 
 .perfil__journey-right {
@@ -342,12 +342,12 @@
 .perfil__journey-xp {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #39ff14;
+  color: var(--tm-neon);
 }
 
 .perfil__journey-status {
   font-size: 0.75rem;
-  color: var(--muted-foreground, #86b896);
+  color: var(--muted-foreground, var(--tm-texto-m-suave));
 }
 
 .perfil__logout-btn {
@@ -362,9 +362,9 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: rgba(255, 77, 77, 0.05);
-  color: #ff4d4d;
-  border: 1px solid rgba(255, 77, 77, 0.3);
+  background: color-mix(in srgb, var(--tm-perigo-m) 5%, transparent);
+  color: var(--tm-perigo-m);
+  border: 1px solid color-mix(in srgb, var(--tm-perigo-m) 30%, transparent);
   transition: all 0.15s ease;
 
   &:active {
@@ -388,7 +388,7 @@
   }
 
   &:hover {
-    border-color: rgba(57, 255, 20, 0.35);
+    border-color: color-mix(in srgb, var(--tm-neon) 35%, transparent);
   }
 
   &:active {
@@ -399,8 +399,8 @@
 /* Alterar dados pessoais */
 .perfil__dados {
   border-radius: 0.75rem;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
   overflow: hidden;
 }
 
@@ -426,12 +426,12 @@
 .perfil__dados-titulo {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
 }
 
 .perfil__dados-sub {
   font-size: 0.75rem;
-  color: #86b896;
+  color: var(--tm-texto-m-suave);
 }
 
 .perfil__dados-seta {
@@ -448,7 +448,7 @@
   flex-direction: column;
   gap: 1rem;
   padding: 0 0.875rem 1rem;
-  border-top: 1px solid #1a3d26;
+  border-top: 1px solid var(--tm-borda-m);
 }
 
 .perfil__form {
@@ -463,7 +463,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .perfil__campo {
@@ -473,20 +473,20 @@
   padding: 0.7rem 0.85rem;
   font: inherit;
   font-size: 0.9rem;
-  background: #050f0a;
-  border: 1px solid #1a3d26;
-  color: #e8f5ec;
+  background: var(--tm-fundo);
+  border: 1px solid var(--tm-borda-m);
+  color: var(--tm-texto-m);
 
   &:focus {
     outline: none;
-    border-color: rgba(57, 255, 20, 0.5);
+    border-color: color-mix(in srgb, var(--tm-neon) 50%, transparent);
   }
 }
 
 .perfil__campo-erro {
   margin: 0;
   font-size: 0.75rem;
-  color: #ff4d4d;
+  color: var(--tm-perigo-m);
 }
 
 .perfil__form-btn {
@@ -497,8 +497,8 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: #39ff14;
-  color: #050f0a;
+  background: var(--tm-neon);
+  color: var(--tm-fundo);
   border: 0;
   cursor: pointer;
 
@@ -513,14 +513,14 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 1rem;
-  border-top: 1px solid #1a3d26;
+  border-top: 1px solid var(--tm-borda-m);
 }
 
 .perfil__mostrar {
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #39ff14;
+  color: var(--tm-neon);
   background: transparent;
   border: 0;
   cursor: pointer;

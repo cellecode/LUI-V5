@@ -1,9 +1,14 @@
 <div
   (click)="onClick.emit()"
   class="quick-card"
-  [style.border]="'1px solid ' + (accent ? 'rgba(240,192,32,0.3)' : 'rgba(57,255,20,0.15)')"
+  [style.border]="
+    '1px solid ' +
+    (accent
+      ? 'color-mix(in srgb, var(--tm-ouro-m) 30%, transparent)'
+      : 'color-mix(in srgb, var(--tm-neon) 15%, transparent)')
+  "
 >
-  <div class="quick-card__icon" [style.color]="accent ? '#f0c020' : '#39ff14'">
+  <div class="quick-card__icon" [style.color]="accent ? 'var(--tm-ouro-m)' : 'var(--tm-neon)'">
     <lui-icone [nome]="icon" [tamanho]="22" />
   </div>
   <div>
@@ -13,7 +18,7 @@
   <lui-icone
     nome="ChevronRight"
     [tamanho]="14"
-    cor="var(--muted-foreground, #86b896)"
+    cor="var(--muted-foreground, var(--tm-texto-m-suave))"
     class="quick-card__chevron"
   />
 </div>

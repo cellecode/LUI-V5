@@ -27,6 +27,7 @@
             ],
             "styles": [
               "node_modules/@angular/cdk/overlay-prebuilt.css",
+              "src/styles/tema.css",
               "src/styles/global.css",
               "src/styles/motorista.scss",
               "src/styles/administracao.css"
@@ -42,7 +43,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "8kB",
+                  "maximumWarning": "10kB",
                   "maximumError": "16kB"
                 }
               ],

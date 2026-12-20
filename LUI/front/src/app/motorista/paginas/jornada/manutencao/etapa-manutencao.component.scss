@@ -24,9 +24,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(57, 255, 20, 0.1);
-  border: 2px solid #39ff14;
-  box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
+  border: 2px solid var(--tm-neon);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--tm-neon) 20%, transparent);
 }
 .ok-text {
   text-align: center;
@@ -35,26 +35,26 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: #39ff14;
+  color: var(--tm-neon);
 }
 .ok-subtitle {
   margin: 4px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #a9c9b3;
+  color: var(--tm-texto-m-4);
 }
 .ok-hint {
   width: 100%;
   border-radius: 16px;
   padding: 16px;
-  background: rgba(57, 255, 20, 0.05);
-  border: 1px solid rgba(57, 255, 20, 0.2);
+  background: color-mix(in srgb, var(--tm-neon) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 20%, transparent);
 }
 .ok-hint p {
   margin: 0;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 12px;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
   text-align: center;
 }
 
@@ -65,8 +65,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: rgba(255, 77, 77, 0.06);
-  border: 1px solid rgba(255, 77, 77, 0.3);
+  background: color-mix(in srgb, var(--tm-perigo-m) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-perigo-m) 30%, transparent);
 }
 .defeitos-header {
   display: flex;
@@ -78,7 +78,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #ff4d4d;
+  color: var(--tm-perigo-m);
 }
 .defeito-row {
   display: flex;
@@ -87,13 +87,13 @@
 }
 .defeito-label {
   font-size: 13px;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
   flex: 1;
 }
 .defeito-origem {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
-  color: #ff9d9d;
+  color: var(--tm-perigo-texto-3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -105,15 +105,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(57, 255, 20, 0.06);
-  border: 1px solid rgba(57, 255, 20, 0.2);
+  background: color-mix(in srgb, var(--tm-neon) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 20%, transparent);
 }
 .dot {
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: #39ff14;
-  box-shadow: 0 0 6px #39ff14;
+  background: var(--tm-neon);
+  box-shadow: 0 0 6px var(--tm-neon);
 }
 .info-label {
   margin: 0;
@@ -121,7 +121,7 @@
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #39ff14;
+  color: var(--tm-neon);
 }
 
 /* Tipo de defeito */
@@ -131,7 +131,7 @@
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 .tipo-grid {
   display: grid;
@@ -146,18 +146,18 @@
   text-align: center;
   cursor: pointer;
   transition: all 0.15s ease;
-  background: #0a1a10;
-  color: #6ba87b;
-  border: 1.5px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  color: var(--tm-texto-m-fraco);
+  border: 1.5px solid var(--tm-borda-m);
 }
 .tipo-btn:active {
   transform: scale(0.9);
 }
 .tipo-btn.active {
-  background: rgba(255, 77, 77, 0.12);
-  color: #ff4d4d;
-  border-color: #ff4d4d;
-  box-shadow: 0 0 10px rgba(255, 77, 77, 0.2);
+  background: color-mix(in srgb, var(--tm-perigo-m) 12%, transparent);
+  color: var(--tm-perigo-m);
+  border-color: var(--tm-perigo-m);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tm-perigo-m) 20%, transparent);
 }
 
 /* Descrição */
@@ -168,17 +168,17 @@
   font-size: 14px;
   line-height: 1.5;
   resize: none;
-  background: #0f2418;
-  color: #e8f5ec;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  color: var(--tm-texto-m);
+  border: 1px solid var(--tm-borda-m);
   outline: none;
   box-sizing: border-box;
 }
 .desc-textarea::placeholder {
-  color: #86b896;
+  color: var(--tm-texto-m-suave);
 }
 .desc-textarea:not(:placeholder-shown) {
-  border-color: rgba(255, 77, 77, 0.4);
+  border-color: color-mix(in srgb, var(--tm-perigo-m) 40%, transparent);
 }
 
 .section-label .hint {

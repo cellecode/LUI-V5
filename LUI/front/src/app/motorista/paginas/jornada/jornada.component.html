@@ -6,7 +6,7 @@
   <div class="topbar">
     @if (podeVoltar()) {
       <button type="button" class="back-btn" (click)="handleBack()" aria-label="Voltar">
-        <lui-icone nome="ChevronLeft" [tamanho]="18" cor="#39ff14" />
+        <lui-icone nome="ChevronLeft" [tamanho]="18" cor="var(--tm-neon)" />
       </button>
     }
     <div class="topbar-text">
@@ -14,7 +14,7 @@
       <h1 class="title">{{ steps[step()].label }}</h1>
     </div>
     <button type="button" class="home-btn" (click)="irParaInicio()" aria-label="Ir para o início">
-      <lui-icone nome="Home" [tamanho]="18" cor="#39ff14" [espessura]="1.8" />
+      <lui-icone nome="Home" [tamanho]="18" cor="var(--tm-neon)" [espessura]="1.8" />
       <span>Início</span>
     </button>
   </div>
@@ -26,7 +26,7 @@
         <div class="stepper-item" [class.last]="last">
           <div class="stepper-dot" [class.done]="isDone(i)" [class.active]="isActive(i)">
             @if (isDone(i)) {
-              <lui-icone nome="Check" [tamanho]="12" cor="#050f0a" [espessura]="3" />
+              <lui-icone nome="Check" [tamanho]="12" cor="var(--tm-fundo)" [espessura]="3" />
             } @else {
               {{ s.short }}
             }

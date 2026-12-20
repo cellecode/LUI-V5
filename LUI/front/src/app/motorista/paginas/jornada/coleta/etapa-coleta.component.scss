@@ -22,7 +22,7 @@
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .counter {
@@ -30,9 +30,9 @@
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(57, 255, 20, 0.1);
-  color: #39ff14;
-  border: 1px solid rgba(57, 255, 20, 0.2);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
+  color: var(--tm-neon);
+  border: 1px solid color-mix(in srgb, var(--tm-neon) 20%, transparent);
 }
 
 .ponto-card {
@@ -41,13 +41,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #0a1a10;
-  border: 1px solid #1a3d26;
+  background: var(--tm-superficie-m);
+  border: 1px solid var(--tm-borda-m);
   transition: all 0.2s ease;
 }
 .ponto-card.coletado {
-  background: rgba(57, 255, 20, 0.05);
-  border-color: rgba(57, 255, 20, 0.35);
+  background: color-mix(in srgb, var(--tm-neon) 5%, transparent);
+  border-color: color-mix(in srgb, var(--tm-neon) 35%, transparent);
 }
 
 .ponto-head {
@@ -65,12 +65,12 @@
   justify-content: center;
   flex-shrink: 0;
   margin-top: 2px;
-  background: #0f2418;
-  border: 1.5px solid #1a3d26;
+  background: var(--tm-campo-m);
+  border: 1.5px solid var(--tm-borda-m);
 }
 .ponto-icon.coletado {
-  background: rgba(57, 255, 20, 0.15);
-  border-color: #39ff14;
+  background: color-mix(in srgb, var(--tm-neon) 15%, transparent);
+  border-color: var(--tm-neon);
 }
 
 .ponto-info {
@@ -80,13 +80,13 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #e8f5ec;
+  color: var(--tm-texto-m);
 }
 .ponto-rua {
   margin: 2px 0 0;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 12px;
-  color: #6ba87b;
+  color: var(--tm-texto-m-fraco);
 }
 
 .foto-btn {
@@ -100,30 +100,30 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
-  background: #0f2418;
-  color: #e8f5ec;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  color: var(--tm-texto-m);
+  border: 1px solid var(--tm-borda-m);
 }
 .foto-btn:active {
   transform: scale(0.97);
 }
 .foto-btn.capturada {
-  background: rgba(57, 255, 20, 0.1);
-  color: #39ff14;
-  border-color: rgba(57, 255, 20, 0.4);
+  background: color-mix(in srgb, var(--tm-neon) 10%, transparent);
+  color: var(--tm-neon);
+  border-color: color-mix(in srgb, var(--tm-neon) 40%, transparent);
 }
 
 .obs-input {
   border-radius: 12px;
   padding: 10px 12px;
   font-size: 14px;
-  background: #0f2418;
-  color: #e8f5ec;
-  border: 1px solid #1a3d26;
+  background: var(--tm-campo-m);
+  color: var(--tm-texto-m);
+  border: 1px solid var(--tm-borda-m);
   outline: none;
 }
 .obs-input::placeholder {
-  color: #86b896;
+  color: var(--tm-texto-m-suave);
 }
 
 .marcar-btn {
@@ -136,14 +136,14 @@
   border: none;
   cursor: pointer;
   transition: all 0.15s ease;
-  background: #39ff14;
-  color: #050f0a;
+  background: var(--tm-neon);
+  color: var(--tm-fundo);
 }
 .marcar-btn:active {
   transform: scale(0.97);
 }
 .marcar-btn:disabled {
-  background: #1a3d26;
-  color: #86b896;
+  background: var(--tm-borda-m);
+  color: var(--tm-texto-m-suave);
   cursor: not-allowed;
 }
