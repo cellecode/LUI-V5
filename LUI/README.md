@@ -57,7 +57,7 @@ O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF C
 | Banco | PostgreSQL 15+ (em produção, Supabase) |
 | Front | Angular 22 (componentes standalone, signals, sem zone.js), Angular CDK (arrastar e soltar, menus), Tailwind CSS 4, Chart.js, ícones Lucide |
 | Testes | xUnit (API), Vitest (Angular) |
-| Hospedagem | Vercel (front), Render com Docker (API), Supabase (banco PostgreSQL), Cloudflare R2 (fotos) |
+| Hospedagem | Vercel (front), Render com Docker (API), Supabase (banco PostgreSQL e fotos no Storage) |
 
 ## Estrutura do repositório
 
@@ -72,7 +72,7 @@ LUI/
 │   ├── Mapeamentos/             conversão entidade <-> DTO
 │   ├── Data/                    AppDbContext, configurações das tabelas e semente inicial
 │   ├── Migrations/              migrations do EF Core (aplicadas sozinhas ao subir)
-│   ├── Armazenamento/           onde ficam as fotos (bucket S3 como o Cloudflare R2, ou o banco no ambiente local)
+│   ├── Armazenamento/           onde ficam as fotos (bucket S3 como o Supabase Storage ou o Cloudflare R2, ou o banco no ambiente local)
 │   ├── Configuracao/            extensões do Program.cs (banco, JWT, Swagger, limite de login, armazenamento)
 │   ├── Seguranca/               políticas por perfil, claims e validação da sessão
 │   ├── Filtros/                 tratamento de erros e bloqueio do primeiro acesso
@@ -258,8 +258,8 @@ JSON da coluna `FotosJson`:
   PDF, ranking), sem login extra nem link que expira. Cada arquivo tem um nome aleatório impossível de adivinhar.
 - Ao trocar ou remover a foto de perfil ou a logo, a imagem antiga é apagada do bucket.
 - Pastas no bucket: `viagens/<id da viagem>/`, `perfis/<id do usuário>/` e `empresa/`.
-- A API fala com o bucket pelo **protocolo S3**, então funciona com **Cloudflare R2** (o padrão do projeto),
-  Supabase Storage, Backblaze B2 ou Amazon S3. Para trocar de serviço basta mudar as variáveis
+- A API fala com o bucket pelo **protocolo S3**, então funciona com **Supabase Storage** (o padrão do projeto),
+  Cloudflare R2, Backblaze B2 ou Amazon S3. Para trocar de serviço basta mudar as variáveis
   `Armazenamento__*` no Render, sem alterar código.
 - **Sem armazenamento configurado** (como no desenvolvimento local), as imagens continuam no banco, como antes.
   Em produção, a API avisa no log se isso acontecer.
@@ -378,7 +378,7 @@ Em produção o LUI fica em quatro serviços:
 ```
 Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docker) ──> Supabase (PostgreSQL)
     │                                                │
-    └──────────── fotos (URL pública) ───────> Cloudflare R2 <── envio das fotos
+    └──────────── fotos (URL pública) ───────> Supabase Storage <── envio das fotos
 ```
 
 A Vercel serve as telas e repassa toda chamada `/api/...` para a API no Render (`LUI/front/vercel.json`).
@@ -399,15 +399,19 @@ Para o navegador, tudo fica na mesma origem, então não é preciso liberar CORS
 As tabelas são criadas sozinhas pela API no primeiro start (migrations). No plano gratuito, o Supabase pausa
 o projeto depois de alguns dias sem nenhum acesso; ele volta pelo botão **Restore** no painel.
 
-### 2. Fotos no Cloudflare R2
+### 2. Fotos no Supabase Storage
 
-1. Em https://dash.cloudflare.com, abra **R2 Object Storage** e crie um bucket (ex.: `lui-fotos`).
-2. No bucket, em **Settings > Public access**, habilite o acesso público (**R2.dev subdomain** ou um domínio
-   próprio). Anote o endereço público, ex.: `https://pub-xxxx.r2.dev`. A Cloudflare recomenda um domínio próprio
-   para uso em produção.
-3. Em **R2 > Manage API tokens**, crie um token com permissão **Object Read & Write** só para esse bucket.
-   Anote o **Access Key ID**, o **Secret Access Key** e o endpoint
-   `https://<ID_DA_CONTA>.r2.cloudflarestorage.com`.
+1. No mesmo projeto do Supabase, abra **Storage** e clique em **New bucket**. Dê o nome `lui-fotos` e marque
+   **Public bucket** (é o que permite a qualquer funcionário abrir as fotos pelo link).
+2. Em **Storage > S3** (seção Configuration), confira se a conexão pelo protocolo S3 está ligada e anote a
+   **Region** (ex.: `us-west-1`).
+3. Ainda nessa tela, em **S3 Access Keys**, clique em **New access key**. Anote o **Access key ID** e o
+   **Secret access key** (o secret só aparece uma vez). Não use as chaves de API `sb_publishable_` e `sb_secret_`:
+   elas não servem para o S3.
+
+Prefere o Cloudflare R2 (mais espaço grátis, mas pede cartão)? Crie o bucket em **R2 Object Storage**, habilite o
+acesso público (**R2.dev subdomain**), crie um token **Object Read & Write** e use os valores de R2 da tabela de
+variáveis abaixo.
 
 ### 3. API no Render
 
@@ -416,10 +420,11 @@ o projeto depois de alguns dias sem nenhum acesso; ele volta pelo botão **Resto
 2. Preencha as variáveis pedidas:
    - `ConnectionStrings__ConexaoBanco`: a connection string do passo 1;
    - `Admin__SenhaInicial`: a senha do administrador `admin` (use uma senha forte);
-   - `Armazenamento__ServiceUrl`: o endpoint do R2 (`https://<ID_DA_CONTA>.r2.cloudflarestorage.com`);
-   - `Armazenamento__Bucket`: o nome do bucket (ex.: `lui-fotos`);
-   - `Armazenamento__ChaveAcesso` e `Armazenamento__ChaveSecreta`: o Access Key ID e o Secret Access Key;
-   - `Armazenamento__UrlPublica`: o endereço público do bucket (ex.: `https://pub-xxxx.r2.dev`).
+   - `Armazenamento__ServiceUrl`: `https://<ID_DO_PROJETO>.storage.supabase.co/storage/v1/s3`;
+   - `Armazenamento__Regiao`: a região do passo 2 (ex.: `us-west-1`);
+   - `Armazenamento__Bucket`: `lui-fotos`;
+   - `Armazenamento__ChaveAcesso` e `Armazenamento__ChaveSecreta`: o Access key ID e o Secret access key;
+   - `Armazenamento__UrlPublica`: `https://<ID_DO_PROJETO>.supabase.co/storage/v1/object/public/lui-fotos`.
    O `Jwt__Key` é gerado pelo próprio Render.
 3. Espere o deploy e abra `https://lui-api.onrender.com/health`. Deve responder `"status": "online"`.
 
@@ -444,12 +449,12 @@ A cada push na `main`, a Vercel e o Render publicam a versão nova sozinhos.
 | `Admin__SenhaInicial` | Senha do primeiro administrador |
 | `PORT` | Porta (o Render informa sozinho) |
 | `Swagger__Habilitado` | Opcional. `true` liga o Swagger em produção |
-| `Armazenamento__ServiceUrl` | Endpoint S3 do bucket (R2: `https://<ID_DA_CONTA>.r2.cloudflarestorage.com`) |
-| `Armazenamento__Regiao` | Região da assinatura S3 (R2: `auto`) |
+| `Armazenamento__ServiceUrl` | Endpoint S3 (Supabase: `https://<ID_DO_PROJETO>.storage.supabase.co/storage/v1/s3`; R2: `https://<ID_DA_CONTA>.r2.cloudflarestorage.com`) |
+| `Armazenamento__Regiao` | Região da assinatura S3 (Supabase: a região do projeto, ex.: `us-west-1`; R2: `auto`) |
 | `Armazenamento__Bucket` | Nome do bucket |
 | `Armazenamento__ChaveAcesso` | Access Key ID |
 | `Armazenamento__ChaveSecreta` | Secret Access Key |
-| `Armazenamento__UrlPublica` | Endereço público do bucket, de onde as fotos são abertas |
+| `Armazenamento__UrlPublica` | Endereço público do bucket (Supabase: `https://<ID_DO_PROJETO>.supabase.co/storage/v1/object/public/<BUCKET>`; R2: `https://pub-xxxx.r2.dev`) |
 
 Nenhum segredo de produção vai para o repositório.
 

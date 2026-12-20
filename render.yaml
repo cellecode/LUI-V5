@@ -20,14 +20,20 @@ services:
       # Chave do token JWT: o Render gera uma aleatoria.
       - key: Jwt__Key
         generateValue: true
-      # Fotos (viagens, perfil e logo) num bucket compativel com S3. Cloudflare R2:
+      # Fotos (viagens, perfil e logo) num bucket compativel com S3.
+      # Supabase Storage:
+      #   ServiceUrl = https://<ID_DO_PROJETO>.storage.supabase.co/storage/v1/s3
+      #   Regiao     = regiao do projeto (ex.: us-west-1)
+      #   UrlPublica = https://<ID_DO_PROJETO>.supabase.co/storage/v1/object/public/<BUCKET>
+      # Cloudflare R2:
       #   ServiceUrl = https://<ID_DA_CONTA>.r2.cloudflarestorage.com
+      #   Regiao     = auto
       #   UrlPublica = https://pub-xxxx.r2.dev (ou dominio proprio)
-      # Para trocar de servico (Supabase, B2, S3) basta mudar estes valores.
+      # Para trocar de servico basta mudar estes valores.
       - key: Armazenamento__ServiceUrl
         sync: false
       - key: Armazenamento__Regiao
-        value: auto
+        sync: false
       - key: Armazenamento__Bucket
         sync: false
       - key: Armazenamento__ChaveAcesso
