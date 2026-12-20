@@ -87,7 +87,7 @@ export class AdministracaoService {
     }
   }
 
-  async alternarAcesso(id: string): Promise<void> {
+  async alternarAcesso(id: number): Promise<void> {
     const atual = this.funcionarios().find((f) => f.id === id);
     if (!atual) return;
     await this.patch(this.funcionarios, `funcionarios/${id}`, id, { ativo: !atual.ativo });
@@ -100,10 +100,10 @@ export class AdministracaoService {
   }
 
   /** Atualização otimista: muda na hora e desfaz se a API recusar. */
-  private async patch<T extends { id: string }>(
+  private async patch<T extends { id: number | string }>(
     lista: WritableSignal<T[]>,
     caminho: string,
-    id: string,
+    id: T['id'],
     mudancas: Partial<T>,
   ): Promise<void> {
     const anterior = lista();

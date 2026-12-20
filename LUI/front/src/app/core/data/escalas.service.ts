@@ -8,7 +8,7 @@ import { mensagemDeErro } from './erros';
 export class EscalasService extends ColecaoStore<Escala> {
   protected readonly recurso = 'escalas';
 
-  obter(id: string): Observable<Escala> {
+  obter(id: number | string): Observable<Escala> {
     return this.http.get<Escala>(`${this.url}/${id}`);
   }
 
@@ -17,7 +17,7 @@ export class EscalasService extends ColecaoStore<Escala> {
     return this.http.get<Condutor[]>(`${this.url}/condutores`);
   }
 
-  async salvar(id: string | null, dados: DadosEscala): Promise<Escala> {
+  async salvar(id: number | null, dados: DadosEscala): Promise<Escala> {
     try {
       const escala = await firstValueFrom(
         id
@@ -37,7 +37,7 @@ export class EscalasService extends ColecaoStore<Escala> {
     }
   }
 
-  remover(id: string): Promise<void> {
+  remover(id: number): Promise<void> {
     return this.removerOtimista(id, 'Escala excluída.');
   }
 }

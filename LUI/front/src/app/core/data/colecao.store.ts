@@ -13,7 +13,7 @@ export type EstadoCarga = 'ocioso' | 'carregando' | 'pronto' | 'erro';
  * Store base para coleções vindas da API:
  * estado de carregamento, erro, cache em signal e atualizações otimistas.
  */
-export abstract class ColecaoStore<T extends { id: string }> {
+export abstract class ColecaoStore<T extends { id: string | number }> {
   protected readonly http = inject(HttpClient);
   protected readonly toast = inject(ToastService);
   protected readonly fila = inject(FilaOfflineService);
@@ -75,7 +75,7 @@ export abstract class ColecaoStore<T extends { id: string }> {
 
   /** Aplica a mudança na hora e desfaz se a API recusar. */
   protected async atualizarOtimista(
-    id: string,
+    id: T['id'],
     mudancas: Partial<T>,
     sucesso?: string,
   ): Promise<T> {
@@ -106,7 +106,7 @@ export abstract class ColecaoStore<T extends { id: string }> {
     }
   }
 
-  protected async removerOtimista(id: string, sucesso?: string): Promise<void> {
+  protected async removerOtimista(id: T['id'], sucesso?: string): Promise<void> {
     const anterior = this.itens();
     this.itens.update((lista) => lista.filter((x) => x.id !== id));
     try {

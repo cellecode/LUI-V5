@@ -84,8 +84,14 @@
                   <li
                     cdkDrag
                     [cdkDragData]="t"
+                    [cdkDragDisabled]="t.status === 'concluido'"
                     [cdkDragStartDelay]="{ touch: 250, mouse: 0 }"
-                    class="cartao cursor-grab bg-lui-surface p-3 active:cursor-grabbing"
+                    class="cartao bg-lui-surface p-3"
+                    [class]="
+                      t.status === 'concluido'
+                        ? 'cursor-default'
+                        : 'cursor-grab active:cursor-grabbing'
+                    "
                   >
                     <div class="flex items-start gap-1">
                       <p class="flex-1 pt-1.5 text-sm font-black leading-snug">{{ t.titulo }}</p>
@@ -137,7 +143,11 @@
                       >
                       <select
                         [id]="'status-' + t.id"
-                        class="campo min-h-10 py-0 text-xs"
+                        class="campo min-h-10 py-0 text-xs disabled:cursor-not-allowed disabled:opacity-60"
+                        [disabled]="t.status === 'concluido'"
+                        [title]="
+                          t.status === 'concluido' ? 'Tarefa concluída não muda de status' : ''
+                        "
                         (change)="mover(t, $event)"
                         (mousedown)="$event.stopPropagation()"
                         (touchstart)="$event.stopPropagation()"

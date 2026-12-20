@@ -1,29 +1,324 @@
-# LUI - Limpeza Urbana Inteligente (API)
+# LUI - Limpeza Urbana Inteligente
 
-API REST em ASP.NET Core (.NET 10) com EF Core + MySQL e autenticação JWT. Atende o app Angular do LUI
-(motorista, agente de tráfego e administrador).
+Sistema de gestão da coleta de lixo urbana. Liga três perfis de usuário em um só lugar:
 
-## Estrutura
+- **Motorista**: app mobile da jornada. Check-in a partir da escala, checklist do veículo, pontos de coleta,
+  alertas de atraso e acidente, chat com o tráfego e ranking.
+- **Agente de tráfego**: painel de operações. Escalas, rotas, acompanhamento das jornadas em tempo real,
+  frota, requerimentos de manutenção, histórico de viagens, tarefas e chat com os motoristas.
+- **Administrador (gestor)**: indicadores, funcionários, acidentes, custos e avarias, horas extras,
+  tarefas enviadas ao tráfego e dados da empresa.
+
+O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF Core + MySQL**, e um app
+**Angular 22** que roda no navegador (computador e celular).
+
+---
+
+## Sumário
+
+- [Tecnologias](#tecnologias)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Rodar localmente](#rodar-localmente)
+- [Primeiro acesso e usuários](#primeiro-acesso-e-usuários)
+- [Funcionalidades por perfil](#funcionalidades-por-perfil)
+- [Regras de negócio](#regras-de-negócio)
+- [Pontuação e ranking](#pontuação-e-ranking)
+- [Modo offline](#modo-offline)
+- [Segurança](#segurança)
+- [Arquitetura da API](#arquitetura-da-api)
+- [Arquitetura do front](#arquitetura-do-front)
+- [Endpoints](#endpoints)
+- [Testes e qualidade](#testes-e-qualidade)
+- [Docker](#docker)
+- [Deploy (produção)](#deploy-produção)
+- [Problemas comuns](#problemas-comuns)
+
+---
+
+## Tecnologias
+
+| Camada | Tecnologias |
+| --- | --- |
+| API | .NET 10, ASP.NET Core (controllers), Entity Framework Core 9 + Pomelo (MySQL), JWT Bearer, Swagger, Rate Limiting nativo |
+| Banco | MySQL 8 |
+| Front | Angular 22 (componentes standalone, signals, sem zone.js), Angular CDK (arrastar e soltar, menus), Tailwind CSS 4, Chart.js, ícones Lucide |
+| Testes | xUnit (API), Vitest (Angular) |
+| Entrega | Docker (multi-stage), Render |
+
+## Estrutura do repositório
 
 ```
 LUI/
-├── LUI.API/            a API (Controllers, Services, Repositories, Models, DTOs, Data...)
-├── LUI.Tests/          testes xUnit das regras
-├── front/              o Angular (copie aqui o projeto do front)
-├── Dockerfile          3 estágios: Angular, API, imagem final
-├── docker-compose.yml  API + MySQL para teste local
+├── LUI.API/                     a API
+│   ├── Controllers/             rotas HTTP (só recebem, chamam o serviço e respondem)
+│   ├── Services/                regras de negócio
+│   ├── Repositories/            acesso ao banco (EF Core)
+│   ├── Models/                  entidades e constantes (status, perfis, regras de pontos)
+│   ├── DTOs/                    o que entra e sai da API (com validação)
+│   ├── Mapeamentos/             conversão entidade <-> DTO
+│   ├── Data/                    AppDbContext, configurações das tabelas e semente inicial
+│   ├── Migrations/              migrations do EF Core (aplicadas sozinhas ao subir)
+│   ├── Configuracao/            extensões do Program.cs (banco, JWT, Swagger, limite de login)
+│   ├── Seguranca/               políticas por perfil, claims e validação da sessão
+│   ├── Filtros/                 tratamento de erros e bloqueio do primeiro acesso
+│   └── Utilitarios/             placa, CPF, datas, horário de Brasília
+├── LUI.Tests/                   testes xUnit das regras (com repositórios falsos em memória)
+├── front/                       o app Angular
+│   └── src/app/
+│       ├── core/                autenticação, serviços de dados, fila offline, modelos
+│       ├── shared/              componentes e utilitários compartilhados
+│       ├── login/               login e troca de senha do primeiro acesso
+│       ├── motorista/           telas do motorista
+│       ├── trafego/             telas do agente de tráfego
+│       └── administracao/       telas do administrador
+├── Dockerfile                   3 estágios: Angular, API, imagem final
+├── docker-compose.yml           API + MySQL para teste local
 └── LUI.sln
 ```
 
-## Rodar no Visual Studio
+## Rodar localmente
 
-1. Abra `LUI.sln`.
-2. Em `LUI.API/appsettings.Development.json`, troque `TROQUE_PELA_SUA_SENHA` pela senha do seu MySQL local.
-3. No Console do Gerenciador de Pacotes (projeto padrão `LUI.API`): `Add-Migration Inicial`.
-4. F5. Ao subir, a API aplica as migrations e cria o administrador (`admin` / senha de `Admin:SenhaInicial`).
-5. Swagger: `/swagger` (só em Development e Staging).
+Requisitos: **SDK do .NET 10**, **Node.js 22.22+ ou 24.15+** e **MySQL 8**.
 
-## Variáveis de ambiente (produção)
+### 1. API
+
+1. Ligue o MySQL.
+2. Em `LUI.API/appsettings.Development.json`, confira a senha do MySQL em `ConnectionStrings:ConexaoBanco`.
+3. Na pasta `LUI.API/`:
+
+   ```bash
+   dotnet run --launch-profile https
+   ```
+
+   Ou abra `LUI.sln` no Visual Studio e use F5 com o perfil **https**.
+
+4. Ao subir, a API aplica sozinha as migrations de `Migrations/` (não é preciso rodar `Add-Migration`
+   nem `Update-Database`) e cria o administrador inicial.
+5. A API fica em `https://localhost:58474`. O Swagger fica em https://localhost:58474/swagger
+   (só em Development e Staging).
+
+### 2. Angular
+
+Na pasta `front/` (não na raiz do repositório, que não tem o `package.json` do app):
+
+```bash
+npm install
+npm start
+```
+
+Abra http://localhost:4200. O Angular fala com a API pelo proxy de desenvolvimento
+(`front/proxy.conf.json`, que aponta para `https://localhost:58474`). Se a porta da API mudar,
+ajuste o `target` desse arquivo.
+
+## Primeiro acesso e usuários
+
+- **Administrador inicial**: matrícula `admin`, senha definida em `Admin:SenhaInicial`
+  (em desenvolvimento, `Admin@12345`).
+- **Funcionários** (motoristas e agentes de tráfego) são cadastrados pelo administrador com matrícula e CPF.
+- No primeiro login, a senha é o **CPF** (só números). A API então só libera a troca de senha: até escolher uma
+  senha nova, qualquer outra rota responde 403.
+- A nova senha precisa ter **no mínimo 8 caracteres**, ser diferente da atual e não pode ser o CPF.
+- O administrador pode **redefinir o acesso** de um funcionário (a senha volta a ser o CPF) e **inativar**
+  o acesso. Funcionário não é excluído, só inativado, para não perder o histórico.
+
+## Funcionalidades por perfil
+
+### Motorista (`/motorista`)
+
+| Tela | O que faz |
+| --- | --- |
+| Início | Missão do dia vinda da escala publicada (caminhão, rota, turno, horário), escala completa, ranking, botões de atraso e acidente |
+| Jornada | Check-in, checklist de saída, pontos de coleta com foto, checklist de retorno, requerimento de manutenção, bafômetro, peso coletado e equipe |
+| Missão concluída | Resumo da jornada e pontos ganhos |
+| Chat | Conversa com o tráfego |
+| Perfil | Foto, estatísticas, troca de senha e viagens anteriores |
+| Ranking | Melhores motoristas do mês |
+
+A escala é atualizada sozinha a cada 30 segundos. O chat e o estado da operação são atualizados a cada 8 segundos.
+
+### Agente de tráfego (`/dashboard` e demais)
+
+| Tela | O que faz |
+| --- | --- |
+| Início | Kanban **Demanda do dia** (Pendente, Em progresso, Concluído) e **Prioridades do gestor** |
+| Painel de operações | Jornadas em andamento, progresso da rota, alertas de atraso e acidente, atender chamado |
+| Escalas | Criar, editar, publicar e excluir escalas por dia e turno; o condutor é escolhido entre os motoristas ativos |
+| Rotas | Cadastro das rotas de coleta e seus pontos (usados na jornada do motorista) |
+| Status da frota | Veículos com grandes estragos, registrados manualmente pelo tráfego (Parado, Em manutenção, Resolvido) |
+| Requerimentos de manutenção | Viagens em que o motorista apontou defeito ou preencheu o requerimento; gera PDF |
+| Histórico | Viagens concluídas com checklists, inconformidades e fotos; gera relatório em PDF |
+| Melhores do mês | Ranking dos setores |
+| Chat | Conversas com os motoristas |
+| Notificações | Check-ins, alertas e mensagens |
+
+### Administrador (`/administracao`)
+
+| Tela | O que faz |
+| --- | --- |
+| Visão geral | Indicadores de produtividade (toneladas, horas, avarias, frota ativa) com gráficos |
+| Usuários | Cadastro, edição, inativação e redefinição de acesso dos funcionários |
+| Alertas de acidente | Acidentes informados pelos motoristas, com registro de ciência |
+| Avarias e custos | Custos mensais |
+| Horas extras | Horas extras mensais por setor |
+| Tarefas para o tráfego | Envia tarefas priorizadas e acompanha o andamento feito pelo tráfego |
+| Destaques do mês | Ranking |
+| Perfil e empresa | Dados do gestor e da empresa (nome, CNPJ, logo, contato) usados nos documentos |
+
+## Regras de negócio
+
+**Escala e check-in**
+- O motorista só vê escalas **publicadas**. Rascunho é trabalho interno do tráfego.
+- A linha da escala é ligada ao motorista pela chave do cadastro (`CondutorId`), não pelo nome.
+- Para publicar, toda linha preenchida precisa de condutor e placa.
+- No check-in, a API usa a linha do motorista na escala publicada (a do dia; se não houver, a próxima).
+  **Veículo, rota e horários vêm da escala, nunca do app.** Sem escala, o check-in é recusado.
+- Um motorista só pode ter uma jornada aberta por vez.
+- Depois do check-in, a jornada guarda os dados da escala daquele momento. Mudanças posteriores na escala
+  não alteram uma jornada já iniciada.
+
+**Fim da jornada, frota e requerimentos**
+- Defeitos do checklist e o requerimento de manutenção ficam na viagem e aparecem apenas em
+  **Requerimentos de manutenção**.
+- **Status da frota** mostra só veículos registrados manualmente pelo tráfego. Só pode haver uma ocorrência
+  aberta por placa.
+
+**Tarefas**
+- Toda tarefa da Demanda do dia nasce em Pendente.
+- **Tarefa concluída não muda mais de status** (a tela trava o cartão e a API recusa). Título, responsável
+  e prazo ainda podem ser editados.
+- Nas tarefas da administração, só o administrador muda a prioridade e só o tráfego muda o andamento.
+  Prioridade concluída exige o canal de entrega (e-mail ou WhatsApp).
+
+**Dados**
+- Placa nos formatos `ABC-1234` ou Mercosul `ABC1D23`; horários em `HH:mm`; datas em `aaaa-mm-dd`.
+- Matrícula e CPF são únicos.
+- Fotos e logos só são aceitos como imagem enviada pelo app (`data:image/...`).
+- Datas e horários de pontuação usam o horário de Brasília.
+
+## Pontuação e ranking
+
+Os pontos são concedidos pela API, uma única vez por evento.
+
+| Setor | Regra | Pontos |
+| --- | --- | --- |
+| Motoristas | Concluir a jornada | 200 |
+| Motoristas | Sair da garagem no horário (tolerância de 10 min) | 100 |
+| Motoristas | Voltar no horário previsto (tolerância de 10 min) | 50 |
+| Motoristas | Voltar sem defeito novo no veículo | 20 |
+| Tráfego | Concluir tarefa do setor | 100 |
+| Tráfego | Concluir tarefa do gestor | 300 |
+| Tráfego | Atender chamado de acidente | 200 |
+
+Os horários previstos vêm da escala, por isso o app não consegue alterar os pontos de horário.
+
+## Modo offline
+
+O motorista pode trabalhar sem internet. O que ele faz fica numa fila no `localStorage` (uma por matrícula) e
+é enviado na mesma ordem quando a conexão volta. O check-in e o fim da jornada levam um identificador gerado
+no aparelho, então um reenvio não duplica a jornada nem os pontos. Se a API recusar um item da fila por dado
+inválido, o app avisa o usuário.
+
+## Segurança
+
+- **JWT** com validade definida e, a cada requisição, conferência de que o usuário existe, está ativo e que o
+  token não foi revogado. Trocar a senha, redefinir o acesso ou inativar o usuário encerra as sessões dele.
+- **Políticas por perfil** em todas as rotas (motorista, agente de tráfego, administrador).
+- Cada motorista só acessa a própria jornada, as próprias viagens e o próprio chat.
+- Senhas com hash (`PasswordHasher` do ASP.NET Core).
+- Login com mensagem única para matrícula ou senha erradas e **limite de 10 tentativas por minuto por IP**
+  (responde 429 depois disso).
+- Documentos gerados para impressão escapam todo texto vindo do usuário.
+- Nenhum segredo de produção fica no repositório: em produção tudo vem de variáveis de ambiente.
+
+## Arquitetura da API
+
+```
+Requisição -> Controller -> Service (regras) -> Repository (EF Core) -> MySQL
+```
+
+- **Controllers** só recebem a requisição, pegam o usuário do token e chamam o serviço.
+- **Services** concentram as regras e lançam exceções de negócio:
+  `RegraNegocioException` (400), `AcessoNegadoException` (403), `NaoEncontradoException` (404),
+  `ConflitoException` (409).
+- **TratamentoErrosFilter** transforma qualquer exceção em `{ "mensagem": "..." }` com o status certo.
+- **PrimeiroAcessoFilter** bloqueia quem ainda usa a senha provisória.
+- **Repositories** isolam o EF Core, o que permite testar os serviços com repositórios falsos em memória.
+- A injeção de dependência é registrada no `Program.cs`, uma linha por serviço.
+
+## Arquitetura do front
+
+- **Componentes standalone** com **signals** e detecção de mudanças sem zone.js.
+- Rotas com **lazy loading** por perfil e `perfilGuard`, que manda cada perfil para a própria área.
+- `ColecaoStore` é a base dos serviços de dados: estado de carregamento, erro, cache em signal e
+  atualizações otimistas (a tela muda na hora e desfaz se a API recusar).
+- `authInterceptor` envia o token e trata o 401 (volta para o login).
+- Não há dados fixos nem API simulada: toda leitura e gravação passa pela API (`/api`).
+
+## Endpoints
+
+| Recurso | Rotas | Perfil |
+| --- | --- | --- |
+| Autenticação | `POST /api/auth/login` (máx. 10 tentativas por minuto por IP), `GET /api/auth/me`, `POST /api/auth/logout` | login público |
+| Minha conta | `GET /api/usuarios/me/estatisticas`, `PATCH /api/usuarios/me`, `POST /api/usuarios/me/senha` | todos |
+| Ranking | `GET /api/ranking/{setor}` | todos |
+| Empresa | `GET /api/empresa` | todos |
+|  | `PATCH /api/empresa` | administrador |
+| Funcionários | `GET, POST /api/funcionarios`; `GET, PUT, PATCH /api/funcionarios/{id}`; `POST /api/funcionarios/{id}/redefinir-acesso` (não há exclusão: o funcionário é inativado) | administrador |
+| Escalas | `GET /api/escalas`, `GET /api/escalas/{id}` (o motorista só vê as publicadas) | todos |
+|  | `GET /api/escalas/condutores`, `POST`, `PUT /{id}`, `DELETE /{id}` | agente de tráfego |
+| Rotas | `GET /api/rotas`, `GET /api/rotas/{id}` | tráfego e administrador |
+|  | `POST`, `PUT /{id}`, `DELETE /{id}` | agente de tráfego |
+| Jornada do motorista | `GET /api/minha-jornada`, `POST /api/jornadas` (check-in: veículo, rota e horários vêm da escala publicada), `PATCH /api/jornadas/{id}`, `POST /api/jornadas/{id}/finalizar`, `POST /api/alertas`, `GET /api/minhas-viagens`, `GET /api/minhas-viagens/{id}` | motorista |
+| Operações e viagens | `GET /api/operacoes`, `GET /api/viagens`, `GET /api/viagens/{id}`, `GET /api/requerimentos-manutencao` | tráfego e administrador |
+|  | `PATCH /api/operacoes/{id}` (atender chamado) | agente de tráfego |
+| Chat | `GET, POST /api/conversas`; `GET, POST /api/conversas/{id}/mensagens`; `POST /api/conversas/{id}/lida` | agente de tráfego |
+|  | `GET, POST /api/minha-conversa/mensagens` | motorista |
+| Notificações | `GET /api/notificacoes`, `POST /api/notificacoes/{id}/lida`, `POST /api/notificacoes/lidas` | agente de tráfego |
+| Frota | `GET /api/frota`, `GET /api/frota/{id}` | tráfego e administrador |
+|  | `POST`, `PUT /{id}`, `PATCH /{id}`, `DELETE /{id}` (só veículos registrados manualmente) | agente de tráfego |
+| Tarefas (Demanda do dia) | `GET /api/tarefas`, `GET /api/tarefas/{id}` | tráfego e administrador |
+|  | `POST`, `PUT /{id}`, `PATCH /{id}` (tarefa concluída não muda de status), `DELETE /{id}` | agente de tráfego |
+| Tarefas da administração | `GET /api/tarefas-administracao`, `GET /{id}`, `PATCH /{id}`; `GET /api/prioridades` | tráfego e administrador |
+|  | `POST /api/tarefas-administracao` | administrador |
+|  | `PATCH /api/prioridades/{id}` | agente de tráfego |
+| Acidentes | `GET /api/acidentes`, `PATCH /api/acidentes/{id}` | administrador |
+| Indicadores | `GET /api/indicadores/produtividade` | administrador |
+| Custos e avarias | `GET, POST /api/custos-avarias`; `GET, PUT, DELETE /api/custos-avarias/{aaaa-mm}` | administrador |
+| Horas extras | `GET, POST /api/horas-extras`; `GET, PUT, DELETE /api/horas-extras/{aaaa-mm}` | administrador |
+| Saúde | `GET /health` (200 se o banco responder, 503 se não) | público |
+
+Erros sempre voltam como `{ "mensagem": "..." }`, com status 400, 401, 403, 404, 409, 429 ou 500.
+A documentação interativa de cada rota está no Swagger.
+
+## Testes e qualidade
+
+```bash
+dotnet test                 # testes da API (na pasta LUI/)
+cd front && npm test        # testes do Angular
+cd front && npm run build   # build de produção, com TypeScript e templates em modo estrito
+cd front && npx prettier --check "src/**/*.{ts,html,css,scss}"   # formatação
+```
+
+- Os testes da API cobrem as regras de escala, jornada e check-in, pontuação, frota, tarefas, chat, perfil,
+  senha, empresa, indicadores, placa e datas, usando repositórios falsos em memória (sem banco).
+- A API e o front compilam sem avisos.
+
+## Docker
+
+```bash
+docker compose up --build
+```
+
+Sobe a API em http://localhost:8080 (com Swagger) e o MySQL em `localhost:3307`. As senhas de teste podem ser
+trocadas pelas variáveis `MYSQL_ROOT_PASSWORD`, `JWT_KEY` e `ADMIN_SENHA`.
+
+O `Dockerfile` tem 3 estágios: compila o Angular, compila a API colocando o Angular em `wwwroot` e gera
+uma imagem final só com o runtime. Em produção, a própria API serve o app Angular, e qualquer rota fora de
+`/api` cai no `index.html`.
+
+## Deploy (produção)
+
+Pensado para o **Render** (ou qualquer serviço que rode a imagem Docker).
 
 | Variável | Para quê |
 | --- | --- |
@@ -33,35 +328,15 @@ LUI/
 | `PORT` | Porta (o Render informa sozinho) |
 | `Swagger__Habilitado` | Opcional. `true` liga o Swagger em produção |
 
-Nenhum segredo vai para o repositório.
+Use `GET /health` como verificação de saúde. Nenhum segredo de produção vai para o repositório.
 
-## Endpoints
+## Problemas comuns
 
-| Recurso | Rotas | Perfil |
-| --- | --- | --- |
-| Autenticação | `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` | login público |
-| Minha conta | `PATCH /api/usuarios/me`, `POST /api/usuarios/me/senha` | todos |
-| Funcionários | `GET, POST /api/funcionarios`; `GET, PUT, PATCH, DELETE /api/funcionarios/{id}`; `POST /api/funcionarios/{id}/redefinir-acesso` | administrador |
-| Frota | `GET /api/frota`, `GET /api/frota/{id}` | tráfego e administrador |
-|  | `POST`, `PUT /{id}`, `PATCH /{id}`, `DELETE /{id}` | agente de tráfego |
-| Tarefas | `GET /api/tarefas`, `GET /api/tarefas/{id}` | tráfego e administrador |
-|  | `POST`, `PUT /{id}`, `PATCH /{id}`, `DELETE /{id}` | agente de tráfego |
-| Custos e avarias | `GET, POST /api/custos-avarias`; `GET, PUT, DELETE /api/custos-avarias/{aaaa-mm}` | administrador |
-| Horas extras | `GET, POST /api/horas-extras`; `GET, PUT, DELETE /api/horas-extras/{aaaa-mm}` | administrador |
-| Saúde | `GET /health` | público |
-
-Erros sempre voltam como `{ "mensagem": "..." }` (400, 401, 403, 404, 409 ou 500).
-
-## Docker
-
-```
-docker compose up --build
-```
-
-A API sobe em http://localhost:8080 (com Swagger) e o MySQL em `localhost:3307`.
-
-## Testes
-
-```
-dotnet test
-```
+| Sintoma | Causa e solução |
+| --- | --- |
+| Abre uma tela diferente ao rodar `npm start` | O comando foi rodado fora de `front/`, e o npm achou outro `package.json` numa pasta acima. Rode dentro de `front/`. |
+| `dotnet run` reclama da versão do .NET | O projeto precisa do SDK do .NET 10 (`dotnet --list-sdks`). |
+| Tela com "Sem conexão com o servidor" | A API não está no ar ou a porta do `proxy.conf.json` está diferente da porta da API. |
+| Aviso de certificado no Swagger | O certificado HTTPS de desenvolvimento não é confiável. Rode `dotnet dev-certs https --trust` ou aceite o aviso. |
+| "Muitas tentativas de login" | Limite de 10 tentativas por minuto por IP. Aguarde um minuto. |
+| Motorista sem missão no início | Ele não está em nenhuma escala publicada de hoje em diante. O tráfego precisa publicar a escala com ele como condutor. |

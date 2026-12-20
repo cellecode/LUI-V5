@@ -18,6 +18,8 @@ const linha = (condutorId: number | null, condutor: string): LinhaEscala => ({
 describe('ehMinhaLinha', () => {
   it('liga pela chave: o nome do motorista pode mudar sem perder a escala', () => {
     expect(ehMinhaLinha(linha(7, 'Nome Antigo'), '7', 'Nome Novo')).toBe(true);
+    // A API devolve o id do usuário como número.
+    expect(ehMinhaLinha(linha(7, 'Nome Antigo'), 7, 'Nome Novo')).toBe(true);
   });
 
   it('com chave, outro motorista de mesmo nome não pega a linha', () => {

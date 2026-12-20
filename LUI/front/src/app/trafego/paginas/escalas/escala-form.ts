@@ -20,13 +20,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ComAlteracoesPendentes } from '../../../core/auth/auth.guards';
 import { EscalasService } from '../../../core/data/escalas.service';
 import { mensagemDeErro } from '../../../core/data/erros';
-import {
-  Condutor,
-  Escala,
-  LinhaEscala,
-  StatusEscala,
-  TurnoEscala,
-} from '../../../core/models';
+import { Condutor, Escala, LinhaEscala, StatusEscala, TurnoEscala } from '../../../core/models';
 import { ConfirmacaoService } from '../../../core/ui/confirmacao.service';
 import { ToastService } from '../../../core/ui/toast.service';
 import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';

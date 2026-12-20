@@ -222,7 +222,7 @@ export class RotaForm implements ComAlteracoesPendentes {
     if (!ok) return;
     this.excluindo.set(true);
     try {
-      await this.servico.remover(String(rota.id));
+      await this.servico.remover(rota.id);
       this.salvo = true;
       await this.router.navigate(['/rotas']);
     } catch {

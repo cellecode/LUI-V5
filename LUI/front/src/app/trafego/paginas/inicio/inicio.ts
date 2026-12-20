@@ -128,7 +128,7 @@ export class InicioTrafego {
   protected dataLocal = dataLocal;
 
   // ─── Responsável das prioridades (editável pelo setor) ───
-  protected readonly prioridadeEmEdicao = signal<string | null>(null);
+  protected readonly prioridadeEmEdicao = signal<number | null>(null);
   protected readonly salvandoResponsavel = signal(false);
 
   /** Nomes já usados, sugeridos no campo de responsável. */
@@ -235,11 +235,18 @@ export class InicioTrafego {
 
   protected soltar(evento: CdkDragDrop<StatusTarefa, StatusTarefa, Tarefa>): void {
     if (evento.previousContainer === evento.container) return;
+    if (evento.item.data.status === 'concluido') return;
     void this.tarefas.mover(evento.item.data.id, evento.container.data).catch(() => undefined);
   }
 
   protected mover(tarefa: Tarefa, evento: Event): void {
-    const status = (evento.target as HTMLSelectElement).value as StatusTarefa;
+    const select = evento.target as HTMLSelectElement;
+    // Tarefa concluída não muda mais de status.
+    if (tarefa.status === 'concluido') {
+      select.value = tarefa.status;
+      return;
+    }
+    const status = select.value as StatusTarefa;
     void this.tarefas.mover(tarefa.id, status).catch(() => undefined);
   }
 

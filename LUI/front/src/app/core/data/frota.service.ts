@@ -10,15 +10,15 @@ export class FrotaService extends ColecaoStore<VeiculoManutencao> {
     return this.criarNaApi(dados, `Veículo ${dados.placa.toUpperCase()} registrado.`);
   }
 
-  editar(id: string, dados: NovoVeiculoManutencao): Promise<VeiculoManutencao> {
+  editar(id: number, dados: NovoVeiculoManutencao): Promise<VeiculoManutencao> {
     return this.atualizarOtimista(id, dados, 'Registro atualizado.');
   }
 
-  mover(id: string, status: StatusManutencao): Promise<VeiculoManutencao> {
+  mover(id: number, status: StatusManutencao): Promise<VeiculoManutencao> {
     return this.atualizarOtimista(id, { status });
   }
 
-  remover(id: string): Promise<void> {
+  remover(id: number): Promise<void> {
     return this.removerOtimista(id, 'Registro removido.');
   }
 }

@@ -59,6 +59,7 @@ namespace LUI.API.Services
         public async Task<TarefaDTO> MudarStatus(int id, string status)
         {
             var tarefa = await BuscarOuFalhar(id);
+            GarantirStatusEditavel(tarefa, status);
             tarefa.Status = status;
 
             await _repository.Salvar();
@@ -95,6 +96,7 @@ namespace LUI.API.Services
             {
                 if (!StatusTarefa.Todos.Contains(dto.Status))
                     throw new RegraNegocioException("Status inválido. Use pendente, progresso ou concluido.");
+                GarantirStatusEditavel(tarefa, dto.Status);
                 tarefa.Status = dto.Status;
             }
 
@@ -105,6 +107,13 @@ namespace LUI.API.Services
                 await _pontuacao.Conceder(usuarioId, RegrasPontos.TarefaSetor, $"tarefa:{tarefa.Id}");
 
             return tarefa.ParaDto();
+        }
+
+        // Tarefa concluida nao volta para outra coluna.
+        private static void GarantirStatusEditavel(Tarefa tarefa, string novoStatus)
+        {
+            if (tarefa.Status == StatusTarefa.Concluido && novoStatus != StatusTarefa.Concluido)
+                throw new RegraNegocioException("Tarefa concluída não pode mudar de status.");
         }
 
         public async Task Remover(int id) =>

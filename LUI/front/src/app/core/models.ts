@@ -5,7 +5,8 @@
 export type PerfilUsuario = 'agente-trafego' | 'motorista' | 'administrador';
 
 export interface Usuario {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   nome: string;
   matricula: string;
   perfil: PerfilUsuario;
@@ -48,7 +49,8 @@ export interface EstatisticasUsuario {
 export type StatusTarefa = 'pendente' | 'progresso' | 'concluido';
 
 export interface Tarefa {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   titulo: string;
   responsavel: string;
   /** yyyy-mm-dd */
@@ -65,7 +67,8 @@ export type NivelPrioridade = 'imediato' | 'urgente' | 'secundario';
 export type StatusEnvioPrioridade = 'pendente' | 'em-andamento' | 'concluido';
 
 export interface Prioridade {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   titulo: string;
   /** Observação do gestor ao enviar a tarefa (vazia se não houver). */
   observacao?: string;
@@ -84,7 +87,8 @@ export type TipoVeiculo = 'Truck' | 'Toco' | 'Agilix';
 export type StatusManutencao = 'parado' | 'manutencao' | 'resolvido';
 
 export interface VeiculoManutencao {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   placa: string;
   equipamento: string;
   defeito: string;
@@ -106,7 +110,8 @@ export type CanalEnvio = 'email' | 'whatsapp';
  * status e informa por onde enviou; o administrador só acompanha (somente leitura).
  */
 export interface TarefaAdministracao {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   nome: string;
   /** dd/mm/aaaa */
   prazo: string;
@@ -135,7 +140,8 @@ export type SetorFuncionario = 'agente-trafego' | 'motorista';
 
 /** Funcionário com acesso ao LUI (GET /funcionarios). */
 export interface Funcionario {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   nome: string;
   matricula: string;
   /** CPF já mascarado pelo back-end (o app nunca recebe o número completo). */
@@ -261,7 +267,8 @@ export interface LinhaEscala {
 }
 
 export interface Escala {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   /** yyyy-mm-dd */
   data: string;
   turno: TurnoEscala;
@@ -294,7 +301,8 @@ export interface PontoRota {
  * é o "Setor" da linha dele na escala.
  */
 export interface Rota {
-  id: string;
+  /** A API devolve este id como número. */
+  id: number;
   nome: string;
   setor: string;
   pontos: PontoRota[];

@@ -32,15 +32,11 @@ namespace LUI.API.DTOs
     // POST /api/jornadas (NovaJornada do front): dados da linha do motorista na escala publicada
     public class NovaJornadaDTO
     {
-        [Required(ErrorMessage = "A placa é obrigatória")]
-        public string Placa { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "O tipo de veículo é obrigatório")]
-        public string TipoVeiculo { get; set; } = string.Empty;
-
-        [StringLength(120, ErrorMessage = "A rota deve ter no máximo 120 caracteres")]
+        // Placa, tipo, rota e horarios: so informativos. A API usa os da escala publicada
+        // do motorista (o app manda os mesmos valores; apps antigos continuam funcionando).
+        public string? Placa { get; set; }
+        public string? TipoVeiculo { get; set; }
         public string? Rota { get; set; }
-
         public string? Horario { get; set; }
         public string? HorarioRetorno { get; set; }
 

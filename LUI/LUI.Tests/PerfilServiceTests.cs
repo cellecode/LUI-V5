@@ -55,6 +55,15 @@ namespace LUI.Tests
         }
 
         [Theory]
+        [InlineData("https://exemplo.com/rastreio.png")]
+        [InlineData("javascript:alert(1)")]
+        public async Task Foto_que_nao_e_imagem_do_app_e_recusada(string foto)
+        {
+            await Assert.ThrowsAsync<RegraNegocioException>(() =>
+                _service.AtualizarPerfil(1, Patch($"{{\"foto\":\"{foto}\"}}")));
+        }
+
+        [Theory]
         [InlineData(2)]
         [InlineData(3)]
         public async Task Trafego_e_motorista_nao_mudam_o_nome(int id)

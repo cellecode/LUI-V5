@@ -8,11 +8,11 @@ import { mensagemDeErro } from './erros';
 export class RotasService extends ColecaoStore<Rota> {
   protected readonly recurso = 'rotas';
 
-  obter(id: string): Observable<Rota> {
+  obter(id: number | string): Observable<Rota> {
     return this.http.get<Rota>(`${this.url}/${id}`);
   }
 
-  async salvar(id: string | null, dados: DadosRota): Promise<Rota> {
+  async salvar(id: number | null, dados: DadosRota): Promise<Rota> {
     try {
       const rota = await firstValueFrom(
         id
@@ -32,9 +32,7 @@ export class RotasService extends ColecaoStore<Rota> {
     }
   }
 
-  remover(id: string): Promise<void> {
-    // O id da rota na URL é texto; o da lista vem da API como número.
-    const item = this.itens().find((r) => String(r.id) === String(id));
-    return this.removerOtimista(item?.id ?? id, 'Rota excluída.');
+  remover(id: number): Promise<void> {
+    return this.removerOtimista(id, 'Rota excluída.');
   }
 }

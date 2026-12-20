@@ -1,9 +1,11 @@
+using LUI.API.Configuracao;
 using LUI.API.DTOs;
 using LUI.API.Seguranca;
 using LUI.API.Services;
 using LUI.API.Utilitarios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace LUI.API.Controllers
 {
@@ -22,6 +24,7 @@ namespace LUI.API.Controllers
         // POST /api/auth/login  (publico)
         [HttpPost("login")]
         [AllowAnonymous]
+        [EnableRateLimiting(LimiteLoginExtensions.Politica)]
         public async Task<IActionResult> Login([FromBody] LoginDTO dto) =>
             Ok(await _authService.Login(dto));
 
