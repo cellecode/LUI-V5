@@ -11,7 +11,7 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      # MySQL hospedado (ex.: Aiven). O Render pede o valor na criacao.
+      # PostgreSQL do Supabase (session pooler). O Render pede o valor na criacao.
       - key: ConnectionStrings__ConexaoBanco
         sync: false
       # Senha do primeiro administrador (matricula admin).

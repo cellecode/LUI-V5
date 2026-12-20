@@ -5,7 +5,7 @@ namespace LUI.API.Configuracao
 {
     public static class BancoDeDadosExtensions
     {
-        // MySQL com Pomelo.
+        // PostgreSQL com Npgsql (em producao, o Supabase).
         // Local: vem do appsettings.Development.json
         // Producao: vem da variavel de ambiente ConnectionStrings__ConexaoBanco
         public static IServiceCollection AddBancoDeDados(this IServiceCollection services, IConfiguration configuracao)
@@ -18,9 +18,7 @@ namespace LUI.API.Configuracao
                     "(appsettings.Development.json) ou a variável ConnectionStrings__ConexaoBanco (produção).");
             }
 
-            services.AddDbContext<AppDbContext>(opcoes =>
-                // Versao fixa: nao precisa conectar no banco so para descobrir a versao
-                opcoes.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36))));
+            services.AddDbContext<AppDbContext>(opcoes => opcoes.UseNpgsql(connectionString));
 
             return services;
         }

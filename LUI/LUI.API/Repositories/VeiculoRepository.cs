@@ -19,10 +19,11 @@ namespace LUI.API.Repositories
 
             if (!string.IsNullOrWhiteSpace(busca))
             {
-                var termo = busca.Trim();
-                consulta = consulta.Where(v => v.Placa.Contains(termo)
-                                            || v.Equipamento.Contains(termo)
-                                            || v.Defeito.Contains(termo));
+                // O PostgreSQL diferencia maiusculas: a busca compara tudo em minusculas.
+                var termo = busca.Trim().ToLower();
+                consulta = consulta.Where(v => v.Placa.ToLower().Contains(termo)
+                                            || v.Equipamento.ToLower().Contains(termo)
+                                            || v.Defeito.ToLower().Contains(termo));
             }
             if (!string.IsNullOrWhiteSpace(status)) consulta = consulta.Where(v => v.Status == status);
 

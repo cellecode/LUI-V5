@@ -5,9 +5,13 @@ namespace LUI.API.Data
 {
     public class AppDbContext : DbContext
     {
+        // As datas sao gravadas sem fuso (o DataUtcConverter garante UTC), como antes no MySQL.
+        // Sem esta opcao, o Npgsql recusa DateTime que nao seja UTC.
+        static AppDbContext() => AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        // Cada DbSet vira uma tabela no MySQL
+        // Cada DbSet vira uma tabela no PostgreSQL
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<VeiculoManutencao> Veiculos { get; set; }
         public DbSet<Tarefa> Tarefas { get; set; }

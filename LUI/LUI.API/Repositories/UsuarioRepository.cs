@@ -17,7 +17,7 @@ namespace LUI.API.Repositories
             await _context.Usuarios.FindAsync(id);
 
         public async Task<Usuario?> BuscarPorMatricula(string matricula) =>
-            await _context.Usuarios.FirstOrDefaultAsync(u => u.Matricula == matricula);
+            await _context.Usuarios.FirstOrDefaultAsync(u => u.Matricula.ToLower() == matricula.ToLower());
 
         public async Task<List<Usuario>> ListarFuncionarios() =>
             await _context.Usuarios
@@ -27,7 +27,7 @@ namespace LUI.API.Repositories
                 .ToListAsync();
 
         public async Task<bool> ExisteMatricula(string matricula, int? ignorarId = null) =>
-            await _context.Usuarios.AnyAsync(u => u.Matricula == matricula && u.Id != ignorarId);
+            await _context.Usuarios.AnyAsync(u => u.Matricula.ToLower() == matricula.ToLower() && u.Id != ignorarId);
 
         public async Task<bool> ExisteCpf(string cpf, int? ignorarId = null) =>
             await _context.Usuarios.AnyAsync(u => u.Cpf == cpf && u.Id != ignorarId);

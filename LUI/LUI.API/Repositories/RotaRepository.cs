@@ -20,7 +20,7 @@ namespace LUI.API.Repositories
             await _context.Rotas.Include(r => r.Pontos).FirstOrDefaultAsync(r => r.Id == id);
 
         public async Task<bool> ExisteNome(string nome, int? ignorarId = null) =>
-            await _context.Rotas.AnyAsync(r => r.Nome == nome && r.Id != ignorarId);
+            await _context.Rotas.AnyAsync(r => r.Nome.ToLower() == nome.ToLower() && r.Id != ignorarId);
 
         public async Task Adicionar(Rota rota)
         {

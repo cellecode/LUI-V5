@@ -15,12 +15,12 @@ namespace LUI.API.Data.Configuracoes
             e.Property(u => u.SenhaHash).HasMaxLength(255).IsRequired();
             e.Property(u => u.Perfil).HasMaxLength(20).IsRequired();
             e.Property(u => u.Cargo).HasMaxLength(80);
-            e.Property(u => u.FotoUrl).HasColumnType("longtext");   // URL ou imagem reduzida em data URL
+            e.Property(u => u.FotoUrl).HasColumnType("text");   // URL ou imagem reduzida em data URL
             e.Property(u => u.Cpf).HasMaxLength(11);
 
             // Matricula unica: e o "login" do sistema.
             e.HasIndex(u => u.Matricula).IsUnique();
-            // CPF unico. O MySQL aceita varios NULL num indice unico (o admin da semente).
+            // CPF unico. O PostgreSQL aceita varios NULL num indice unico (o admin da semente).
             e.HasIndex(u => u.Cpf).IsUnique();
         }
     }
