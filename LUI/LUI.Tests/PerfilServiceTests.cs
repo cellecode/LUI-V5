@@ -12,6 +12,7 @@ namespace LUI.Tests
     public class PerfilServiceTests
     {
         private readonly UsuarioRepositoryFalso _repositorio = new();
+        private readonly ArmazenamentoImagensFalso _imagens = new();
         private readonly UsuarioService _service;
         private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -28,7 +29,7 @@ namespace LUI.Tests
             _repositorio.Itens.Add(new Usuario { Id = 2, Nome = "Ana Lima", Matricula = "t1", Perfil = Perfis.AgenteTrafego });
             _repositorio.Itens.Add(new Usuario { Id = 3, Nome = "João Reis", Matricula = "m1", Perfil = Perfis.Motorista });
             // AtualizarPerfil nao usa senha nem token.
-            _service = new UsuarioService(_repositorio, null!, null!);
+            _service = new UsuarioService(_repositorio, null!, null!, _imagens);
         }
 
         private static AtualizarPerfilDTO Patch(string json) =>
@@ -47,11 +48,15 @@ namespace LUI.Tests
         public async Task Trocar_e_remover_a_foto_sem_mandar_o_nome()
         {
             var trocada = await _service.AtualizarPerfil(1, Patch("{\"foto\":\"data:image/jpeg;base64,NOVA\"}"));
-            Assert.Equal("data:image/jpeg;base64,NOVA", trocada.Foto);
+            // O banco guarda so a URL do armazenamento, nunca a imagem.
+            Assert.StartsWith(ArmazenamentoImagensFalso.Base + "perfis/1/foto", trocada.Foto);
+            Assert.Equal("data:image/jpeg;base64,NOVA", _imagens.Guardadas.Single().DataUrl);
             Assert.Equal("Administrador", trocada.Nome);
+            Assert.Equal("data:image/jpeg;base64,FOTO", _imagens.Removidas.Single());   // a antiga e apagada
 
             var removida = await _service.AtualizarPerfil(1, Patch("{\"foto\":null}"));
             Assert.Null(removida.Foto);
+            Assert.Equal(trocada.Foto, _imagens.Removidas.Last());
         }
 
         [Theory]
@@ -73,7 +78,7 @@ namespace LUI.Tests
 
             // A foto continua liberada.
             var u = await _service.AtualizarPerfil(id, Patch("{\"foto\":\"data:image/jpeg;base64,X\"}"));
-            Assert.Equal("data:image/jpeg;base64,X", u.Foto);
+            Assert.StartsWith($"{ArmazenamentoImagensFalso.Base}perfis/{id}/foto", u.Foto);
         }
 
         [Fact]

@@ -21,6 +21,7 @@ builder.Services.AddBancoDeDados(builder.Configuration);
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
 builder.Services.AddSwaggerDeTeste();
 builder.Services.AddLimiteDeLogin();
+builder.Services.AddArmazenamentoDeImagens(builder.Configuration);
 
 // ---------------------------------------------------------------
 // 3) INJECAO DE DEPENDENCIA (um por um, como no EliteWaySchool)
@@ -63,6 +64,7 @@ var app = builder.Build();
 // ===============================================================
 
 app.AplicarMigrationsESemente();   // cria as tabelas e o primeiro administrador
+app.AvisarSeArmazenamentoNoBanco();
 app.UsarSwaggerDeTeste();          // so em teste (Development/Staging ou Swagger__Habilitado=true)
 
 if (app.Environment.IsDevelopment())

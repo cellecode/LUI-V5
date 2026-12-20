@@ -18,6 +18,7 @@ namespace LUI.Tests
         private readonly PontuacaoServiceFalso _pontos = new();
         private readonly RotaService _rotas = new(new RotaRepositoryFalso());
         private readonly EscalaRepositoryFalso _escalas = new();
+        private readonly ArmazenamentoImagensFalso _imagens = new();
         private readonly JornadaService _service;
         private DateTime _relogio = Agora;   // avanca para o fim da jornada nos testes
 
@@ -32,7 +33,7 @@ namespace LUI.Tests
                 Status = StatusEscala.Publicada,
                 Linhas = { new LinhaEscala { CondutorId = 3, Condutor = "Josenildo", Placa = "ABC-3134", TipoVeiculo = "Toco 8t", Setor = "boca da mata", Saida = "06:00", Chegada = "12:00" } }
             });
-            _service = new JornadaService(_repositorio, _usuarios, _alertas, _pontos, _rotas, _escalas, () => _relogio);
+            _service = new JornadaService(_repositorio, _usuarios, _alertas, _pontos, _rotas, _escalas, _imagens, () => _relogio);
         }
 
         private static NovaJornadaDTO Checkin(string? id = "o-1") => new()
@@ -212,7 +213,10 @@ namespace LUI.Tests
             Assert.Equal(370, v.PontosRanking);
             Assert.Equal(8540.5m, v.PesoColetadoKg);   // peso do checklist de retorno vai para a viagem (e o PDF)
             Assert.Equal(new[] { "José Gomez", "Alejandro Sanz" }, v.Agentes);
-            Assert.Single(v.Fotos);
+            // A foto foi para o armazenamento; a viagem guarda so a URL.
+            var foto = Assert.Single(v.Fotos);
+            Assert.Equal($"{ArmazenamentoImagensFalso.Base}viagens/{v.Id}/f-1-1.jpg", foto.Url);
+            Assert.Equal("data:image/jpeg;base64,AAA", _imagens.Guardadas.Single().DataUrl);
             Assert.Contains(v.Checklist, s => s.Etapa == "ida" && s.Itens.Any(i => i.Pergunta == "Freios" && i.Resposta == "conforme"));
             Assert.Empty(await _service.ListarRequerimentos());
         }

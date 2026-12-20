@@ -1,3 +1,4 @@
+using LUI.API.Armazenamento;
 using LUI.API.DTOs;
 using LUI.API.Excecoes;
 using LUI.API.Mapeamentos;
@@ -12,9 +13,12 @@ namespace LUI.API.Services
         private readonly IUsuarioRepository _repository;
         private readonly ISenhaService _senhaService;
         private readonly ITokenService _tokenService;
+        private readonly IArmazenamentoImagens _imagens;
 
-        public UsuarioService(IUsuarioRepository repository, ISenhaService senhaService, ITokenService tokenService)
+        public UsuarioService(IUsuarioRepository repository, ISenhaService senhaService, ITokenService tokenService,
+            IArmazenamentoImagens imagens)
         {
+            _imagens = imagens;
             _repository = repository;
             _senhaService = senhaService;
             _tokenService = tokenService;
@@ -35,16 +39,25 @@ namespace LUI.API.Services
                 usuario.Nome = dto.Nome.Trim();
             }
 
+            string? fotoAntiga = null;
             if (dto.FotoInformada)
             {
                 // So imagem enviada pelo proprio app (data URL), igual ao logo da empresa:
                 // um link externo apareceria para todos no ranking.
-                if (!string.IsNullOrWhiteSpace(dto.Foto) && !dto.Foto.StartsWith("data:image/", StringComparison.Ordinal))
+                if (!string.IsNullOrWhiteSpace(dto.Foto) && !ImagemDataUrl.EhDataUrl(dto.Foto))
                     throw new RegraNegocioException("A foto precisa ser uma imagem enviada pelo app.");
-                usuario.FotoUrl = string.IsNullOrWhiteSpace(dto.Foto) ? null : dto.Foto;
+
+                // A imagem vai para o armazenamento; o banco guarda so a URL.
+                fotoAntiga = usuario.FotoUrl;
+                usuario.FotoUrl = string.IsNullOrWhiteSpace(dto.Foto)
+                    ? null
+                    : await _imagens.Guardar(dto.Foto, $"perfis/{usuario.Id}", "foto");
             }
 
             await _repository.Salvar();
+
+            // So apaga a foto antiga depois que a nova foi salva.
+            if (dto.FotoInformada) await _imagens.Remover(fotoAntiga);
             return usuario.ParaSessaoDto();
         }
 

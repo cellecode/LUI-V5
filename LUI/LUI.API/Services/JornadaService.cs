@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using LUI.API.Armazenamento;
 using LUI.API.DTOs;
 using LUI.API.Excecoes;
 using LUI.API.Mapeamentos;
@@ -22,10 +23,12 @@ namespace LUI.API.Services
         private readonly IPontuacaoService _pontuacao;
         private readonly IRotaService _rotas;
         private readonly IEscalaRepository _escalas;
+        private readonly IArmazenamentoImagens _imagens;
         private readonly Func<DateTime> _agoraUtc;
 
         public JornadaService(IJornadaRepository repository, IUsuarioRepository usuarios, IAlertaRepository alertas,
-            IPontuacaoService pontuacao, IRotaService rotas, IEscalaRepository escalas, Func<DateTime>? agoraUtc = null)
+            IPontuacaoService pontuacao, IRotaService rotas, IEscalaRepository escalas, IArmazenamentoImagens imagens,
+            Func<DateTime>? agoraUtc = null)
         {
             _repository = repository;
             _usuarios = usuarios;
@@ -33,6 +36,7 @@ namespace LUI.API.Services
             _pontuacao = pontuacao;
             _rotas = rotas;
             _escalas = escalas;
+            _imagens = imagens;
             _agoraUtc = agoraUtc ?? (() => DateTime.UtcNow);
         }
 
@@ -146,7 +150,7 @@ namespace LUI.API.Services
             operacao.Alerta = null;
             operacao.FinalizadaEm = fim;
 
-            var viagem = MontarViagem(operacao, dto, fim, ganhos);
+            var viagem = await MontarViagem(operacao, dto, fim, ganhos);
             await _repository.AdicionarViagem(viagem);   // grava a viagem e o fim da operacao juntos
 
             foreach (var g in ganhos)
@@ -304,8 +308,10 @@ namespace LUI.API.Services
             }
         }
 
-        private Viagem MontarViagem(Operacao op, FimJornadaDTO dto, DateTime fim, List<PontosGanhosDTO> ganhos)
+        private async Task<Viagem> MontarViagem(Operacao op, FimJornadaDTO dto, DateTime fim, List<PontosGanhosDTO> ganhos)
         {
+            var viagemId = $"v-{Guid.NewGuid()}";
+
             var checklist = Secoes(ChecklistViagem.Entrada, "ida", dto.ChecklistEntrada)
                 .Concat(Secoes(ChecklistViagem.Retorno, "volta", dto.ChecklistRetorno))
                 .ToList();
@@ -324,16 +330,20 @@ namespace LUI.API.Services
                 }
                 : null;
 
-            var fotos = dto.Pontos
-                .Select((p, i) => (p, i))
-                .Where(x => x.p.Foto.StartsWith("data:image/", StringComparison.Ordinal))
-                .Select(x => new FotoViagemDTO
+            // Cada foto vai para o armazenamento de imagens; a viagem guarda so a URL.
+            var fotos = new List<FotoViagemDTO>();
+            foreach (var (p, i) in dto.Pontos.Select((p, i) => (p, i)))
+            {
+                if (!ImagemDataUrl.EhDataUrl(p.Foto)) continue;
+                var id = $"f-{i + 1}";
+                fotos.Add(new FotoViagemDTO
                 {
-                    Id = $"f-{x.i + 1}",
-                    Url = x.p.Foto,
-                    Legenda = string.Join(" — ", new[] { x.p.Nome, x.p.Rua }.Where(s => !string.IsNullOrWhiteSpace(s))),
+                    Id = id,
+                    Url = await _imagens.Guardar(p.Foto, $"viagens/{viagemId}", id),
+                    Legenda = string.Join(" — ", new[] { p.Nome, p.Rua }.Where(s => !string.IsNullOrWhiteSpace(s))),
                     EnviadaEm = fim
-                }).ToList();
+                });
+            }
 
             var observacoesPontos = dto.Pontos
                 .Where(p => !string.IsNullOrWhiteSpace(p.Observacao))
@@ -343,7 +353,7 @@ namespace LUI.API.Services
 
             return new Viagem
             {
-                Id = $"v-{Guid.NewGuid()}",
+                Id = viagemId,
                 OperacaoId = op.Id,
                 UsuarioId = op.UsuarioId,
                 Motorista = op.Motorista,
