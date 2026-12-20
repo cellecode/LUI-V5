@@ -1,35 +1,35 @@
-# Teste local com Docker: sobe o MySQL e a API juntos.
+# Teste local com Docker: sobe o PostgreSQL e a API juntos.
 #   docker compose up --build
 # A API fica em http://localhost:8080 (Swagger em /swagger, porque o ambiente e Staging).
 services:
-  mysql:
-    image: mysql:8.0
+  postgres:
+    image: postgres:17
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lui_local_123}
-      MYSQL_DATABASE: LUIDB
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lui_local_123}
+      POSTGRES_DB: luidb
     ports:
-      - "3307:3306"
+      - "5433:5432"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-lui_local_123}"]
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "luidb"]
       interval: 5s
       timeout: 5s
       retries: 20
     volumes:
-      - lui_mysql:/var/lib/mysql
+      - lui_postgres:/var/lib/postgresql/data
 
   api:
     build: .
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Staging
       PORT: "8080"
-      ConnectionStrings__ConexaoBanco: "Server=mysql;Port=3306;Database=LUIDB;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:-lui_local_123};"
+      ConnectionStrings__ConexaoBanco: "Host=postgres;Port=5432;Database=luidb;Username=postgres;Password=${POSTGRES_PASSWORD:-lui_local_123}"
       Jwt__Key: ${JWT_KEY:-ChaveSoParaTesteLocalComDocker_LUI_2026_123456}
       Admin__SenhaInicial: ${ADMIN_SENHA:-Admin@12345}
     ports:
       - "8080:8080"
 
 volumes:
-  lui_mysql:
+  lui_postgres:

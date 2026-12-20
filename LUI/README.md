@@ -22,7 +22,7 @@ Os três setores, e o que cada um faz no sistema:
 - **Administrador (gestor)**: indicadores, funcionários, acidentes, custos e avarias, horas extras,
   tarefas enviadas ao tráfego e dados da empresa.
 
-O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF Core + MySQL**, e um app
+O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF Core + PostgreSQL**, e um app
 **Angular 22** que roda no navegador (computador e celular).
 
 ---
@@ -53,11 +53,11 @@ O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF C
 
 | Camada | Tecnologias |
 | --- | --- |
-| API | .NET 10, ASP.NET Core (controllers), Entity Framework Core 9 + Pomelo (MySQL), JWT Bearer, Swagger, Rate Limiting nativo, AWSSDK.S3 |
-| Banco | MySQL 8 |
+| API | .NET 10, ASP.NET Core (controllers), Entity Framework Core 9 + Npgsql (PostgreSQL), JWT Bearer, Swagger, Rate Limiting nativo, AWSSDK.S3 |
+| Banco | PostgreSQL 15+ (em produção, Supabase) |
 | Front | Angular 22 (componentes standalone, signals, sem zone.js), Angular CDK (arrastar e soltar, menus), Tailwind CSS 4, Chart.js, ícones Lucide |
 | Testes | xUnit (API), Vitest (Angular) |
-| Hospedagem | Vercel (front), Render com Docker (API), MySQL hospedado (ex.: Aiven), Cloudflare R2 (fotos) |
+| Hospedagem | Vercel (front), Render com Docker (API), Supabase (banco PostgreSQL), Cloudflare R2 (fotos) |
 
 ## Estrutura do repositório
 
@@ -87,7 +87,7 @@ LUI/
 │       ├── trafego/             telas do agente de tráfego
 │       └── administracao/       telas do administrador
 ├── Dockerfile                   3 estágios: Angular, API, imagem final
-├── docker-compose.yml           API + MySQL para teste local
+├── docker-compose.yml           API + PostgreSQL para teste local
 └── LUI.sln
 
 Na raiz do repositório, `render.yaml` cria a API no Render, e `LUI/front/vercel.json` configura a Vercel.
@@ -95,12 +95,20 @@ Na raiz do repositório, `render.yaml` cria a API no Render, e `LUI/front/vercel
 
 ## Rodar localmente
 
-Requisitos: **SDK do .NET 10**, **Node.js 22.22+ ou 24.15+** e **MySQL 8**.
+Requisitos: **SDK do .NET 10**, **Node.js 22.22+ ou 24.15+** e **PostgreSQL 15 ou mais novo**.
 
 ### 1. API
 
-1. Ligue o MySQL.
-2. Em `LUI.API/appsettings.Development.json`, confira a senha do MySQL em `ConnectionStrings:ConexaoBanco`.
+1. Ligue o PostgreSQL. No Ubuntu, por exemplo:
+
+   ```bash
+   sudo apt install postgresql
+   sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';" -c "CREATE DATABASE luidb;"
+   ```
+
+2. Em `LUI.API/appsettings.Development.json`, confira usuário, senha e banco em `ConnectionStrings:ConexaoBanco`
+   (o padrão é `Host=127.0.0.1;Port=5432;Database=luidb;Username=postgres;Password=postgres`).
+   Para usar outro banco sem mexer no arquivo, defina a variável `ConnectionStrings__ConexaoBanco`.
 3. Na pasta `LUI.API/`:
 
    ```bash
@@ -279,7 +287,7 @@ inválido, o app avisa o usuário.
 ## Arquitetura da API
 
 ```
-Requisição -> Controller -> Service (regras) -> Repository (EF Core) -> MySQL
+Requisição -> Controller -> Service (regras) -> Repository (EF Core) -> PostgreSQL
 ```
 
 - **Controllers** só recebem a requisição, pegam o usuário do token e chamam o serviço.
@@ -356,8 +364,8 @@ cd front && npx prettier --check "src/**/*.{ts,html,css,scss}"   # formatação
 docker compose up --build
 ```
 
-Sobe a API em http://localhost:8080 (com Swagger) e o MySQL em `localhost:3307`. As senhas de teste podem ser
-trocadas pelas variáveis `MYSQL_ROOT_PASSWORD`, `JWT_KEY` e `ADMIN_SENHA`.
+Sobe a API em http://localhost:8080 (com Swagger) e o PostgreSQL em `localhost:5433`. As senhas de teste podem ser
+trocadas pelas variáveis `POSTGRES_PASSWORD`, `JWT_KEY` e `ADMIN_SENHA`.
 
 O `Dockerfile` tem 3 estágios: compila o Angular, compila a API colocando o Angular em `wwwroot` e gera
 uma imagem final só com o runtime. Em produção, a própria API serve o app Angular, e qualquer rota fora de
@@ -368,7 +376,7 @@ uma imagem final só com o runtime. Em produção, a própria API serve o app An
 Em produção o LUI fica em quatro serviços:
 
 ```
-Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docker) ──> MySQL hospedado (ex.: Aiven)
+Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docker) ──> Supabase (PostgreSQL)
     │                                                │
     └──────────── fotos (URL pública) ───────> Cloudflare R2 <── envio das fotos
 ```
@@ -376,17 +384,20 @@ Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docke
 A Vercel serve as telas e repassa toda chamada `/api/...` para a API no Render (`LUI/front/vercel.json`).
 Para o navegador, tudo fica na mesma origem, então não é preciso liberar CORS.
 
-### 1. Banco MySQL (ex.: Aiven, plano gratuito)
+### 1. Banco no Supabase (plano gratuito)
 
-1. Crie um serviço **MySQL** em https://console.aiven.io.
-2. Copie host, porta, usuário (`avnadmin`), senha e banco (`defaultdb`).
-3. Monte a connection string (o Aiven exige SSL):
+1. Em https://supabase.com/dashboard, crie um projeto. Anote a **senha do banco** que você definir, e escolha
+   uma região nos EUA, perto do Render.
+2. Clique em **Connect** e copie os dados do **Session pooler** (o Render não acessa a conexão direta, que é só
+   IPv6). O usuário tem o formato `postgres.<ID_DO_PROJETO>`.
+3. Monte a connection string no formato do .NET:
 
    ```
-   Server=HOST;Port=PORTA;Database=defaultdb;Uid=avnadmin;Pwd=SENHA;SslMode=Required;
+   Host=aws-0-REGIAO.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.ID_DO_PROJETO;Password=SENHA;SSL Mode=Require;
    ```
 
-As tabelas são criadas sozinhas pela API no primeiro start (migrations).
+As tabelas são criadas sozinhas pela API no primeiro start (migrations). No plano gratuito, o Supabase pausa
+o projeto depois de alguns dias sem nenhum acesso; ele volta pelo botão **Restore** no painel.
 
 ### 2. Fotos no Cloudflare R2
 
@@ -428,7 +439,7 @@ A cada push na `main`, a Vercel e o Render publicam a versão nova sozinhos.
 
 | Variável | Para quê |
 | --- | --- |
-| `ConnectionStrings__ConexaoBanco` | String de conexão do MySQL |
+| `ConnectionStrings__ConexaoBanco` | String de conexão do PostgreSQL (Supabase, session pooler) |
 | `Jwt__Key` | Chave do token, com 32 caracteres ou mais |
 | `Admin__SenhaInicial` | Senha do primeiro administrador |
 | `PORT` | Porta (o Render informa sozinho) |
@@ -459,4 +470,5 @@ Nenhum segredo de produção vai para o repositório.
 | Aviso de certificado no Swagger | O certificado HTTPS de desenvolvimento não é confiável. Rode `dotnet dev-certs https --trust` ou aceite o aviso. |
 | "Muitas tentativas de login" | Limite de 10 tentativas por minuto por IP. Aguarde um minuto. |
 | Foto enviada não abre (erro 403 ou 404) | O acesso público do bucket não foi habilitado, ou `Armazenamento__UrlPublica` não é o endereço público dele. |
+| API não sobe: "Failed to connect" ou "password authentication failed" | Confira a connection string: no Supabase, use o **Session pooler**, o usuário `postgres.<ID_DO_PROJETO>` e `SSL Mode=Require`. Veja também se o projeto não está pausado. |
 | Motorista sem missão no início | Ele não está em nenhuma escala publicada de hoje em diante. O tráfego precisa publicar a escala com ele como condutor. |

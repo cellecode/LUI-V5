@@ -19,7 +19,7 @@ namespace LUI.API.Data.Configuracoes
             e.Property(o => o.HorarioRetorno).HasMaxLength(5).IsRequired();
             e.Property(o => o.Status).HasMaxLength(10).IsRequired();
             e.Property(o => o.Alerta).HasMaxLength(10);
-            e.Property(o => o.PontosColetaJson).HasColumnType("longtext").IsRequired();
+            e.Property(o => o.PontosColetaJson).HasColumnType("text").IsRequired();
             e.HasIndex(o => new { o.UsuarioId, o.Status });
 
             e.HasOne<Usuario>().WithMany().HasForeignKey(o => o.UsuarioId)
@@ -45,12 +45,12 @@ namespace LUI.API.Data.Configuracoes
             e.Property(v => v.PesoColetadoKg).HasPrecision(12, 2);
             e.Property(v => v.Observacoes).HasMaxLength(4000).IsRequired();
             e.Property(v => v.ComprovanteBafometro).HasMaxLength(200).IsRequired();
-            e.Property(v => v.ChecklistJson).HasColumnType("longtext").IsRequired();
-            e.Property(v => v.ObservacoesChecklistJson).HasColumnType("longtext").IsRequired();
-            e.Property(v => v.RequerimentoJson).HasColumnType("longtext");
-            e.Property(v => v.AgentesJson).HasColumnType("longtext").IsRequired();
-            e.Property(v => v.FotosJson).HasColumnType("longtext").IsRequired();   // fotos da cacamba em data URL
-            e.Property(v => v.GanhosJson).HasColumnType("longtext").IsRequired();
+            e.Property(v => v.ChecklistJson).HasColumnType("text").IsRequired();
+            e.Property(v => v.ObservacoesChecklistJson).HasColumnType("text").IsRequired();
+            e.Property(v => v.RequerimentoJson).HasColumnType("text");
+            e.Property(v => v.AgentesJson).HasColumnType("text").IsRequired();
+            e.Property(v => v.FotosJson).HasColumnType("text").IsRequired();   // fotos da cacamba em data URL
+            e.Property(v => v.GanhosJson).HasColumnType("text").IsRequired();
             e.HasIndex(v => new { v.UsuarioId, v.Fim });
 
             e.HasOne<Usuario>().WithMany().HasForeignKey(v => v.UsuarioId)

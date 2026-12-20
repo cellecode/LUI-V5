@@ -4,7 +4,7 @@ using LUI.API.Repositories;
 namespace LUI.Tests.Fakes
 {
     // Repositorio "de mentira" que guarda tudo em memoria. Assim o Service e testado
-    // sem MySQL: o teste fica rapido e so depende da regra de negocio.
+    // sem banco de verdade: o teste fica rapido e so depende da regra de negocio.
     public class VeiculoRepositoryFalso : IVeiculoRepository
     {
         public List<VeiculoManutencao> Registros { get; } = new();
