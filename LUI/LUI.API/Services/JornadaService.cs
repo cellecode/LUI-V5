@@ -16,6 +16,7 @@ namespace LUI.API.Services
     {
         private static readonly Regex Hora = new(@"^([01]?\d|2[0-3]):[0-5]\d$", RegexOptions.Compiled);
         private const int ToleranciaMinutos = 10;   // igual a TOLERANCIA_MINUTOS do front
+        public const string IdComprovanteBafometro = "bafometro";   // id do anexo na lista de fotos da viagem
 
         private readonly IJornadaRepository _repository;
         private readonly IUsuarioRepository _usuarios;
@@ -332,6 +333,19 @@ namespace LUI.API.Services
 
             // Cada foto vai para o armazenamento de imagens; a viagem guarda so a URL.
             var fotos = new List<FotoViagemDTO>();
+
+            // Primeiro anexo: o comprovante do bafometro (foto ou PDF).
+            if (ImagemDataUrl.EhDataUrlDeImagemOuPdf(dto.ComprovanteBafometroArquivo))
+            {
+                fotos.Add(new FotoViagemDTO
+                {
+                    Id = IdComprovanteBafometro,
+                    Url = await _imagens.Guardar(dto.ComprovanteBafometroArquivo!, $"viagens/{viagemId}", "bafometro", aceitaPdf: true),
+                    Legenda = "Comprovante do bafômetro",
+                    EnviadaEm = fim
+                });
+            }
+
             foreach (var (p, i) in dto.Pontos.Select((p, i) => (p, i)))
             {
                 if (!ImagemDataUrl.EhDataUrl(p.Foto)) continue;

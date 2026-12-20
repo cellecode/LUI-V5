@@ -566,6 +566,7 @@ export class JornadaService {
       descricaoDefeito: e.descricaoDefeito,
       pesoColetadoKg: pesoValido(e.pesoColetadoKg) ? e.pesoColetadoKg : null,
       comprovanteBafometro: e.bafometro ?? '',
+      comprovanteBafometroArquivo: e.bafometroArquivo ?? '',
       agentes: this.equipe(),
       finalizadaEm: new Date().toISOString(),
     };

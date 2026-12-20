@@ -1,9 +1,21 @@
 # LUI - Limpeza Urbana Inteligente
 
-Sistema de gestão da coleta de lixo urbana. Liga três perfis de usuário em um só lugar:
+Sistema de gerenciamento da operação de coleta de resíduos sólidos urbanos. O LUI integra, em uma única
+plataforma, os três setores operacionais responsáveis pela coleta nas ruas: motoristas, tráfego e gestão.
 
-- **Motorista**: app mobile da jornada. Check-in a partir da escala, checklist do veículo, pontos de coleta,
-  alertas de atraso e acidente, chat com o tráfego e ranking.
+Com isso, o sistema promove:
+
+- **monitoramento e controle** da operação em tempo real;
+- **eficiência operacional**, com escalas, rotas e jornadas planejadas e acompanhadas no mesmo lugar;
+- **comunicação facilitada** entre quem está na rua e quem coordena;
+- **confiabilidade, integridade e disponibilidade** das informações registradas;
+- **redução de erros humanos**, com regras validadas pelo próprio sistema (por exemplo, o veículo e os horários
+  da jornada vêm da escala publicada, e não de digitação).
+
+Os três setores, e o que cada um faz no sistema:
+
+- **Motorista**: app mobile da jornada. Check-in a partir da escala, checklist do veículo, comprovante do
+  bafômetro, pontos de coleta, alertas de atraso e acidente, chat com o tráfego e ranking.
 - **Agente de tráfego**: painel de operações. Escalas, rotas, acompanhamento das jornadas em tempo real,
   frota, requerimentos de manutenção, histórico de viagens, tarefas e chat com os motoristas.
 - **Administrador (gestor)**: indicadores, funcionários, acidentes, custos e avarias, horas extras,
@@ -132,7 +144,7 @@ ajuste o `target` desse arquivo.
 | Tela | O que faz |
 | --- | --- |
 | Início | Missão do dia vinda da escala publicada (caminhão, rota, turno, horário), escala completa, ranking, botões de atraso e acidente |
-| Jornada | Check-in, checklist de saída, pontos de coleta com foto, checklist de retorno, requerimento de manutenção, bafômetro, peso coletado e equipe |
+| Jornada | Check-in, checklist de saída, pontos de coleta com foto, checklist de retorno, requerimento de manutenção, comprovante do bafômetro (foto ou PDF), peso coletado e equipe |
 | Missão concluída | Resumo da jornada e pontos ganhos |
 | Chat | Conversa com o tráfego |
 | Perfil | Foto, estatísticas, troca de senha e viagens anteriores |
@@ -150,7 +162,7 @@ A escala é atualizada sozinha a cada 30 segundos. O chat e o estado da operaç�
 | Rotas | Cadastro das rotas de coleta e seus pontos (usados na jornada do motorista) |
 | Status da frota | Veículos com grandes estragos, registrados manualmente pelo tráfego (Parado, Em manutenção, Resolvido) |
 | Requerimentos de manutenção | Viagens em que o motorista apontou defeito ou preencheu o requerimento; gera PDF |
-| Histórico | Viagens concluídas com checklists, inconformidades e fotos; gera relatório em PDF |
+| Histórico | Viagens concluídas com checklists, inconformidades, comprovante do bafômetro e fotos dos pontos de coleta; gera relatório em PDF |
 | Melhores do mês | Ranking dos setores |
 | Chat | Conversas com os motoristas |
 | Notificações | Check-ins, alertas e mensagens |
@@ -218,15 +230,21 @@ Os horários previstos vêm da escala, por isso o app não consegue alterar os p
 
 ## Fotos e armazenamento
 
-As imagens (fotos dos pontos de coleta da viagem, foto de perfil e logo da empresa) **não ficam no banco**:
+As imagens (comprovante do bafômetro, fotos dos pontos de coleta, foto de perfil e logo da empresa) **não ficam no banco**:
 ficam num bucket de arquivos, e o banco guarda **só a URL** de cada uma. Na viagem, as URLs ficam na lista
 JSON da coluna `FotosJson`:
 
 ```json
-[{ "id": "f-1", "url": "https://pub-xxxx.r2.dev/viagens/v-123/f-1-9f2c....jpg", "legenda": "Ponto 1 — Rua A", "enviadaEm": "..." }]
+[
+  { "id": "bafometro", "url": "https://pub-xxxx.r2.dev/viagens/v-123/bafometro-4a1e....jpg", "legenda": "Comprovante do bafômetro", "enviadaEm": "..." },
+  { "id": "f-1", "url": "https://pub-xxxx.r2.dev/viagens/v-123/f-1-9f2c....jpg", "legenda": "Ponto 1 — Rua A", "enviadaEm": "..." }
+]
 ```
 
 - O app envia a foto para a API, que a grava no bucket e salva a URL.
+- O **comprovante do bafômetro** é o primeiro anexo da viagem, antes das fotos dos pontos de coleta, e
+  aparece no histórico e no relatório em PDF. Ele pode ser foto ou PDF (o PDF aparece como um cartão que abre
+  o arquivo). Os outros anexos só aceitam imagem.
 - As URLs são **públicas**: qualquer funcionário abre a foto direto (histórico, requerimentos, relatórios em
   PDF, ranking), sem login extra nem link que expira. Cada arquivo tem um nome aleatório impossível de adivinhar.
 - Ao trocar ou remover a foto de perfil ou a logo, a imagem antiga é apagada do bucket.

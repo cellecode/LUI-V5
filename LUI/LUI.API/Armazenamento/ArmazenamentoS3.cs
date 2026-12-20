@@ -22,10 +22,12 @@ namespace LUI.API.Armazenamento
 
         private string Base => _opcoes.UrlPublica.TrimEnd('/') + "/";
 
-        public async Task<string> Guardar(string dataUrl, string pasta, string nome)
+        public async Task<string> Guardar(string dataUrl, string pasta, string nome, bool aceitaPdf = false)
         {
-            var imagem = ImagemDataUrl.Ler(dataUrl)
-                ?? throw new RegraNegocioException("Imagem inválida. Envie uma foto JPEG, PNG, WEBP ou GIF de até 5 MB.");
+            var imagem = ImagemDataUrl.Ler(dataUrl, aceitaPdf)
+                ?? throw new RegraNegocioException(aceitaPdf
+                    ? "Arquivo inválido. Envie uma foto (JPEG, PNG, WEBP ou GIF) ou um PDF de até 5 MB."
+                    : "Imagem inválida. Envie uma foto JPEG, PNG, WEBP ou GIF de até 5 MB.");
 
             var chave = $"{pasta.Trim('/')}/{nome}-{Guid.NewGuid():N}.{imagem.Extensao}";
             using var conteudo = new MemoryStream(imagem.Bytes);

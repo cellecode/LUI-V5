@@ -33,6 +33,17 @@ namespace LUI.Tests
         public void Recusa_o_que_nao_e_imagem_valida(string texto) => Assert.Null(ImagemDataUrl.Ler(texto));
 
         [Fact]
+        public void Pdf_so_e_aceito_quando_permitido()
+        {
+            const string pdf = "data:application/pdf;base64,JVBERi0=";
+
+            Assert.Null(ImagemDataUrl.Ler(pdf));   // foto de perfil, logo, pontos de coleta
+            var comprovante = ImagemDataUrl.Ler(pdf, aceitaPdf: true)!;   // comprovante do bafometro
+            Assert.Equal("application/pdf", comprovante.TipoConteudo);
+            Assert.Equal("pdf", comprovante.Extensao);
+        }
+
+        [Fact]
         public void Recusa_imagem_maior_que_5_MB()
         {
             var grande = "data:image/png;base64," + Convert.ToBase64String(new byte[ImagemDataUrl.TamanhoMaximoBytes + 1]);

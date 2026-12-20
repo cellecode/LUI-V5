@@ -221,6 +221,39 @@ namespace LUI.Tests
             Assert.Empty(await _service.ListarRequerimentos());
         }
 
+        [Theory]
+        [InlineData("data:image/jpeg;base64,BAFO", "jpg")]
+        [InlineData("data:application/pdf;base64,JVBERi0=", "pdf")]
+        public async Task Comprovante_do_bafometro_e_o_primeiro_anexo_da_viagem(string arquivo, string extensao)
+        {
+            await _service.Checkin(3, Checkin());
+            var fim = Fim(Agora.AddHours(6));
+            fim.ComprovanteBafometro = "bafometro." + extensao;
+            fim.ComprovanteBafometroArquivo = arquivo;
+
+            await _service.Finalizar("o-1", 3, fim);
+
+            var v = Assert.Single(await _service.MinhasViagens(3));
+            var viagem = await _service.MinhaViagem(v.Id, 3);
+            Assert.Equal(2, viagem.Fotos.Count);
+            Assert.Equal("bafometro", viagem.Fotos[0].Id);                  // antes dos pontos de coleta
+            Assert.Equal("Comprovante do bafômetro", viagem.Fotos[0].Legenda);
+            Assert.EndsWith("." + extensao, viagem.Fotos[0].Url);
+            Assert.StartsWith(ArmazenamentoImagensFalso.Base, viagem.Fotos[0].Url);   // so a URL fica no banco
+            Assert.Equal("f-1", viagem.Fotos[1].Id);
+            Assert.Equal(("viagens/" + v.Id, "bafometro", arquivo), _imagens.Guardadas[0]);
+        }
+
+        [Fact]
+        public async Task Sem_comprovante_a_viagem_fica_so_com_as_fotos_dos_pontos()
+        {
+            await _service.Checkin(3, Checkin());
+            await _service.Finalizar("o-1", 3, Fim(Agora.AddHours(6)));
+
+            var v = Assert.Single(await _service.MinhasViagens(3));
+            Assert.Equal(new[] { "f-1" }, (await _service.MinhaViagem(v.Id, 3)).Fotos.Select(f => f.Id));
+        }
+
         [Fact]
         public async Task Finalizar_atrasado_com_defeito_novo_perde_pontos_e_vira_requerimento_de_manutencao()
         {

@@ -416,7 +416,10 @@ export interface FimJornada {
   descricaoDefeito: string;
   /** Peso coletado na viagem (kg), informado no checklist de retorno. */
   pesoColetadoKg: number | null;
+  /** Nome do arquivo do comprovante do bafômetro. */
   comprovanteBafometro: string;
+  /** O comprovante em si (foto ou PDF, data URL). Fica como o primeiro anexo da viagem. */
+  comprovanteBafometroArquivo?: string;
   /** Nomes dos agentes que estavam na equipe de coleta, informados pelo motorista. */
   agentes?: string[];
   /** ISO 8601 — momento real do fim (a jornada pode ter sido finalizada sem internet). */

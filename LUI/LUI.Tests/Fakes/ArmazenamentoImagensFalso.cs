@@ -10,10 +10,11 @@ namespace LUI.Tests.Fakes
         public List<(string Pasta, string Nome, string DataUrl)> Guardadas { get; } = new();
         public List<string?> Removidas { get; } = new();
 
-        public Task<string> Guardar(string dataUrl, string pasta, string nome)
+        public Task<string> Guardar(string dataUrl, string pasta, string nome, bool aceitaPdf = false)
         {
             Guardadas.Add((pasta, nome, dataUrl));
-            return Task.FromResult($"{Base}{pasta}/{nome}-{Guardadas.Count}.jpg");
+            var extensao = dataUrl.StartsWith("data:application/pdf", StringComparison.Ordinal) ? "pdf" : "jpg";
+            return Task.FromResult($"{Base}{pasta}/{nome}-{Guardadas.Count}.{extensao}");
         }
 
         public Task Remover(string? url)
