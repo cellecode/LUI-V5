@@ -52,7 +52,7 @@ export class Tarefas {
   };
 
   protected readonly mostrarForm = signal(false);
-  protected readonly arrastandoId = signal<string | null>(null);
+  protected readonly arrastandoId = signal<number | null>(null);
   protected readonly form = signal({
     name: '',
     deadline: '',

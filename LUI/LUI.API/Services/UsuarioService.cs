@@ -36,7 +36,13 @@ namespace LUI.API.Services
             }
 
             if (dto.FotoInformada)
+            {
+                // So imagem enviada pelo proprio app (data URL), igual ao logo da empresa:
+                // um link externo apareceria para todos no ranking.
+                if (!string.IsNullOrWhiteSpace(dto.Foto) && !dto.Foto.StartsWith("data:image/", StringComparison.Ordinal))
+                    throw new RegraNegocioException("A foto precisa ser uma imagem enviada pelo app.");
                 usuario.FotoUrl = string.IsNullOrWhiteSpace(dto.Foto) ? null : dto.Foto;
+            }
 
             await _repository.Salvar();
             return usuario.ParaSessaoDto();

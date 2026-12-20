@@ -17,13 +17,22 @@ namespace LUI.Tests
         private readonly AlertaRepositoryFalso _alertas = new();
         private readonly PontuacaoServiceFalso _pontos = new();
         private readonly RotaService _rotas = new(new RotaRepositoryFalso());
+        private readonly EscalaRepositoryFalso _escalas = new();
         private readonly JornadaService _service;
         private DateTime _relogio = Agora;   // avanca para o fim da jornada nos testes
 
         public JornadaServiceTests()
         {
             _usuarios.Itens.Add(new Usuario { Id = 3, Nome = "Josenildo", Matricula = "232.950521", Perfil = Perfis.Motorista });
-            _service = new JornadaService(_repositorio, _usuarios, _alertas, _pontos, _rotas, () => _relogio);
+            // Escala publicada do dia com o Josenildo (id 3): de onde o check-in tira veiculo, rota e horarios.
+            _escalas.Itens.Add(new Escala
+            {
+                Id = 1,
+                Data = new DateOnly(2026, 12, 16),
+                Status = StatusEscala.Publicada,
+                Linhas = { new LinhaEscala { CondutorId = 3, Condutor = "Josenildo", Placa = "ABC-3134", TipoVeiculo = "Toco 8t", Setor = "boca da mata", Saida = "06:00", Chegada = "12:00" } }
+            });
+            _service = new JornadaService(_repositorio, _usuarios, _alertas, _pontos, _rotas, _escalas, () => _relogio);
         }
 
         private static NovaJornadaDTO Checkin(string? id = "o-1") => new()
@@ -55,6 +64,55 @@ namespace LUI.Tests
             PesoColetadoKg = 8540.5m,
             FinalizadaEm = fim
         };
+
+        [Fact]
+        public async Task Checkin_usa_veiculo_rota_e_horarios_da_escala_e_nao_os_do_app()
+        {
+            var dto = Checkin();
+            dto.Placa = "ZZZ-9999";
+            dto.TipoVeiculo = "Truck";
+            dto.Rota = "outra rota";
+            dto.Horario = "23:59";          // horarios inventados dariam pontos de "no horario"
+            dto.HorarioRetorno = "23:59";
+
+            var op = await _service.Checkin(3, dto);
+
+            Assert.Equal("ABC-3134", op.Placa);
+            Assert.Equal("Toco", op.TipoVeiculo);
+            Assert.Equal("boca da mata", op.Rota);
+            Assert.Equal("06:00", op.Horario);
+            Assert.Equal("12:00", op.HorarioRetorno);
+        }
+
+        [Fact]
+        public async Task Checkin_sem_escala_publicada_e_recusado()
+        {
+            _escalas.Itens.Clear();
+
+            await Assert.ThrowsAsync<RegraNegocioException>(() => _service.Checkin(3, Checkin()));
+        }
+
+        [Fact]
+        public async Task Checkin_ignora_escala_passada_rascunho_e_de_outro_motorista_e_usa_a_proxima()
+        {
+            _escalas.Itens.Clear();
+            Escala Nova(int dia, string status, int condutor, string placa) => new()
+            {
+                Data = new DateOnly(2026, 12, dia),
+                Status = status,
+                Linhas = { new LinhaEscala { CondutorId = condutor, Placa = placa, TipoVeiculo = "Agilix 4t", Setor = "S", Saida = "07:00", Chegada = "13:00" } }
+            };
+            _escalas.Itens.Add(Nova(15, StatusEscala.Publicada, 3, "AAA-1111"));   // ontem
+            _escalas.Itens.Add(Nova(16, StatusEscala.Rascunho, 3, "BBB-2222"));    // hoje, mas rascunho
+            _escalas.Itens.Add(Nova(16, StatusEscala.Publicada, 9, "CCC-3333"));   // hoje, outro motorista
+            _escalas.Itens.Add(Nova(18, StatusEscala.Publicada, 3, "EEE-5555"));
+            _escalas.Itens.Add(Nova(17, StatusEscala.Publicada, 3, "DDD-4444"));   // a proxima
+
+            var op = await _service.Checkin(3, Checkin());
+
+            Assert.Equal("DDD-4444", op.Placa);
+            Assert.Equal("Agilix", op.TipoVeiculo);
+        }
 
         [Fact]
         public async Task Checkin_abre_a_jornada_com_os_dados_da_escala()

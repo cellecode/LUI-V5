@@ -20,8 +20,13 @@ const hoje = () => {
  * A linha é deste motorista? Pela chave (id do usuário). Só linhas antigas, que não
  * foram ligadas a um motorista, ainda são comparadas pelo nome.
  */
-export function ehMinhaLinha(linha: LinhaEscala, usuarioId: string, nome: string): boolean {
-  if (linha.condutorId != null) return String(linha.condutorId) === usuarioId;
+export function ehMinhaLinha(
+  linha: LinhaEscala,
+  usuarioId: number | string,
+  nome: string,
+): boolean {
+  // Compara como texto: o id pode vir como número (API) ou texto (sessão antiga salva).
+  if (linha.condutorId != null) return String(linha.condutorId) === String(usuarioId);
   return mesmoCondutor(linha.condutor, nome);
 }
 
@@ -31,7 +36,7 @@ export function ehMinhaLinha(linha: LinhaEscala, usuarioId: string, nome: string
  */
 export function encontrarMinhaLinha(
   escalas: Escala[],
-  usuarioId: string,
+  usuarioId: string | number,
   nome: string,
 ): MinhaLinha | null {
   if (!usuarioId) return null;

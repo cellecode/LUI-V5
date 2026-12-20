@@ -21,16 +21,18 @@ namespace LUI.API.Services
         private readonly IAlertaRepository _alertas;
         private readonly IPontuacaoService _pontuacao;
         private readonly IRotaService _rotas;
+        private readonly IEscalaRepository _escalas;
         private readonly Func<DateTime> _agoraUtc;
 
         public JornadaService(IJornadaRepository repository, IUsuarioRepository usuarios, IAlertaRepository alertas,
-            IPontuacaoService pontuacao, IRotaService rotas, Func<DateTime>? agoraUtc = null)
+            IPontuacaoService pontuacao, IRotaService rotas, IEscalaRepository escalas, Func<DateTime>? agoraUtc = null)
         {
             _repository = repository;
             _usuarios = usuarios;
             _alertas = alertas;
             _pontuacao = pontuacao;
             _rotas = rotas;
+            _escalas = escalas;
             _agoraUtc = agoraUtc ?? (() => DateTime.UtcNow);
         }
 
@@ -73,18 +75,17 @@ namespace LUI.API.Services
             if (await _repository.OperacaoAberta(usuarioId) != null)
                 throw new ConflitoException("Você já tem uma jornada em andamento. Finalize-a antes de fazer um novo check-in.");
 
-            var placa = dto.Placa.Trim().ToUpperInvariant();
-            if (!Placa.EhValida(placa))
-                throw new RegraNegocioException("Placa inválida. Confira a placa na escala.");
-            if (!TipoVeiculoOperacao.Todos.Contains(dto.TipoVeiculo))
-                throw new RegraNegocioException("Tipo de veículo inválido. Use Truck, Toco ou Agilix.");
-
-            var horario = (dto.Horario ?? string.Empty).Trim();
-            var retorno = (dto.HorarioRetorno ?? string.Empty).Trim();
-            if ((horario.Length > 0 && !Hora.IsMatch(horario)) || (retorno.Length > 0 && !Hora.IsMatch(retorno)))
-                throw new RegraNegocioException("Horário inválido. Use HH:mm.");
-
             var usuario = await _usuarios.BuscarPorId(usuarioId) ?? throw new NaoEncontradoException("Usuário não encontrado.");
+            var iniciadaEm = MomentoInformado(dto.IniciadaEm, minimo: null);
+
+            // Veiculo, rota e horarios vem da escala publicada, nunca do app: os horarios
+            // decidem os pontos de saida e retorno no horario.
+            var linha = await MinhaLinhaNaEscala(usuarioId, DateOnly.FromDateTime(HorarioBrasilia.Local(iniciadaEm)))
+                ?? throw new RegraNegocioException("Você ainda não está em uma escala publicada. Fale com o tráfego.");
+
+            var placa = linha.Placa.Trim().ToUpperInvariant();
+            var horario = Hora.IsMatch(linha.Saida) ? linha.Saida : string.Empty;
+            var retorno = Hora.IsMatch(linha.Chegada) ? linha.Chegada : string.Empty;
 
             var operacao = new Operacao
             {
@@ -93,12 +94,12 @@ namespace LUI.API.Services
                 Motorista = usuario.Nome,
                 MatriculaMotorista = usuario.Matricula,
                 Placa = placa,
-                TipoVeiculo = dto.TipoVeiculo,
-                Rota = (dto.Rota ?? string.Empty).Trim(),
+                TipoVeiculo = TipoDoVeiculo(linha.TipoVeiculo),
+                Rota = linha.Setor.Trim(),
                 Horario = horario,
                 HorarioRetorno = retorno,
                 Status = StatusOperacao.Checkin,
-                IniciadaEm = MomentoInformado(dto.IniciadaEm, minimo: null)
+                IniciadaEm = iniciadaEm
             };
             // Pontos de coleta da rota cadastrada para o setor da escala.
             operacao.PontosColetaJson = JornadaMapeamento.Escrever(await _rotas.PontosDaRota(operacao.Rota));
@@ -395,6 +396,25 @@ namespace LUI.API.Services
 
         // Horario enviado pelo aparelho (vale tambem quando a acao foi feita sem internet).
         // Aceito ate 5 min no futuro e 2 dias no passado; fora disso vale o horario do servidor.
+        // Linha do motorista na escala publicada: a do dia; se nao houver, a proxima
+        // (mesma regra de encontrarMinhaLinha no front).
+        private async Task<LinhaEscala?> MinhaLinhaNaEscala(int usuarioId, DateOnly dia) =>
+            (await _escalas.Listar(somentePublicadas: true))
+                .Where(e => e.Data >= dia)
+                .SelectMany(e => e.Linhas.Where(l => l.CondutorId == usuarioId).Select(l => (e.Data, l)))
+                .OrderBy(x => x.Data).ThenBy(x => x.l.Saida, StringComparer.Ordinal)
+                .Select(x => x.l)
+                .FirstOrDefault();
+
+        // "Toco 8t" -> Toco; "Agilix 4t" -> Agilix; o resto -> Truck (igual a tipoDoVeiculo do front).
+        private static string TipoDoVeiculo(string texto)
+        {
+            var t = texto.ToLowerInvariant();
+            if (t.Contains("toco")) return "Toco";
+            if (t.Contains("agilix")) return "Agilix";
+            return "Truck";
+        }
+
         private DateTime MomentoInformado(DateTime? informado, DateTime? minimo)
         {
             var agora = _agoraUtc();

@@ -20,6 +20,7 @@ builder.Services.AddControllersDoLui();
 builder.Services.AddBancoDeDados(builder.Configuration);
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
 builder.Services.AddSwaggerDeTeste();
+builder.Services.AddLimiteDeLogin();
 
 // ---------------------------------------------------------------
 // 3) INJECAO DE DEPENDENCIA (um por um, como no EliteWaySchool)
@@ -73,6 +74,7 @@ if (app.Environment.IsDevelopment())
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

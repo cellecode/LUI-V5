@@ -58,7 +58,7 @@ export class TarefasAdministracaoService {
   }
 
   async atualizar(
-    id: string,
+    id: number,
     dados: {
       status?: StatusTarefaAdministracao;
       enviadoVia?: CanalEnvio | null;

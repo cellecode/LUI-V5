@@ -64,9 +64,7 @@
 
       <!-- Senha -->
       <div class="flex flex-col gap-1">
-        <label class="text-xs font-semibold tracking-widest uppercase text-muted">
-          Senha
-        </label>
+        <label class="text-xs font-semibold tracking-widest uppercase text-muted"> Senha </label>
         <p id="senha-ajuda" class="text-xs text-muted">Digite seu CPF (apenas 1º acesso)</p>
         <div
           class="input-shell flex items-center rounded-lg px-3 py-2.5 gap-2"
@@ -76,7 +74,7 @@
           <input
             [type]="showPassword() ? 'text' : 'password'"
             formControlName="senha"
-            placeholder="000.000.000-00"
+            placeholder="mínimo de 8 caracteres"
             aria-describedby="senha-ajuda"
             class="flex-1 bg-transparent outline-none text-sm font-mono"
           />

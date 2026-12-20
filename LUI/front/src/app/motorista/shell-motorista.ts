@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular
 import { RouterOutlet } from '@angular/router';
 import { ChatMotoristaService } from '../core/data/chat-motorista.service';
 import { JornadaService } from '../core/data/jornada.service';
+import { MinhaEscalaService } from '../core/data/minha-escala.service';
 
 /**
  * Casca do app do motorista. Não desenha nada: cada tela mantém o visual original do app
@@ -21,6 +22,7 @@ import { JornadaService } from '../core/data/jornada.service';
 export class ShellMotorista {
   private readonly jornada = inject(JornadaService);
   private readonly chat = inject(ChatMotoristaService);
+  private readonly minhaEscala = inject(MinhaEscalaService);
 
   constructor() {
     void this.jornada.carregar();
@@ -30,6 +32,11 @@ export class ShellMotorista {
       this.chat.carregar(true);
       this.jornada.atualizarOperacao();
     }, 8_000);
-    inject(DestroyRef).onDestroy(() => clearInterval(intervalo));
+    // Mudanças que o tráfego faz na escala aparecem sem o motorista recarregar a tela.
+    const intervaloEscala = setInterval(() => this.minhaEscala.carregar(), 30_000);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(intervalo);
+      clearInterval(intervaloEscala);
+    });
   }
 }

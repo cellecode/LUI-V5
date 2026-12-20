@@ -17,15 +17,15 @@ export class TarefasService extends ColecaoStore<Tarefa> {
     return this.criarNaApi(dados, 'Tarefa adicionada.');
   }
 
-  editar(id: string, dados: NovaTarefa): Promise<Tarefa> {
+  editar(id: number, dados: NovaTarefa): Promise<Tarefa> {
     return this.atualizarOtimista(id, dados, 'Tarefa atualizada.');
   }
 
-  mover(id: string, status: StatusTarefa): Promise<Tarefa> {
+  mover(id: number, status: StatusTarefa): Promise<Tarefa> {
     return this.atualizarOtimista(id, { status });
   }
 
-  remover(id: string): Promise<void> {
+  remover(id: number): Promise<void> {
     return this.removerOtimista(id, 'Tarefa excluída.');
   }
 }
@@ -34,15 +34,15 @@ export class TarefasService extends ColecaoStore<Tarefa> {
 export class PrioridadesService extends ColecaoStore<Prioridade> {
   protected readonly recurso = 'prioridades';
 
-  definirResponsavel(id: string, responsavel: string): Promise<Prioridade> {
+  definirResponsavel(id: number, responsavel: string): Promise<Prioridade> {
     return this.atualizarOtimista(id, { responsavel }, 'Responsável atualizado.');
   }
 
-  definirEntregueVia(id: string, entregueVia: CanalEnvio | null): Promise<Prioridade> {
+  definirEntregueVia(id: number, entregueVia: CanalEnvio | null): Promise<Prioridade> {
     return this.atualizarOtimista(id, { entregueVia }, 'Forma de entrega atualizada.');
   }
 
-  definirStatusEnvio(id: string, statusEnvio: StatusEnvioPrioridade): Promise<Prioridade> {
+  definirStatusEnvio(id: number, statusEnvio: StatusEnvioPrioridade): Promise<Prioridade> {
     const rotulo = { pendente: 'pendente', 'em-andamento': 'em andamento', concluido: 'concluído' };
     return this.atualizarOtimista(
       id,
