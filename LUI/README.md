@@ -373,7 +373,7 @@ uma imagem final só com o runtime. Em produção, a própria API serve o app An
 
 ## Deploy (produção)
 
-Em produção o LUI fica em quatro serviços:
+Em produção o LUI fica em três serviços, todos com plano gratuito e sem cartão de crédito:
 
 ```
 Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docker) ──> Supabase (PostgreSQL)
@@ -381,8 +381,16 @@ Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docke
     └──────────── fotos (URL pública) ───────> Supabase Storage <── envio das fotos
 ```
 
-A Vercel serve as telas e repassa toda chamada `/api/...` para a API no Render (`LUI/front/vercel.json`).
-Para o navegador, tudo fica na mesma origem, então não é preciso liberar CORS.
+| Serviço | O que faz |
+| --- | --- |
+| **Vercel** | Serve as telas (app Angular) e repassa toda chamada `/api/...` para a API |
+| **Render** | Roda a API .NET num container Docker |
+| **Supabase** | Guarda o banco PostgreSQL e as fotos (Storage, pelo protocolo S3) |
+
+A Vercel repassa `/api/...` para a API no Render (regra em `LUI/front/vercel.json`). Para o navegador, tudo fica na
+mesma origem, então não é preciso liberar CORS.
+
+**Endereço atual da API:** https://lui-api-cok2.onrender.com (teste em `/health`).
 
 ### 1. Banco no Supabase (plano gratuito)
 
@@ -390,11 +398,17 @@ Para o navegador, tudo fica na mesma origem, então não é preciso liberar CORS
    uma região nos EUA, perto do Render.
 2. Clique em **Connect** e copie os dados do **Session pooler** (o Render não acessa a conexão direta, que é só
    IPv6). O usuário tem o formato `postgres.<ID_DO_PROJETO>`.
-3. Monte a connection string no formato do .NET:
+3. Monte a connection string no formato do .NET (chave=valor separados por `;`):
 
    ```
-   Host=aws-0-REGIAO.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.ID_DO_PROJETO;Password=SENHA;SSL Mode=Require;
+   Host=HOST_DO_POOLER;Port=5432;Database=postgres;Username=postgres.ID_DO_PROJETO;Password=SENHA;SSL Mode=Require;
    ```
+
+   - `HOST_DO_POOLER` é o host mostrado pelo Supabase, como `aws-1-us-west-1.pooler.supabase.com`.
+   - A senha é a **do banco** (Database password), não a do login no site nem as chaves `sb_...`. Se esqueceu,
+     gere outra em **Database > Settings > Reset database password** e clique em **Reset password** para salvar.
+   - **Não use a versão URI** (`postgresql://...`) que o Supabase também mostra: o .NET não aceita esse formato.
+   - Evite senha com `;`, que quebra a string.
 
 As tabelas são criadas sozinhas pela API no primeiro start (migrations). No plano gratuito, o Supabase pausa
 o projeto depois de alguns dias sem nenhum acesso; ele volta pelo botão **Restore** no painel.
@@ -426,17 +440,23 @@ variáveis abaixo.
    - `Armazenamento__ChaveAcesso` e `Armazenamento__ChaveSecreta`: o Access key ID e o Secret access key;
    - `Armazenamento__UrlPublica`: `https://<ID_DO_PROJETO>.supabase.co/storage/v1/object/public/lui-fotos`.
    O `Jwt__Key` é gerado pelo próprio Render.
-3. Espere o deploy e abra `https://lui-api.onrender.com/health`. Deve responder `"status": "online"`.
+   Cole os valores sem aspas e sem espaços nas pontas. Para mudar depois: serviço **lui-api > Environment**.
+3. Espere o deploy (o primeiro leva de 5 a 10 minutos) e abra `<ENDEREÇO DO RENDER>/health`. Deve responder
+   `"status": "online"`. Na primeira subida, a API cria as tabelas e o usuário `admin`.
 
-Se o Render der outro endereço (por exemplo, quando o nome `lui-api` já estiver em uso), troque
-`https://lui-api.onrender.com` pelo endereço certo em `LUI/front/vercel.json`.
+O Render acrescenta um sufixo quando o nome já está em uso (o deste projeto é `lui-api-cok2.onrender.com`).
+O endereço usado pela Vercel fica em `LUI/front/vercel.json`: se o serviço for recriado com outro endereço,
+atualize esse arquivo.
 
 ### 4. Front na Vercel
 
 1. Em https://vercel.com/new, importe este repositório.
-2. Em **Root Directory**, escolha `LUI/front`. O resto vem do `vercel.json`
-   (build `npm run build`, saída `dist/lui-angular/browser`).
-3. Clique em **Deploy** e abra o endereço que a Vercel mostrar. Entre com `admin` e a senha do passo 2.
+2. Em **Root Directory**, clique em **Edit** e escolha `LUI/front`. **Sem isso o build falha**, porque a raiz do
+   repositório não tem o `package.json` do app. O resto vem do `vercel.json` (framework Angular,
+   build `npm run build`, saída `dist/lui-angular/browser`); não é preciso criar variáveis de ambiente.
+3. Clique em **Deploy** e abra o endereço que a Vercel mostrar.
+4. Entre com a matrícula `admin` e a senha de `Admin__SenhaInicial`, troque a senha quando o sistema pedir e
+   envie uma foto de perfil para conferir o caminho até o Storage.
 
 A cada push na `main`, a Vercel e o Render publicam a versão nova sozinhos.
 
@@ -462,8 +482,13 @@ Nenhum segredo de produção vai para o repositório.
 
 - O Render gratuito **desliga a API depois de 15 minutos sem uso**. O primeiro acesso depois disso demora
   cerca de 1 minuto. Se a primeira tentativa de login falhar nesse momento, espere e tente de novo.
-- A API também serve o Angular no endereço do Render, porque o Dockerfile inclui o build. O endereço da Vercel
-  é o que deve ser usado pelos usuários.
+- No Supabase gratuito, o projeto é **pausado depois de alguns dias sem nenhum acesso** (banco e fotos juntos).
+  Ele volta pelo botão **Restore** no painel.
+- Espaço gratuito aproximado: cerca de 500 MB de banco e 1 GB de fotos no Supabase. Como as fotos são reduzidas
+  no celular e o banco guarda só os links, isso dura bastante. Se o Storage encher, dá para mandar as fotos novas
+  para o Cloudflare R2 trocando só as variáveis `Armazenamento__*` (as antigas continuam abrindo).
+- A API também serve o Angular no endereço do Render, porque o Dockerfile inclui o build. Isso serve de reserva
+  se a Vercel estiver fora, mas o endereço da Vercel é o que deve ser usado pelos usuários.
 
 ## Problemas comuns
 
@@ -474,6 +499,8 @@ Nenhum segredo de produção vai para o repositório.
 | Tela com "Sem conexão com o servidor" | Local: a API não está no ar ou a porta do `proxy.conf.json` está diferente da porta da API. Produção: a API no Render está acordando (aguarde 1 minuto) ou o endereço em `vercel.json` está errado. |
 | Aviso de certificado no Swagger | O certificado HTTPS de desenvolvimento não é confiável. Rode `dotnet dev-certs https --trust` ou aceite o aviso. |
 | "Muitas tentativas de login" | Limite de 10 tentativas por minuto por IP. Aguarde um minuto. |
+| Envio de foto falha com "InvalidAccessKeyId" | Foram usadas as chaves de API do Supabase (`sb_publishable_`/`sb_secret_`) em vez das chaves S3 de **Storage > S3 > S3 Access Keys**. O Access key ID e o secret precisam ser da mesma chave. |
 | Foto enviada não abre (erro 403 ou 404) | O acesso público do bucket não foi habilitado, ou `Armazenamento__UrlPublica` não é o endereço público dele. |
+| API não sobe: "Format of the initialization string does not conform to specification starting at index 0" | A `ConnectionStrings__ConexaoBanco` está em formato errado: foi colada a versão URI (`postgresql://...`), sobrou aspa ou espaço no começo, ou o nome da variável foi junto. O valor precisa começar com `Host=`. |
 | API não sobe: "Failed to connect" ou "password authentication failed" | Confira a connection string: no Supabase, use o **Session pooler**, o usuário `postgres.<ID_DO_PROJETO>` e `SSL Mode=Require`. Veja também se o projeto não está pausado. |
 | Motorista sem missão no início | Ele não está em nenhuma escala publicada de hoje em diante. O tráfego precisa publicar a escala com ele como condutor. |
