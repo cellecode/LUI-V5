@@ -1,6 +1,7 @@
 import { formatarCnpj } from '../../core/data/empresa.service';
 import { DadosEmpresa, RespostaChecklist, Viagem } from '../../core/models';
 import { inconformidadesDaViagem } from './inconformidades';
+import { ehAnexoPdf } from './anexos';
 import { duracaoViagem } from './relatorio';
 
 /**
@@ -73,6 +74,7 @@ export const CSS = `
   .explic p { margin: 2px 0 0; white-space: pre-line; }
   .rot { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #64748b; }
   .fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fotos .pdf { margin: 0; padding: 16px 8px; background: #f1f5f9; font-size: 11px; word-break: break-all; }
   figure { margin: 0; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; break-inside: avoid; }
   figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
   figcaption { padding: 4px 6px; font-size: 9px; }
@@ -146,7 +148,15 @@ function montarHtml(v: Viagem, titulo: string, empresa: DadosEmpresa | null): st
   const fotos = v.fotos.length
     ? `<div class="fotos">${v.fotos
         .map(
-          (f) => `<figure><img src="${esc(abs(f.url))}" alt="${esc(f.legenda)}">
+          (f) => `<figure>${
+            ehAnexoPdf(f.url)
+              ? `<p class="pdf">Comprovante em PDF${
+                  f.url.startsWith('data:')
+                    ? ' (anexado no app)'
+                    : `:<br><a href="${esc(f.url)}">${esc(f.url)}</a>`
+                }</p>`
+              : `<img src="${esc(abs(f.url))}" alt="${esc(f.legenda)}">`
+          }
             <figcaption><b>${esc(f.legenda)}</b><br>${dataHora(f.enviadaEm)}</figcaption></figure>`,
         )
         .join('')}</div>`

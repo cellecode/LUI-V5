@@ -68,8 +68,14 @@ namespace LUI.API.DTOs
         [StringLength(1000, ErrorMessage = "A descrição do defeito deve ter no máximo 1000 caracteres")]
         public string? DescricaoDefeito { get; set; }
 
+        // Nome do arquivo do comprovante do bafometro.
         [StringLength(200)]
         public string? ComprovanteBafometro { get; set; }
+
+        // O comprovante em si (foto ou PDF, como data URL). Vai para o armazenamento e fica
+        // como o primeiro anexo da viagem, antes das fotos dos pontos de coleta.
+        [StringLength(8_000_000, ErrorMessage = "O comprovante do bafômetro é grande demais.")]
+        public string? ComprovanteBafometroArquivo { get; set; }
 
         // Peso coletado na viagem (kg), informado no checklist de retorno.
         // Opcional aqui para aceitar jornadas antigas da fila offline; o app exige o campo.

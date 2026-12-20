@@ -1,9 +1,25 @@
 # LUI - Limpeza Urbana Inteligente
 
-Sistema de gestão da coleta de lixo urbana. Liga três perfis de usuário em um só lugar:
+Sistema de gerenciamento da operação de coleta de resíduos sólidos urbanos. O LUI integra, em uma única
+plataforma, os três setores operacionais responsáveis pela coleta nas ruas: motoristas, tráfego e gestão.
 
-- **Motorista**: app mobile da jornada. Check-in a partir da escala, checklist do veículo, pontos de coleta,
-  alertas de atraso e acidente, chat com o tráfego e ranking.
+Com isso, o sistema promove:
+
+- **monitoramento e controle** da operação em tempo real;
+- **eficiência operacional**, com escalas, rotas e jornadas planejadas e acompanhadas no mesmo lugar;
+- **comunicação facilitada** entre quem está na rua e quem coordena;
+- **confiabilidade, integridade e disponibilidade** das informações registradas;
+- **redução de erros humanos**, com regras validadas pelo próprio sistema (por exemplo, o veículo e os horários
+  da jornada vêm da escala publicada, e não de digitação);
+- **identificação antecipada de problemas**, com defeitos apontados nos checklists, requerimentos de
+  manutenção, alertas de atraso e acidente e indicadores que ajudam a agir antes que a falha se repita ou piore;
+- **menos tempo gasto em tarefas administrativas**, com escalas, relatórios em PDF, históricos e indicadores
+  gerados pelo próprio sistema, sem planilhas nem papel.
+
+Os três setores, e o que cada um faz no sistema:
+
+- **Motorista**: app mobile da jornada. Check-in a partir da escala, checklist do veículo, comprovante do
+  bafômetro, pontos de coleta, alertas de atraso e acidente, chat com o tráfego e ranking.
 - **Agente de tráfego**: painel de operações. Escalas, rotas, acompanhamento das jornadas em tempo real,
   frota, requerimentos de manutenção, histórico de viagens, tarefas e chat com os motoristas.
 - **Administrador (gestor)**: indicadores, funcionários, acidentes, custos e avarias, horas extras,
@@ -23,6 +39,7 @@ O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF C
 - [Funcionalidades por perfil](#funcionalidades-por-perfil)
 - [Regras de negócio](#regras-de-negócio)
 - [Pontuação e ranking](#pontuação-e-ranking)
+- [Fotos e armazenamento](#fotos-e-armazenamento)
 - [Modo offline](#modo-offline)
 - [Segurança](#segurança)
 - [Arquitetura da API](#arquitetura-da-api)
@@ -39,11 +56,11 @@ O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF C
 
 | Camada | Tecnologias |
 | --- | --- |
-| API | .NET 10, ASP.NET Core (controllers), Entity Framework Core 9 + Pomelo (MySQL), JWT Bearer, Swagger, Rate Limiting nativo |
+| API | .NET 10, ASP.NET Core (controllers), Entity Framework Core 9 + Pomelo (MySQL), JWT Bearer, Swagger, Rate Limiting nativo, AWSSDK.S3 |
 | Banco | MySQL 8 |
 | Front | Angular 22 (componentes standalone, signals, sem zone.js), Angular CDK (arrastar e soltar, menus), Tailwind CSS 4, Chart.js, ícones Lucide |
 | Testes | xUnit (API), Vitest (Angular) |
-| Entrega | Docker (multi-stage), Render |
+| Hospedagem | Vercel (front), Render com Docker (API), MySQL hospedado (ex.: Aiven), Cloudflare R2 (fotos) |
 
 ## Estrutura do repositório
 
@@ -58,10 +75,11 @@ LUI/
 │   ├── Mapeamentos/             conversão entidade <-> DTO
 │   ├── Data/                    AppDbContext, configurações das tabelas e semente inicial
 │   ├── Migrations/              migrations do EF Core (aplicadas sozinhas ao subir)
-│   ├── Configuracao/            extensões do Program.cs (banco, JWT, Swagger, limite de login)
+│   ├── Armazenamento/           onde ficam as fotos (bucket S3 como o Cloudflare R2, ou o banco no ambiente local)
+│   ├── Configuracao/            extensões do Program.cs (banco, JWT, Swagger, limite de login, armazenamento)
 │   ├── Seguranca/               políticas por perfil, claims e validação da sessão
 │   ├── Filtros/                 tratamento de erros e bloqueio do primeiro acesso
-│   └── Utilitarios/             placa, CPF, datas, horário de Brasília
+│   └── Utilitarios/             placa, CPF, datas, horário de Brasília, leitura de imagens
 ├── LUI.Tests/                   testes xUnit das regras (com repositórios falsos em memória)
 ├── front/                       o app Angular
 │   └── src/app/
@@ -74,6 +92,8 @@ LUI/
 ├── Dockerfile                   3 estágios: Angular, API, imagem final
 ├── docker-compose.yml           API + MySQL para teste local
 └── LUI.sln
+
+Na raiz do repositório, `render.yaml` cria a API no Render, e `LUI/front/vercel.json` configura a Vercel.
 ```
 
 ## Rodar localmente
@@ -128,7 +148,7 @@ ajuste o `target` desse arquivo.
 | Tela | O que faz |
 | --- | --- |
 | Início | Missão do dia vinda da escala publicada (caminhão, rota, turno, horário), escala completa, ranking, botões de atraso e acidente |
-| Jornada | Check-in, checklist de saída, pontos de coleta com foto, checklist de retorno, requerimento de manutenção, bafômetro, peso coletado e equipe |
+| Jornada | Check-in, checklist de saída, pontos de coleta com foto, checklist de retorno, requerimento de manutenção, comprovante do bafômetro (foto ou PDF), peso coletado e equipe |
 | Missão concluída | Resumo da jornada e pontos ganhos |
 | Chat | Conversa com o tráfego |
 | Perfil | Foto, estatísticas, troca de senha e viagens anteriores |
@@ -146,7 +166,7 @@ A escala é atualizada sozinha a cada 30 segundos. O chat e o estado da operaç�
 | Rotas | Cadastro das rotas de coleta e seus pontos (usados na jornada do motorista) |
 | Status da frota | Veículos com grandes estragos, registrados manualmente pelo tráfego (Parado, Em manutenção, Resolvido) |
 | Requerimentos de manutenção | Viagens em que o motorista apontou defeito ou preencheu o requerimento; gera PDF |
-| Histórico | Viagens concluídas com checklists, inconformidades e fotos; gera relatório em PDF |
+| Histórico | Viagens concluídas com checklists, inconformidades, comprovante do bafômetro e fotos dos pontos de coleta; gera relatório em PDF |
 | Melhores do mês | Ranking dos setores |
 | Chat | Conversas com os motoristas |
 | Notificações | Check-ins, alertas e mensagens |
@@ -192,7 +212,8 @@ A escala é atualizada sozinha a cada 30 segundos. O chat e o estado da operaç�
 **Dados**
 - Placa nos formatos `ABC-1234` ou Mercosul `ABC1D23`; horários em `HH:mm`; datas em `aaaa-mm-dd`.
 - Matrícula e CPF são únicos.
-- Fotos e logos só são aceitos como imagem enviada pelo app (`data:image/...`).
+- Fotos e logos só são aceitos como imagem enviada pelo app (JPEG, PNG, WEBP ou GIF, até 5 MB).
+  O banco guarda só a URL de cada imagem (veja [Fotos e armazenamento](#fotos-e-armazenamento)).
 - Datas e horários de pontuação usam o horário de Brasília.
 
 ## Pontuação e ranking
@@ -210,6 +231,34 @@ Os pontos são concedidos pela API, uma única vez por evento.
 | Tráfego | Atender chamado de acidente | 200 |
 
 Os horários previstos vêm da escala, por isso o app não consegue alterar os pontos de horário.
+
+## Fotos e armazenamento
+
+As imagens (comprovante do bafômetro, fotos dos pontos de coleta, foto de perfil e logo da empresa) **não ficam no banco**:
+ficam num bucket de arquivos, e o banco guarda **só a URL** de cada uma. Na viagem, as URLs ficam na lista
+JSON da coluna `FotosJson`:
+
+```json
+[
+  { "id": "bafometro", "url": "https://pub-xxxx.r2.dev/viagens/v-123/bafometro-4a1e....jpg", "legenda": "Comprovante do bafômetro", "enviadaEm": "..." },
+  { "id": "f-1", "url": "https://pub-xxxx.r2.dev/viagens/v-123/f-1-9f2c....jpg", "legenda": "Ponto 1 — Rua A", "enviadaEm": "..." }
+]
+```
+
+- O app envia a foto para a API, que a grava no bucket e salva a URL.
+- O **comprovante do bafômetro** é o primeiro anexo da viagem, antes das fotos dos pontos de coleta, e
+  aparece no histórico e no relatório em PDF. Ele pode ser foto ou PDF (o PDF aparece como um cartão que abre
+  o arquivo). Os outros anexos só aceitam imagem.
+- As URLs são **públicas**: qualquer funcionário abre a foto direto (histórico, requerimentos, relatórios em
+  PDF, ranking), sem login extra nem link que expira. Cada arquivo tem um nome aleatório impossível de adivinhar.
+- Ao trocar ou remover a foto de perfil ou a logo, a imagem antiga é apagada do bucket.
+- Pastas no bucket: `viagens/<id da viagem>/`, `perfis/<id do usuário>/` e `empresa/`.
+- A API fala com o bucket pelo **protocolo S3**, então funciona com **Cloudflare R2** (o padrão do projeto),
+  Supabase Storage, Backblaze B2 ou Amazon S3. Para trocar de serviço basta mudar as variáveis
+  `Armazenamento__*` no Render, sem alterar código.
+- **Sem armazenamento configurado** (como no desenvolvimento local), as imagens continuam no banco, como antes.
+  Em produção, a API avisa no log se isso acontecer.
+- Fotos antigas, gravadas no banco antes desta mudança, continuam aparecendo normalmente.
 
 ## Modo offline
 
@@ -300,7 +349,8 @@ cd front && npx prettier --check "src/**/*.{ts,html,css,scss}"   # formatação
 ```
 
 - Os testes da API cobrem as regras de escala, jornada e check-in, pontuação, frota, tarefas, chat, perfil,
-  senha, empresa, indicadores, placa e datas, usando repositórios falsos em memória (sem banco).
+  senha, empresa, indicadores, placa, datas e armazenamento de fotos (com um cliente S3 falso), usando
+  repositórios falsos em memória (sem banco).
 - A API e o front compilam sem avisos.
 
 ## Docker
@@ -318,7 +368,66 @@ uma imagem final só com o runtime. Em produção, a própria API serve o app An
 
 ## Deploy (produção)
 
-Pensado para o **Render** (ou qualquer serviço que rode a imagem Docker).
+Em produção o LUI fica em quatro serviços:
+
+```
+Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docker) ──> MySQL hospedado (ex.: Aiven)
+    │                                                │
+    └──────────── fotos (URL pública) ───────> Cloudflare R2 <── envio das fotos
+```
+
+A Vercel serve as telas e repassa toda chamada `/api/...` para a API no Render (`LUI/front/vercel.json`).
+Para o navegador, tudo fica na mesma origem, então não é preciso liberar CORS.
+
+### 1. Banco MySQL (ex.: Aiven, plano gratuito)
+
+1. Crie um serviço **MySQL** em https://console.aiven.io.
+2. Copie host, porta, usuário (`avnadmin`), senha e banco (`defaultdb`).
+3. Monte a connection string (o Aiven exige SSL):
+
+   ```
+   Server=HOST;Port=PORTA;Database=defaultdb;Uid=avnadmin;Pwd=SENHA;SslMode=Required;
+   ```
+
+As tabelas são criadas sozinhas pela API no primeiro start (migrations).
+
+### 2. Fotos no Cloudflare R2
+
+1. Em https://dash.cloudflare.com, abra **R2 Object Storage** e crie um bucket (ex.: `lui-fotos`).
+2. No bucket, em **Settings > Public access**, habilite o acesso público (**R2.dev subdomain** ou um domínio
+   próprio). Anote o endereço público, ex.: `https://pub-xxxx.r2.dev`. A Cloudflare recomenda um domínio próprio
+   para uso em produção.
+3. Em **R2 > Manage API tokens**, crie um token com permissão **Object Read & Write** só para esse bucket.
+   Anote o **Access Key ID**, o **Secret Access Key** e o endpoint
+   `https://<ID_DA_CONTA>.r2.cloudflarestorage.com`.
+
+### 3. API no Render
+
+1. Em https://dashboard.render.com, clique em **New > Blueprint** e escolha este repositório.
+   O Render lê o `render.yaml` da raiz e cria o serviço `lui-api` (Docker, com o `LUI/Dockerfile`).
+2. Preencha as variáveis pedidas:
+   - `ConnectionStrings__ConexaoBanco`: a connection string do passo 1;
+   - `Admin__SenhaInicial`: a senha do administrador `admin` (use uma senha forte);
+   - `Armazenamento__ServiceUrl`: o endpoint do R2 (`https://<ID_DA_CONTA>.r2.cloudflarestorage.com`);
+   - `Armazenamento__Bucket`: o nome do bucket (ex.: `lui-fotos`);
+   - `Armazenamento__ChaveAcesso` e `Armazenamento__ChaveSecreta`: o Access Key ID e o Secret Access Key;
+   - `Armazenamento__UrlPublica`: o endereço público do bucket (ex.: `https://pub-xxxx.r2.dev`).
+   O `Jwt__Key` é gerado pelo próprio Render.
+3. Espere o deploy e abra `https://lui-api.onrender.com/health`. Deve responder `"status": "online"`.
+
+Se o Render der outro endereço (por exemplo, quando o nome `lui-api` já estiver em uso), troque
+`https://lui-api.onrender.com` pelo endereço certo em `LUI/front/vercel.json`.
+
+### 4. Front na Vercel
+
+1. Em https://vercel.com/new, importe este repositório.
+2. Em **Root Directory**, escolha `LUI/front`. O resto vem do `vercel.json`
+   (build `npm run build`, saída `dist/lui-angular/browser`).
+3. Clique em **Deploy** e abra o endereço que a Vercel mostrar. Entre com `admin` e a senha do passo 2.
+
+A cada push na `main`, a Vercel e o Render publicam a versão nova sozinhos.
+
+### Variáveis de ambiente da API
 
 | Variável | Para quê |
 | --- | --- |
@@ -327,8 +436,21 @@ Pensado para o **Render** (ou qualquer serviço que rode a imagem Docker).
 | `Admin__SenhaInicial` | Senha do primeiro administrador |
 | `PORT` | Porta (o Render informa sozinho) |
 | `Swagger__Habilitado` | Opcional. `true` liga o Swagger em produção |
+| `Armazenamento__ServiceUrl` | Endpoint S3 do bucket (R2: `https://<ID_DA_CONTA>.r2.cloudflarestorage.com`) |
+| `Armazenamento__Regiao` | Região da assinatura S3 (R2: `auto`) |
+| `Armazenamento__Bucket` | Nome do bucket |
+| `Armazenamento__ChaveAcesso` | Access Key ID |
+| `Armazenamento__ChaveSecreta` | Secret Access Key |
+| `Armazenamento__UrlPublica` | Endereço público do bucket, de onde as fotos são abertas |
 
-Use `GET /health` como verificação de saúde. Nenhum segredo de produção vai para o repositório.
+Nenhum segredo de produção vai para o repositório.
+
+### Observações do plano gratuito
+
+- O Render gratuito **desliga a API depois de 15 minutos sem uso**. O primeiro acesso depois disso demora
+  cerca de 1 minuto. Se a primeira tentativa de login falhar nesse momento, espere e tente de novo.
+- A API também serve o Angular no endereço do Render, porque o Dockerfile inclui o build. O endereço da Vercel
+  é o que deve ser usado pelos usuários.
 
 ## Problemas comuns
 
@@ -336,7 +458,8 @@ Use `GET /health` como verificação de saúde. Nenhum segredo de produção vai
 | --- | --- |
 | Abre uma tela diferente ao rodar `npm start` | O comando foi rodado fora de `front/`, e o npm achou outro `package.json` numa pasta acima. Rode dentro de `front/`. |
 | `dotnet run` reclama da versão do .NET | O projeto precisa do SDK do .NET 10 (`dotnet --list-sdks`). |
-| Tela com "Sem conexão com o servidor" | A API não está no ar ou a porta do `proxy.conf.json` está diferente da porta da API. |
+| Tela com "Sem conexão com o servidor" | Local: a API não está no ar ou a porta do `proxy.conf.json` está diferente da porta da API. Produção: a API no Render está acordando (aguarde 1 minuto) ou o endereço em `vercel.json` está errado. |
 | Aviso de certificado no Swagger | O certificado HTTPS de desenvolvimento não é confiável. Rode `dotnet dev-certs https --trust` ou aceite o aviso. |
 | "Muitas tentativas de login" | Limite de 10 tentativas por minuto por IP. Aguarde um minuto. |
+| Foto enviada não abre (erro 403 ou 404) | O acesso público do bucket não foi habilitado, ou `Armazenamento__UrlPublica` não é o endereço público dele. |
 | Motorista sem missão no início | Ele não está em nenhuma escala publicada de hoje em diante. O tráfego precisa publicar a escala com ele como condutor. |

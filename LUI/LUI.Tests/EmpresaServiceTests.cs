@@ -11,12 +11,13 @@ namespace LUI.Tests
     {
         private const string CnpjValido = "11222333000181";
         private readonly EmpresaRepositoryFalso _repositorio = new();
+        private readonly ArmazenamentoImagensFalso _imagens = new();
         private readonly EmpresaService _service;
         private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
         public EmpresaServiceTests()
         {
-            _service = new EmpresaService(_repositorio);
+            _service = new EmpresaService(_repositorio, _imagens);
         }
 
         private static EmpresaParcialDTO Patch(string json) =>
@@ -56,13 +57,14 @@ namespace LUI.Tests
 
             var comLogo = await _service.Alterar(Patch("{\"logo\":\"data:image/png;base64,AAAA\"}"));
             Assert.Equal("X", comLogo.Nome);
-            Assert.NotNull(comLogo.Logo);
+            Assert.StartsWith(ArmazenamentoImagensFalso.Base + "empresa/logo", comLogo.Logo);
 
             var semCampo = await _service.Alterar(Patch("{\"telefone\":\"71 9999-0000\"}"));
             Assert.NotNull(semCampo.Logo);
 
             var removida = await _service.Alterar(Patch("{\"logo\":null}"));
             Assert.Null(removida.Logo);
+            Assert.Equal(comLogo.Logo, _imagens.Removidas.Last());
         }
     }
 }

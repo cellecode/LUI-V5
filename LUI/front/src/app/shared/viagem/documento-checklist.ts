@@ -5,6 +5,7 @@ import { FotoViagem, RespostaChecklist, Viagem } from '../../core/models';
 import { inconformidadesDaViagem } from './inconformidades';
 import { Dialogo } from '../ui/dialogo';
 import { Icone } from '../../icones';
+import { ehAnexoPdf, nomeParaBaixar } from './anexos';
 
 interface OpcaoResposta {
   valor: RespostaChecklist;
@@ -54,6 +55,8 @@ export class DocumentoChecklist {
   protected readonly inconformidades = computed(() => inconformidadesDaViagem(this.viagem()));
 
   /** Índice da foto aberta em tamanho grande. */
+  protected readonly ehPdf = ehAnexoPdf;
+  protected readonly nomeParaBaixar = nomeParaBaixar;
   protected readonly fotoAberta = signal<number | null>(null);
   protected readonly foto = computed<FotoViagem | null>(() => {
     const i = this.fotoAberta();

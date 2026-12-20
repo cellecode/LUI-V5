@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using LUI.API.Armazenamento;
 using LUI.API.DTOs;
 using LUI.API.Excecoes;
 using LUI.API.Mapeamentos;
@@ -10,11 +11,13 @@ namespace LUI.API.Services
     public class EmpresaService : IEmpresaService
     {
         private readonly IEmpresaRepository _repository;
+        private readonly IArmazenamentoImagens _imagens;
         private static readonly EmailAddressAttribute ValidadorEmail = new();
 
-        public EmpresaService(IEmpresaRepository repository)
+        public EmpresaService(IEmpresaRepository repository, IArmazenamentoImagens imagens)
         {
             _repository = repository;
+            _imagens = imagens;
         }
 
         public async Task<EmpresaDTO> Obter() => (await _repository.Obter()).ParaDto();
@@ -52,11 +55,14 @@ namespace LUI.API.Services
                 empresa.Email = email;
             }
 
+            string? logoAntiga = null;
             if (dto.LogoInformada)
             {
-                if (dto.Logo != null && !dto.Logo.StartsWith("data:image/", StringComparison.Ordinal))
+                if (dto.Logo != null && !Utilitarios.ImagemDataUrl.EhDataUrl(dto.Logo))
                     throw new RegraNegocioException("A logo deve ser uma imagem.");
-                empresa.Logo = dto.Logo;
+                // A imagem vai para o armazenamento; o banco guarda so a URL.
+                logoAntiga = empresa.Logo;
+                empresa.Logo = dto.Logo == null ? null : await _imagens.Guardar(dto.Logo, "empresa", "logo");
             }
 
             // Nome e CNPJ identificam a empresa nos documentos: sem eles o cadastro nao vale.
@@ -67,6 +73,9 @@ namespace LUI.API.Services
 
             if (nova) await _repository.Adicionar(empresa);
             else await _repository.Salvar();
+
+            // So apaga a logo antiga depois que a nova foi salva.
+            if (dto.LogoInformada) await _imagens.Remover(logoAntiga);
 
             return empresa.ParaDto();
         }
