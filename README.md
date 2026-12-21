@@ -25,6 +25,9 @@ Os três setores, e o que cada um faz no sistema:
 O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF Core + PostgreSQL**, e um app
 **Angular 22** que roda no navegador (computador e celular).
 
+**Sistema no ar:** https://lui-limpezaurbanainteligente.vercel.app · API: https://lui-api-cok2.onrender.com
+(teste em [`/health`](https://lui-api-cok2.onrender.com/health)).
+
 ---
 
 ## Sumário
@@ -32,6 +35,7 @@ O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF C
 - [Tecnologias](#tecnologias)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Rodar localmente](#rodar-localmente)
+- [Ambientes](#ambientes)
 - [Primeiro acesso e usuários](#primeiro-acesso-e-usuários)
 - [Funcionalidades por perfil](#funcionalidades-por-perfil)
 - [Regras de negócio](#regras-de-negócio)
@@ -45,6 +49,7 @@ O projeto tem duas partes: uma API REST em **ASP.NET Core (.NET 10)** com **EF C
 - [Testes e qualidade](#testes-e-qualidade)
 - [Docker](#docker)
 - [Deploy (produção)](#deploy-produção)
+- [Validação online (Postman e Swagger)](#validação-online-postman-e-swagger)
 - [Problemas comuns](#problemas-comuns)
 
 ---
@@ -90,12 +95,23 @@ LUI/
 ├── docker-compose.yml           API + PostgreSQL para teste local
 └── LUI.sln
 
-Na raiz do repositório, `render.yaml` cria a API no Render, e `LUI/front/vercel.json` configura a Vercel.
 ```
+
+Na raiz do repositório ficam este `README.md` e o `render.yaml`, que cria a API no Render.
+`LUI/front/vercel.json` configura a Vercel.
 
 ## Rodar localmente
 
-Requisitos: **SDK do .NET 10**, **Node.js 22.22+ ou 24.15+** e **PostgreSQL 15 ou mais novo**.
+Requisitos: **Git**, **SDK do .NET 10**, **Node.js 22.22+ ou 24.15+** e **PostgreSQL 15 ou mais novo**.
+
+### 0. Baixar o projeto
+
+```bash
+git clone https://github.com/cellecode/LUI-V5.git
+cd LUI-V5/LUI
+```
+
+Os caminhos abaixo partem da pasta `LUI/`.
 
 ### 1. API
 
@@ -134,6 +150,21 @@ npm start
 Abra http://localhost:4200. O Angular fala com a API pelo proxy de desenvolvimento
 (`front/proxy.conf.json`, que aponta para `https://localhost:58474`). Se a porta da API mudar,
 ajuste o `target` desse arquivo.
+
+## Ambientes
+
+A API escolhe a configuração pela variável `ASPNETCORE_ENVIRONMENT`. Cada ambiente tem o próprio banco e os
+próprios segredos.
+
+| Ambiente | Como sobe | Configuração | Banco | Swagger |
+| --- | --- | --- | --- | --- |
+| **Desenvolvimento** (`Development`) | `dotnet run --launch-profile https` + `npm start` ([Rodar localmente](#rodar-localmente)) | `appsettings.Development.json` | PostgreSQL local `luidb` | Ligado |
+| **Homologação** (`Staging`) | `docker compose up --build` ([Docker](#docker)), com a API servindo o Angular como em produção | `appsettings.Staging.json` e variáveis do `docker-compose.yml` | PostgreSQL em container (`localhost:5433`) | Ligado |
+| **Produção** (`Production`) | Deploy automático a cada push na `main` ([Deploy](#deploy-produção)) | Só variáveis de ambiente no Render | Supabase (PostgreSQL gerenciado) | Desligado (liga com `Swagger__Habilitado=true`) |
+
+Em todos os ambientes a API aplica as migrations ao subir, e `GET /health` informa o ambiente em uso
+(`"ambiente": "Production"`, por exemplo). Fotos vão para o bucket S3 quando `Armazenamento__*` está definido
+(produção); sem isso, ficam no banco.
 
 ## Primeiro acesso e usuários
 
@@ -360,6 +391,8 @@ cd front && npx prettier --check "src/**/*.{ts,html,css,scss}"   # formatação
 
 ## Docker
 
+Na pasta `LUI/`, sobe o ambiente de **homologação** (`Staging`):
+
 ```bash
 docker compose up --build
 ```
@@ -389,6 +422,8 @@ Navegador ──> Vercel (app Angular) ──/api──> Render (API .NET, Docke
 
 A Vercel repassa `/api/...` para a API no Render (regra em `LUI/front/vercel.json`). Para o navegador, tudo fica na
 mesma origem, então não é preciso liberar CORS.
+
+**Endereço atual do app:** https://lui-limpezaurbanainteligente.vercel.app
 
 **Endereço atual da API:** https://lui-api-cok2.onrender.com (teste em `/health`).
 
@@ -489,6 +524,29 @@ Nenhum segredo de produção vai para o repositório.
   para o Cloudflare R2 trocando só as variáveis `Armazenamento__*` (as antigas continuam abrindo).
 - A API também serve o Angular no endereço do Render, porque o Dockerfile inclui o build. Isso serve de reserva
   se a Vercel estiver fora, mas o endereço da Vercel é o que deve ser usado pelos usuários.
+
+## Validação online (Postman e Swagger)
+
+1. **Saúde:** `GET https://lui-api-cok2.onrender.com/health` deve responder `200` com
+   `{ "status": "online", "ambiente": "Production", ... }`. Se demorar, a API está acordando (até 1 minuto no
+   plano gratuito).
+2. **Login no Postman:** `POST https://lui-api-cok2.onrender.com/api/auth/login` com o corpo (raw, JSON):
+
+   ```json
+   { "matricula": "admin", "senha": "SUA_SENHA" }
+   ```
+
+   A resposta traz o campo `token`. Se a senha ainda for a provisória, as outras rotas respondem `403` até a
+   troca (`POST /api/usuarios/me/senha`).
+3. **Rota protegida:** em **Authorization**, escolha **Bearer Token** e cole o `token`. Depois teste, por exemplo,
+   `GET /api/auth/me` (dados do usuário) e `GET /api/funcionarios` (como administrador). Sem token, a resposta é `401`.
+4. **Erros esperados:** dados inválidos voltam `400` com `{ "mensagem": "..." }`, perfil sem permissão volta `403`
+   e mais de 10 logins por minuto no mesmo IP voltam `429`.
+5. **Pelo app:** abra https://lui-limpezaurbanainteligente.vercel.app, entre como `admin`, cadastre um motorista,
+   publique uma escala com ele e faça a jornada pelo celular com a matrícula do motorista.
+
+O Swagger fica em `/swagger` nos ambientes de desenvolvimento e homologação (e em produção se
+`Swagger__Habilitado=true`).
 
 ## Problemas comuns
 
