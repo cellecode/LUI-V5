@@ -106,10 +106,10 @@ Requisitos: **SDK do .NET 10**, **Node.js 22.22+ ou 24.15+** e **PostgreSQL 15 o
    sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';" -c "CREATE DATABASE luidb;"
    ```
 
-2. Em `LUI.API/appsettings.Development.json`, confira usuário, senha e banco em `ConnectionStrings:ConexaoBanco`
+2. Em `LUI/LUI.API/appsettings.Development.json`, confira usuário, senha e banco em `ConnectionStrings:ConexaoBanco`
    (o padrão é `Host=127.0.0.1;Port=5432;Database=luidb;Username=postgres;Password=postgres`).
    Para usar outro banco sem mexer no arquivo, defina a variável `ConnectionStrings__ConexaoBanco`.
-3. Na pasta `LUI.API/`:
+3. Na pasta `LUI/LUI.API/`:
 
    ```bash
    dotnet run --launch-profile https
@@ -124,7 +124,7 @@ Requisitos: **SDK do .NET 10**, **Node.js 22.22+ ou 24.15+** e **PostgreSQL 15 o
 
 ### 2. Angular
 
-Na pasta `front/` (não na raiz do repositório, que não tem o `package.json` do app):
+Na pasta `LUI/front/` (não na raiz do repositório, que não tem o `package.json` do app):
 
 ```bash
 npm install
@@ -132,7 +132,7 @@ npm start
 ```
 
 Abra http://localhost:4200. O Angular fala com a API pelo proxy de desenvolvimento
-(`front/proxy.conf.json`, que aponta para `https://localhost:58474`). Se a porta da API mudar,
+(`LUI/front/proxy.conf.json`, que aponta para `https://localhost:58474`). Se a porta da API mudar,
 ajuste o `target` desse arquivo.
 
 ## Primeiro acesso e usuários
@@ -347,10 +347,10 @@ A documentação interativa de cada rota está no Swagger.
 ## Testes e qualidade
 
 ```bash
-dotnet test                 # testes da API (na pasta LUI/)
-cd front && npm test        # testes do Angular
-cd front && npm run build   # build de produção, com TypeScript e templates em modo estrito
-cd front && npx prettier --check "src/**/*.{ts,html,css,scss}"   # formatação
+cd LUI && dotnet test         # testes da API
+cd LUI/front && npm test        # testes do Angular
+cd LUI/front && npm run build   # build de produção, com TypeScript e templates em modo estrito
+cd LUI/front && npx prettier --check "src/**/*.{ts,html,css,scss}"   # formatação
 ```
 
 - Os testes da API cobrem as regras de escala, jornada e check-in, pontuação, frota, tarefas, chat, perfil,
@@ -361,7 +361,7 @@ cd front && npx prettier --check "src/**/*.{ts,html,css,scss}"   # formatação
 ## Docker
 
 ```bash
-docker compose up --build
+cd LUI && docker compose up --build
 ```
 
 Sobe a API em http://localhost:8080 (com Swagger) e o PostgreSQL em `localhost:5433`. As senhas de teste podem ser
@@ -494,7 +494,7 @@ Nenhum segredo de produção vai para o repositório.
 
 | Sintoma | Causa e solução |
 | --- | --- |
-| Abre uma tela diferente ao rodar `npm start` | O comando foi rodado fora de `front/`, e o npm achou outro `package.json` numa pasta acima. Rode dentro de `front/`. |
+| Abre uma tela diferente ao rodar `npm start` | O comando foi rodado fora de `front/`, e o npm achou outro `package.json` numa pasta acima. Rode dentro de `LUI/front/`. |
 | `dotnet run` reclama da versão do .NET | O projeto precisa do SDK do .NET 10 (`dotnet --list-sdks`). |
 | Tela com "Sem conexão com o servidor" | Local: a API não está no ar ou a porta do `proxy.conf.json` está diferente da porta da API. Produção: a API no Render está acordando (aguarde 1 minuto) ou o endereço em `vercel.json` está errado. |
 | Aviso de certificado no Swagger | O certificado HTTPS de desenvolvimento não é confiável. Rode `dotnet dev-certs https --trust` ou aceite o aviso. |
