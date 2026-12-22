@@ -13,10 +13,7 @@ import { MinhaEscalaService } from '../core/data/minha-escala.service';
   selector: 'lui-shell-motorista',
   imports: [RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    style:
-      "display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-  },
+  host: { style: 'display: block' },
   template: '<main><router-outlet /></main>',
 })
 export class ShellMotorista {

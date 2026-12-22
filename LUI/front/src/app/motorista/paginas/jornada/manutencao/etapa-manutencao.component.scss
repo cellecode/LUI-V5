@@ -52,7 +52,6 @@
 }
 .ok-hint p {
   margin: 0;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 12px;
   color: var(--tm-texto-m-fraco);
   text-align: center;
@@ -91,7 +90,6 @@
   flex: 1;
 }
 .defeito-origem {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
   color: var(--tm-perigo-texto-3);
   text-transform: uppercase;

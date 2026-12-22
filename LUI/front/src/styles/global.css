@@ -3,6 +3,7 @@
 /* ─── Design tokens LUI ─────────────────────────────────────────────── */
 @theme {
   --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-sans); /* uma fonte só no app: font-mono também usa a Nunito */
 
   --color-lui-bg: #050f0a;
   --color-lui-bg-2: #020e07;

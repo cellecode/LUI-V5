@@ -52,7 +52,6 @@
 
 .escala-modal__subtitle {
   font-size: 0.75rem;
-  font-family: monospace;
   color: var(--muted-foreground, var(--tm-texto-m-suave));
 }
 
@@ -103,7 +102,6 @@
   border-collapse: collapse;
   font-size: 0.75rem;
   white-space: nowrap;
-  font-family: monospace;
 
   th {
     position: sticky;
@@ -148,7 +146,6 @@
   padding: 0.5rem 1rem;
   flex-shrink: 0;
   font-size: 0.75rem;
-  font-family: monospace;
   color: var(--muted-foreground, var(--tm-texto-m-suave));
   border-top: 1px solid color-mix(in srgb, var(--tm-neon) 15%, transparent);
 }

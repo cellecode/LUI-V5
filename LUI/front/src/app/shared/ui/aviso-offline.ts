@@ -29,12 +29,7 @@ import { FilaOfflineService } from '../../core/offline/fila-offline.service';
       max-width: calc(100vw - 1rem);
       padding: 0.4rem 0.9rem;
       border-radius: 9999px;
-      font:
-        700 0.75rem/1.3 -apple-system,
-        BlinkMacSystemFont,
-        'Segoe UI',
-        Roboto,
-        sans-serif;
+      font: 700 0.75rem/1.3 var(--font-sans);
       color: #fff7ed;
       background: rgba(124, 45, 18, 0.95);
       border: 1px solid rgba(251, 146, 60, 0.6);

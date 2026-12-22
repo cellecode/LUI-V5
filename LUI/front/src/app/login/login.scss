@@ -1,9 +1,7 @@
 @use '../motorista/estilos/theme' as *;
 
-// Mesma fonte do app do motorista original (o app unificado usa Nunito no painel).
 :host {
   display: block;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .login-screen {

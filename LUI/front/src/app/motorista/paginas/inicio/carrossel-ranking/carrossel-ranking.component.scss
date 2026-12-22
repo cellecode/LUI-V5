@@ -97,7 +97,6 @@
 
 .ranking__hint {
   font-size: 0.75rem;
-  font-family: monospace;
   color: var(--muted-foreground, var(--tm-texto-m-suave));
   margin-top: 0.25rem;
 }
@@ -160,7 +159,6 @@
 .ranking__position {
   font-size: 0.75rem;
   font-weight: 700;
-  font-family: monospace;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -174,7 +172,6 @@
 
 .ranking__xp {
   font-size: 0.75rem;
-  font-family: monospace;
   color: var(--muted-foreground, var(--tm-texto-m-suave));
 }
 
