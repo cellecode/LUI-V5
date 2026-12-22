@@ -2,7 +2,7 @@
  * Tema claro do LUI, feito a partir do modelo do Figma (Figma Make "LUI").
  *
  * Cada cor que antes ficava fixa no código virou uma variável --tm-*. No :root ela tem
- * exatamente a cor do tema neon escuro (nada muda nele); em html[data-tema='claro'] ela
+ * a cor do tema neon escuro; em html[data-tema='claro'] ela
  * recebe a cor do modelo claro. Quem liga e desliga o atributo é o TemaService.
  *
  * Paleta do modelo: canvas #f6f6f0 · paper #fdfdf9 · ink #182c1a · muted #52614e
@@ -36,14 +36,14 @@
   --tm-laranja: #f97316;
   --tm-laranja-2: #fb923c;
   --tm-laranja-m: #faa500;
-  --tm-mint: #6ee7b7;
+  --tm-mint: #6fcfa9;
   --tm-musgo: #064e3b;
   --tm-musgo-tinta: #063c2b;
-  --tm-neon: #39ff14;
-  --tm-neon-escuro: #25cc0d;
-  --tm-neon-hover: #5cff3d;
-  --tm-neon-suave: #78e664;
-  --tm-neon-texto: #c9ffbf;
+  --tm-neon: #43d130;
+  --tm-neon-escuro: #2aa81a;
+  --tm-neon-hover: #5ee04b;
+  --tm-neon-suave: #74cc66;
+  --tm-neon-texto: #cbeec4;
   --tm-ouro-m: #f0c020;
   --tm-painel: #020e07;
   --tm-perigo: #ef4444;
@@ -85,7 +85,7 @@
   --tm-texto-m-areia: #d9c98a;
   --tm-texto-m-fraco: #6ba87b;
   --tm-texto-m-suave: #86b896;
-  --tm-verde: #00c853;
+  --tm-verde: #12b155;
 }
 
 :root[data-tema='claro'] {
@@ -171,7 +171,7 @@
 :root {
   --tm-g-barra-1: #059669;
   --tm-g-barra-1-ativa: #10b981;
-  --tm-g-borda-ativa: #39ff14;
+  --tm-g-borda-ativa: #43d130;
   --tm-g-barra-2: #6ee7b7;
   --tm-g-barra-2-ativa: #a7f3d0;
   --tm-g-borda-ativa-2: #ffffff;
@@ -224,6 +224,11 @@
   --color-tinta: #182c1a;
 
   --neon-rgb: 39, 66, 27;
+
+  /* Painéis e lateral do tema claro, iguais nos três perfis */
+  --claro-painel: linear-gradient(to bottom right, #edf2d9, #e1ebcd, #b7c99b);
+  --claro-painel-borda: #bfcea7;
+  --claro-lateral: linear-gradient(to bottom, #eaf0e1, #fdfdf9 40%, #fdfdf9);
 }
 
 /* Fundo quadriculado: no claro vira um papel liso com uma grade bem leve. */

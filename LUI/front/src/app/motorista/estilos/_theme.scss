@@ -3,7 +3,7 @@
 
 :root {
   --neon: var(--tm-neon);
-  --neon-rgb: 57, 255, 20;
+  --neon-rgb: 67, 209, 48;
 
   --bg-panel: color-mix(in srgb, var(--tm-superficie-m) 90%, transparent);
   --bg-input: var(--tm-campo-m);
@@ -53,9 +53,9 @@
 @keyframes neonPulse {
   0%,
   100% {
-    box-shadow: 0 0 8px rgba(var(--neon-rgb), 0.3);
+    box-shadow: 0 0 8px rgba(var(--neon-rgb), 0.2);
   }
   50% {
-    box-shadow: 0 0 16px rgba(var(--neon-rgb), 0.5);
+    box-shadow: 0 0 16px rgba(var(--neon-rgb), 0.3);
   }
 }
