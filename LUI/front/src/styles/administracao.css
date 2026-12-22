@@ -1449,7 +1449,7 @@
   /* Barra lateral com o degradê suave do modelo */
   & .admin-sidebar,
   & .admin-drawer {
-    background: linear-gradient(to bottom, #eaf0e1, #fdfdf9 40%, #fdfdf9);
+    background: var(--claro-lateral);
   }
 
   & .admin-topbar {
@@ -1480,9 +1480,9 @@
     overflow: hidden;
     align-items: center;
     padding: 2rem 2.25rem;
-    border: 1px solid #bfcea7;
+    border: 1px solid var(--claro-painel-borda);
     border-radius: 22px;
-    background: linear-gradient(to bottom right, #edf2d9, #e1ebcd, #b7c99b);
+    background: var(--claro-painel);
   }
 
   & .admin-section-head .admin-eyebrow {

@@ -17,10 +17,10 @@
   </div>
 }
 
-<div class="min-h-dvh bg-lui-bg bg-grade lg:pl-72">
+<div class="trafego-shell min-h-dvh bg-lui-bg bg-grade lg:pl-72">
   <!-- ─── Menu lateral (desktop) ─── -->
   <aside
-    class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-lui-line bg-lui-bg-2/95 backdrop-blur lg:flex"
+    class="trafego-lateral fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-lui-line bg-lui-bg-2/95 backdrop-blur lg:flex"
     aria-label="Menu principal"
   >
     <ng-container *ngTemplateOutlet="conteudoMenu" />
@@ -28,7 +28,7 @@
 
   <!-- ─── Barra superior (mobile) ─── -->
   <header
-    class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-lui-line bg-lui-bg-2/90 px-2 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden"
+    class="trafego-topo sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-lui-line bg-lui-bg-2/90 px-2 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden"
   >
     <button
       type="button"
@@ -69,7 +69,7 @@
 
   <!-- ─── Barra superior (desktop) ─── -->
   <header
-    class="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-lui-line bg-lui-bg/85 px-8 backdrop-blur lg:flex"
+    class="trafego-topo sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-lui-line bg-lui-bg/85 px-8 backdrop-blur lg:flex"
   >
     <p class="text-sm font-bold text-texto-2">
       Olá, <span class="text-texto">{{ primeiroNome() }}</span> ·
@@ -115,7 +115,7 @@
 
   <!-- ─── Navegação inferior (mobile) ─── -->
   <nav
-    class="fixed inset-x-0 bottom-0 z-30 border-t border-lui-line bg-lui-bg-2/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    class="trafego-barra fixed inset-x-0 bottom-0 z-30 border-t border-lui-line bg-lui-bg-2/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     aria-label="Navegação principal"
   >
     <ul class="grid grid-cols-5">
@@ -123,7 +123,7 @@
         <li>
           <a
             [routerLink]="item.rota"
-            routerLinkActive="!text-mint [&_.indicador]:opacity-100"
+            routerLinkActive="is-active !text-mint [&_.indicador]:opacity-100"
             #rla="routerLinkActive"
             [attr.aria-current]="rla.isActive ? 'page' : null"
             class="relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-extrabold text-texto-3"
@@ -156,7 +156,7 @@
       ></button>
       <aside
         id="gaveta"
-        class="absolute inset-y-0 left-0 flex w-[min(84vw,320px)] animate-[entrar_.2s_ease-out] flex-col border-r border-lui-line bg-lui-bg-2 pt-[env(safe-area-inset-top)] shadow-2xl"
+        class="trafego-lateral absolute inset-y-0 left-0 flex w-[min(84vw,320px)] animate-[entrar_.2s_ease-out] flex-col border-r border-lui-line bg-lui-bg-2 pt-[env(safe-area-inset-top)] shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
@@ -191,10 +191,10 @@
         <li>
           <a
             [routerLink]="item.rota"
-            routerLinkActive="!border-neon/40 !bg-neon/10 !text-neon"
+            routerLinkActive="is-active"
             #rla="routerLinkActive"
             [attr.aria-current]="rla.isActive ? 'page' : null"
-            class="flex min-h-12 items-center gap-3 rounded-xl border border-transparent px-3 text-sm font-extrabold text-texto-2 transition-colors hover:bg-tinta/5 hover:text-texto"
+            class="trafego-nav-link flex min-h-12 items-center gap-3 rounded-xl border border-transparent px-3 text-sm font-extrabold text-texto-2 transition-colors hover:bg-tinta/5 hover:text-texto"
           >
             <lui-icone [nome]="item.icone" />
             <span class="flex-1">{{ item.rotulo }}</span>

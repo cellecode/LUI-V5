@@ -3,6 +3,7 @@
     <button
       (click)="onChange.emit(item.id)"
       class="bottom-nav__item"
+      [class.is-active]="active === item.id"
       [style.background]="
         active === item.id ? 'color-mix(in srgb, var(--tm-neon) 8%, transparent)' : 'transparent'
       "

@@ -21,7 +21,7 @@
 <!-- Totais -->
 <section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Totais do dia">
   @for (col of colunas; track col.status) {
-    <div class="cartao p-4">
+    <div class="cartao cartao-metrica p-4" [style.--metric-color]="col.cor">
       <p class="flex items-center gap-1.5 text-xs font-extrabold text-texto-2">
         <lui-icone [nome]="col.icone" [tamanho]="14" [style.color]="col.cor" /> {{ col.titulo }}
       </p>
@@ -34,7 +34,8 @@
   }
   <button
     type="button"
-    class="cartao p-4 text-left transition-colors hover:border-perigo/50"
+    class="cartao cartao-metrica p-4 text-left transition-colors hover:border-perigo/50"
+    style="--metric-color: var(--tm-perigo)"
     [attr.aria-pressed]="soAlertas()"
     (click)="soAlertas.set(!soAlertas())"
   >

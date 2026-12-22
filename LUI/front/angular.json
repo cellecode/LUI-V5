@@ -30,7 +30,8 @@
               "src/styles/tema.css",
               "src/styles/global.css",
               "src/styles/motorista.scss",
-              "src/styles/administracao.css"
+              "src/styles/administracao.css",
+              "src/styles/tema-claro-perfis.css"
             ]
           },
           "configurations": {

@@ -9,7 +9,7 @@ import { Icone } from '../../icones';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block mb-5 sm:mb-6' },
   template: `
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="cabecalho-pagina flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex min-w-0 items-start gap-3">
         @if (voltarPara()) {
           <a
